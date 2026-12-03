@@ -1,0 +1,9433 @@
+[
+ {
+  "name": "design T07: 390, minus 20 baht, service 5%, VAT 7% included",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 390,
+   "discountAmount": 20,
+   "serviceChargeAmount": 18.5,
+   "vatAmount": 25.4158878504673,
+   "finalTotal": 388.5
+  }
+ },
+ {
+  "name": "random 0",
+  "items": [
+   {
+    "unitPrice": 450,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1680,
+   "discountAmount": 840,
+   "serviceChargeAmount": 63,
+   "vatAmount": 82.09090909090912,
+   "finalTotal": 903
+  }
+ },
+ {
+  "name": "random 1",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 811.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 60.8625,
+   "vatAmount": 0,
+   "finalTotal": 872.3625
+  }
+ },
+ {
+  "name": "random 2",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1827,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 119.52336448598135,
+   "finalTotal": 1827
+  }
+ },
+ {
+  "name": "random 3",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 50,
+   "discountAmount": 7.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 2.780373831775705,
+   "finalTotal": 42.5
+  }
+ },
+ {
+  "name": "random 4",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 484.5,
+   "discountAmount": 60.5625,
+   "serviceChargeAmount": 42.393750000000004,
+   "vatAmount": 42.39375000000001,
+   "finalTotal": 466.33125
+  }
+ },
+ {
+  "name": "random 5",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1671,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 151.909090909091,
+   "finalTotal": 1671
+  }
+ },
+ {
+  "name": "random 6",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 465,
+   "discountAmount": 46.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 29.295,
+   "finalTotal": 447.795
+  }
+ },
+ {
+  "name": "random 7",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 500,
+   "discountAmount": 50,
+   "serviceChargeAmount": 0,
+   "vatAmount": 29.439252336448646,
+   "finalTotal": 450
+  }
+ },
+ {
+  "name": "random 8",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 240,
+   "discountAmount": 0,
+   "serviceChargeAmount": 12,
+   "vatAmount": 17.64,
+   "finalTotal": 269.64
+  }
+ },
+ {
+  "name": "random 9",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 1438.5,
+   "discountAmount": 50,
+   "serviceChargeAmount": 138.85,
+   "vatAmount": 138.85000000000014,
+   "finalTotal": 1527.35
+  }
+ },
+ {
+  "name": "random 10",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 50,
+   "discountAmount": 50,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 0
+  }
+ },
+ {
+  "name": "random 11",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 4525,
+   "discountAmount": 0,
+   "serviceChargeAmount": 452.5,
+   "vatAmount": 325.6308411214959,
+   "finalTotal": 4977.5
+  }
+ },
+ {
+  "name": "random 12",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1442,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 144.20000000000002,
+   "finalTotal": 1586.2
+  }
+ },
+ {
+  "name": "random 13",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 444,
+   "discountAmount": 55.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 27.195000000000004,
+   "finalTotal": 415.695
+  }
+ },
+ {
+  "name": "random 14",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 460,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 40.00000000000006,
+   "finalTotal": 440
+  }
+ },
+ {
+  "name": "random 15",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1806,
+   "discountAmount": 180.60000000000002,
+   "serviceChargeAmount": 121.905,
+   "vatAmount": 114.30967289719638,
+   "finalTotal": 1747.305
+  }
+ },
+ {
+  "name": "random 16",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 650,
+   "discountAmount": 50,
+   "serviceChargeAmount": 0,
+   "vatAmount": 42.00000000000001,
+   "finalTotal": 642
+  }
+ },
+ {
+  "name": "random 17",
+  "items": [
+   {
+    "unitPrice": 450,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1860,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 1860
+  }
+ },
+ {
+  "name": "random 18",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 726,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 726
+  }
+ },
+ {
+  "name": "random 19",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1833,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 126.91000000000001,
+   "finalTotal": 1939.91
+  }
+ },
+ {
+  "name": "random 20",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 260,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 23.636363636363654,
+   "finalTotal": 260
+  }
+ },
+ {
+  "name": "random 21",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 598,
+   "discountAmount": 0,
+   "serviceChargeAmount": 44.85,
+   "vatAmount": 44.999500000000005,
+   "finalTotal": 687.8495
+  }
+ },
+ {
+  "name": "random 22",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 645,
+   "discountAmount": 32.25,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 612.75
+  }
+ },
+ {
+  "name": "random 23",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 975,
+   "discountAmount": 0,
+   "serviceChargeAmount": 97.5,
+   "vatAmount": 75.075,
+   "finalTotal": 1147.575
+  }
+ },
+ {
+  "name": "random 24",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 2171,
+   "discountAmount": 271.375,
+   "serviceChargeAmount": 189.9625,
+   "vatAmount": 146.271125,
+   "finalTotal": 2235.8586250000003
+  }
+ },
+ {
+  "name": "random 25",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1750,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 175,
+   "finalTotal": 1925
+  }
+ },
+ {
+  "name": "random 26",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1766,
+   "discountAmount": 353.20000000000005,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 1412.8
+  }
+ },
+ {
+  "name": "random 27",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 2838.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 258.04545454545496,
+   "finalTotal": 2838.5
+  }
+ },
+ {
+  "name": "random 28",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 5240,
+   "discountAmount": 262,
+   "serviceChargeAmount": 497.8,
+   "vatAmount": 497.8000000000002,
+   "finalTotal": 5475.8
+  }
+ },
+ {
+  "name": "random 29",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 593,
+   "discountAmount": 59.300000000000004,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 533.7
+  }
+ },
+ {
+  "name": "random 30",
+  "items": [
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 4144,
+   "discountAmount": 5,
+   "serviceChargeAmount": 310.425,
+   "vatAmount": 291.0838785046735,
+   "finalTotal": 4449.425
+  }
+ },
+ {
+  "name": "random 31",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 299,
+   "discountAmount": 50,
+   "serviceChargeAmount": 24.900000000000002,
+   "vatAmount": 17.918691588785066,
+   "finalTotal": 273.9
+  }
+ },
+ {
+  "name": "random 32",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 236,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 23.6,
+   "finalTotal": 259.6
+  }
+ },
+ {
+  "name": "random 33",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 210,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 14.700000000000001,
+   "finalTotal": 224.7
+  }
+ },
+ {
+  "name": "random 34",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 180,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 18,
+   "finalTotal": 198
+  }
+ },
+ {
+  "name": "random 35",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 5446.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 272.325,
+   "vatAmount": 400.31775000000005,
+   "finalTotal": 6119.14275
+  }
+ },
+ {
+  "name": "random 36",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1513,
+   "discountAmount": 226.95,
+   "serviceChargeAmount": 0,
+   "vatAmount": 90.0235,
+   "finalTotal": 1376.0735
+  }
+ },
+ {
+  "name": "random 37",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 510,
+   "discountAmount": 255,
+   "serviceChargeAmount": 12.75,
+   "vatAmount": 0,
+   "finalTotal": 267.75
+  }
+ },
+ {
+  "name": "random 38",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1607,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 1607
+  }
+ },
+ {
+  "name": "random 39",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 177,
+   "discountAmount": 35.4,
+   "serviceChargeAmount": 0,
+   "vatAmount": 12.872727272727275,
+   "finalTotal": 141.6
+  }
+ },
+ {
+  "name": "random 40",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 752.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 56.4375,
+   "vatAmount": 56.62562500000001,
+   "finalTotal": 865.563125
+  }
+ },
+ {
+  "name": "random 41",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 386.5,
+   "discountAmount": 127.545,
+   "serviceChargeAmount": 12.94775,
+   "vatAmount": 17.788030373831788,
+   "finalTotal": 271.90274999999997
+  }
+ },
+ {
+  "name": "random 42",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 832,
+   "discountAmount": 50,
+   "serviceChargeAmount": 0,
+   "vatAmount": 51.158878504672884,
+   "finalTotal": 782
+  }
+ },
+ {
+  "name": "random 43",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 310,
+   "discountAmount": 100,
+   "serviceChargeAmount": 15.75,
+   "vatAmount": 15.802500000000002,
+   "finalTotal": 241.5525
+  }
+ },
+ {
+  "name": "random 44",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 3144,
+   "discountAmount": 5,
+   "serviceChargeAmount": 313.90000000000003,
+   "vatAmount": 241.70300000000003,
+   "finalTotal": 3694.603
+  }
+ },
+ {
+  "name": "random 45",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 816,
+   "discountAmount": 163.20000000000002,
+   "serviceChargeAmount": 65.28,
+   "vatAmount": 50.2656,
+   "finalTotal": 768.3455999999999
+  }
+ },
+ {
+  "name": "random 46",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1236,
+   "discountAmount": 154.5,
+   "serviceChargeAmount": 81.1125,
+   "vatAmount": 76.05876168224313,
+   "finalTotal": 1162.6125
+  }
+ },
+ {
+  "name": "random 47",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1652.5,
+   "discountAmount": 100,
+   "serviceChargeAmount": 116.4375,
+   "vatAmount": 0,
+   "finalTotal": 1668.9375
+  }
+ },
+ {
+  "name": "random 48",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 981,
+   "discountAmount": 98.10000000000001,
+   "serviceChargeAmount": 44.145,
+   "vatAmount": 60.64780373831775,
+   "finalTotal": 927.045
+  }
+ },
+ {
+  "name": "random 49",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 686,
+   "discountAmount": 10,
+   "serviceChargeAmount": 67.60000000000001,
+   "vatAmount": 48.6467289719626,
+   "finalTotal": 743.6
+  }
+ },
+ {
+  "name": "random 50",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 4605,
+   "discountAmount": 0,
+   "serviceChargeAmount": 345.375,
+   "vatAmount": 346.52625000000006,
+   "finalTotal": 5296.90125
+  }
+ },
+ {
+  "name": "random 51",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 896,
+   "discountAmount": 5,
+   "serviceChargeAmount": 66.825,
+   "vatAmount": 62.661448598130846,
+   "finalTotal": 957.825
+  }
+ },
+ {
+  "name": "random 52",
+  "items": [
+   {
+    "unitPrice": 35,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 962,
+   "discountAmount": 481,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 481
+  }
+ },
+ {
+  "name": "random 53",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 1246,
+   "discountAmount": 0,
+   "serviceChargeAmount": 62.300000000000004,
+   "vatAmount": 130.83,
+   "finalTotal": 1439.1299999999999
+  }
+ },
+ {
+  "name": "random 54",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 837.5,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 81.75,
+   "finalTotal": 899.25
+  }
+ },
+ {
+  "name": "random 55",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 610,
+   "discountAmount": 122,
+   "serviceChargeAmount": 36.6,
+   "vatAmount": 52.46000000000001,
+   "finalTotal": 577.0600000000001
+  }
+ },
+ {
+  "name": "random 56",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 1120,
+   "discountAmount": 0,
+   "serviceChargeAmount": 112,
+   "vatAmount": 112,
+   "finalTotal": 1232
+  }
+ },
+ {
+  "name": "random 57",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 2479,
+   "discountAmount": 100,
+   "serviceChargeAmount": 178.42499999999998,
+   "vatAmount": 167.30817757009345,
+   "finalTotal": 2557.425
+  }
+ },
+ {
+  "name": "random 58",
+  "items": [
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 425,
+   "discountAmount": 50,
+   "serviceChargeAmount": 28.125,
+   "vatAmount": 28.218750000000004,
+   "finalTotal": 431.34375
+  }
+ },
+ {
+  "name": "random 59",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 360,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 23.551401869158894,
+   "finalTotal": 360
+  }
+ },
+ {
+  "name": "random 60",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 3090,
+   "discountAmount": 100,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 2990
+  }
+ },
+ {
+  "name": "random 61",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 984,
+   "discountAmount": 0,
+   "serviceChargeAmount": 73.8,
+   "vatAmount": 96.16363636363644,
+   "finalTotal": 1057.8
+  }
+ },
+ {
+  "name": "random 62",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 2690,
+   "discountAmount": 887.7,
+   "serviceChargeAmount": 135.17249999999999,
+   "vatAmount": 176.13386363636369,
+   "finalTotal": 1937.4724999999999
+  }
+ },
+ {
+  "name": "random 63",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 566,
+   "discountAmount": 0,
+   "serviceChargeAmount": 42.449999999999996,
+   "vatAmount": 39.80514018691588,
+   "finalTotal": 608.45
+  }
+ },
+ {
+  "name": "random 64",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 825,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 53.97196261682245,
+   "finalTotal": 825
+  }
+ },
+ {
+  "name": "random 65",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1376.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 1376.5
+  }
+ },
+ {
+  "name": "random 66",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 198,
+   "discountAmount": 39.6,
+   "serviceChargeAmount": 15.840000000000002,
+   "vatAmount": 11.398878504672894,
+   "finalTotal": 174.24
+  }
+ },
+ {
+  "name": "random 67",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 598,
+   "discountAmount": 299,
+   "serviceChargeAmount": 22.425,
+   "vatAmount": 29.220454545454572,
+   "finalTotal": 321.425
+  }
+ },
+ {
+  "name": "random 68",
+  "items": [
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 374.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 24.5,
+   "finalTotal": 374.5
+  }
+ },
+ {
+  "name": "random 69",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 3518,
+   "discountAmount": 5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 229.8224299065423,
+   "finalTotal": 3513
+  }
+ },
+ {
+  "name": "random 70",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 25.5
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 208.5,
+   "discountAmount": 25.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 16.636363636363654,
+   "finalTotal": 183
+  }
+ },
+ {
+  "name": "random 71",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 265,
+   "discountAmount": 0,
+   "serviceChargeAmount": 26.5,
+   "vatAmount": 26.5,
+   "finalTotal": 291.5
+  }
+ },
+ {
+  "name": "random 72",
+  "items": [
+   {
+    "unitPrice": 450,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 2793,
+   "discountAmount": 10,
+   "serviceChargeAmount": 139.15,
+   "vatAmount": 265.6500000000001,
+   "finalTotal": 2922.15
+  }
+ },
+ {
+  "name": "random 73",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 300,
+   "discountAmount": 99,
+   "serviceChargeAmount": 0,
+   "vatAmount": 20.1,
+   "finalTotal": 221.1
+  }
+ },
+ {
+  "name": "random 74",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 190,
+   "discountAmount": 10,
+   "serviceChargeAmount": 9,
+   "vatAmount": 13.23,
+   "finalTotal": 202.23
+  }
+ },
+ {
+  "name": "random 75",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1212,
+   "discountAmount": 60.6,
+   "serviceChargeAmount": 0,
+   "vatAmount": 75.32523364485996,
+   "finalTotal": 1151.4
+  }
+ },
+ {
+  "name": "random 76",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 418,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 29.26,
+   "finalTotal": 447.26
+  }
+ },
+ {
+  "name": "random 77",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 530,
+   "discountAmount": 10,
+   "serviceChargeAmount": 39,
+   "vatAmount": 55.900000000000006,
+   "finalTotal": 614.9
+  }
+ },
+ {
+  "name": "random 78",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 405,
+   "discountAmount": 50,
+   "serviceChargeAmount": 17.75,
+   "vatAmount": 0,
+   "finalTotal": 372.75
+  }
+ },
+ {
+  "name": "random 79",
+  "items": [
+   {
+    "unitPrice": 35,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 140,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 12.727272727272734,
+   "finalTotal": 140
+  }
+ },
+ {
+  "name": "random 80",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 660,
+   "discountAmount": 10,
+   "serviceChargeAmount": 48.75,
+   "vatAmount": 45.712616822429936,
+   "finalTotal": 698.75
+  }
+ },
+ {
+  "name": "random 81",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 4905,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 4905
+  }
+ },
+ {
+  "name": "random 82",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 355,
+   "discountAmount": 44.375,
+   "serviceChargeAmount": 23.296875,
+   "vatAmount": 33.3921875,
+   "finalTotal": 367.3140625
+  }
+ },
+ {
+  "name": "random 83",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 777,
+   "discountAmount": 388.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 35.31818181818187,
+   "finalTotal": 388.5
+  }
+ },
+ {
+  "name": "random 84",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 486,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 44.181818181818244,
+   "finalTotal": 486
+  }
+ },
+ {
+  "name": "random 85",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 240,
+   "discountAmount": 5,
+   "serviceChargeAmount": 23.5,
+   "vatAmount": 0,
+   "finalTotal": 258.5
+  }
+ },
+ {
+  "name": "random 86",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 755,
+   "discountAmount": 0,
+   "serviceChargeAmount": 75.5,
+   "vatAmount": 83.05000000000001,
+   "finalTotal": 913.55
+  }
+ },
+ {
+  "name": "random 87",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 955,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 66.85000000000001,
+   "finalTotal": 1021.85
+  }
+ },
+ {
+  "name": "random 88",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 790,
+   "discountAmount": 0,
+   "serviceChargeAmount": 59.25,
+   "vatAmount": 55.55841121495337,
+   "finalTotal": 849.25
+  }
+ },
+ {
+  "name": "random 89",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 160,
+   "discountAmount": 10,
+   "serviceChargeAmount": 11.25,
+   "vatAmount": 10.549065420560765,
+   "finalTotal": 161.25
+  }
+ },
+ {
+  "name": "random 90",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 785,
+   "discountAmount": 0,
+   "serviceChargeAmount": 39.25,
+   "vatAmount": 53.922897196261715,
+   "finalTotal": 824.25
+  }
+ },
+ {
+  "name": "random 91",
+  "items": [
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 623,
+   "discountAmount": 10,
+   "serviceChargeAmount": 61.300000000000004,
+   "vatAmount": 0,
+   "finalTotal": 674.3
+  }
+ },
+ {
+  "name": "random 92",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 424,
+   "discountAmount": 63.599999999999994,
+   "serviceChargeAmount": 0,
+   "vatAmount": 36.04,
+   "finalTotal": 396.44
+  }
+ },
+ {
+  "name": "random 93",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 418,
+   "discountAmount": 62.699999999999996,
+   "serviceChargeAmount": 17.765,
+   "vatAmount": 24.406121495327113,
+   "finalTotal": 373.065
+  }
+ },
+ {
+  "name": "random 94",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 486,
+   "discountAmount": 0,
+   "serviceChargeAmount": 48.6,
+   "vatAmount": 53.46000000000001,
+   "finalTotal": 588.0600000000001
+  }
+ },
+ {
+  "name": "random 95",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 356,
+   "discountAmount": 53.4,
+   "serviceChargeAmount": 15.130000000000003,
+   "vatAmount": 28.884545454545503,
+   "finalTotal": 317.73
+  }
+ },
+ {
+  "name": "random 96",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1378,
+   "discountAmount": 5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 96.11000000000001,
+   "finalTotal": 1469.1100000000001
+  }
+ },
+ {
+  "name": "random 97",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 248,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 248
+  }
+ },
+ {
+  "name": "random 98",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 539,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 35.26168224299067,
+   "finalTotal": 539
+  }
+ },
+ {
+  "name": "random 99",
+  "items": [
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 3202,
+   "discountAmount": 1056.66,
+   "serviceChargeAmount": 214.53400000000002,
+   "vatAmount": 154.3842803738321,
+   "finalTotal": 2359.8740000000003
+  }
+ },
+ {
+  "name": "random 100",
+  "items": [
+   {
+    "unitPrice": 55,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 838.5,
+   "discountAmount": 276.70500000000004,
+   "serviceChargeAmount": 0,
+   "vatAmount": 36.752943925233694,
+   "finalTotal": 561.795
+  }
+ },
+ {
+  "name": "random 101",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 358,
+   "discountAmount": 53.699999999999996,
+   "serviceChargeAmount": 0,
+   "vatAmount": 19.907476635514058,
+   "finalTotal": 304.3
+  }
+ },
+ {
+  "name": "random 102",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 278,
+   "discountAmount": 55.6,
+   "serviceChargeAmount": 0,
+   "vatAmount": 20.218181818181847,
+   "finalTotal": 222.4
+  }
+ },
+ {
+  "name": "random 103",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 1706,
+   "discountAmount": 0,
+   "serviceChargeAmount": 85.30000000000001,
+   "vatAmount": 117.18785046728976,
+   "finalTotal": 1791.3
+  }
+ },
+ {
+  "name": "random 104",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 2873,
+   "discountAmount": 0,
+   "serviceChargeAmount": 215.475,
+   "vatAmount": 0,
+   "finalTotal": 3088.475
+  }
+ },
+ {
+  "name": "random 105",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 4268,
+   "discountAmount": 2134,
+   "serviceChargeAmount": 106.7,
+   "vatAmount": 146.58785046728963,
+   "finalTotal": 2240.7
+  }
+ },
+ {
+  "name": "random 106",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 4506,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 4506
+  }
+ },
+ {
+  "name": "random 107",
+  "items": [
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 850,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 55.607476635514104,
+   "finalTotal": 850
+  }
+ },
+ {
+  "name": "random 108",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 674,
+   "discountAmount": 0,
+   "serviceChargeAmount": 67.4,
+   "vatAmount": 74.14,
+   "finalTotal": 815.54
+  }
+ },
+ {
+  "name": "random 109",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 198,
+   "discountAmount": 0,
+   "serviceChargeAmount": 14.85,
+   "vatAmount": 14.899500000000002,
+   "finalTotal": 227.74949999999998
+  }
+ },
+ {
+  "name": "random 110",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 25.5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 560,
+   "discountAmount": 25.5,
+   "serviceChargeAmount": 53.45,
+   "vatAmount": 38.464018691588876,
+   "finalTotal": 587.95
+  }
+ },
+ {
+  "name": "random 111",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 270,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 18.900000000000002,
+   "finalTotal": 288.9
+  }
+ },
+ {
+  "name": "random 112",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 278,
+   "discountAmount": 41.699999999999996,
+   "serviceChargeAmount": 0,
+   "vatAmount": 16.541000000000004,
+   "finalTotal": 252.841
+  }
+ },
+ {
+  "name": "random 113",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1555,
+   "discountAmount": 77.75,
+   "serviceChargeAmount": 110.79375,
+   "vatAmount": 103.89071261682261,
+   "finalTotal": 1588.04375
+  }
+ },
+ {
+  "name": "random 114",
+  "items": [
+   {
+    "unitPrice": 55,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 20
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 25.5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 325,
+   "discountAmount": 25.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 20.965000000000003,
+   "finalTotal": 320.46500000000003
+  }
+ },
+ {
+  "name": "random 115",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 1198,
+   "discountAmount": 179.7,
+   "serviceChargeAmount": 101.83,
+   "vatAmount": 0,
+   "finalTotal": 1120.1299999999999
+  }
+ },
+ {
+  "name": "random 116",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 210,
+   "discountAmount": 0,
+   "serviceChargeAmount": 10.5,
+   "vatAmount": 14.425233644859816,
+   "finalTotal": 220.5
+  }
+ },
+ {
+  "name": "random 117",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 585,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 38.27102803738319,
+   "finalTotal": 585
+  }
+ },
+ {
+  "name": "random 118",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 80,
+   "discountAmount": 0,
+   "serviceChargeAmount": 6,
+   "vatAmount": 6.0200000000000005,
+   "finalTotal": 92.02
+  }
+ },
+ {
+  "name": "random 119",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 25.5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 375,
+   "discountAmount": 25.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 24.465000000000003,
+   "finalTotal": 373.96500000000003
+  }
+ },
+ {
+  "name": "random 120",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 1848.5,
+   "discountAmount": 100,
+   "serviceChargeAmount": 174.85000000000002,
+   "vatAmount": 125.82663551401879,
+   "finalTotal": 1923.35
+  }
+ },
+ {
+  "name": "random 121",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 3275,
+   "discountAmount": 1637.5,
+   "serviceChargeAmount": 122.8125,
+   "vatAmount": 123.22187500000001,
+   "finalTotal": 1883.534375
+  }
+ },
+ {
+  "name": "random 122",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 1343.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 67.175,
+   "vatAmount": 128.24318181818194,
+   "finalTotal": 1410.675
+  }
+ },
+ {
+  "name": "random 123",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 280,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 260
+  }
+ },
+ {
+  "name": "random 124",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 2136,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 2116
+  }
+ },
+ {
+  "name": "random 125",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1325,
+   "discountAmount": 437.25,
+   "serviceChargeAmount": 0,
+   "vatAmount": 58.0771028037384,
+   "finalTotal": 887.75
+  }
+ },
+ {
+  "name": "random 126",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 668.5,
+   "discountAmount": 334.25,
+   "serviceChargeAmount": 33.425000000000004,
+   "vatAmount": 25.737250000000003,
+   "finalTotal": 393.41225000000003
+  }
+ },
+ {
+  "name": "random 127",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 358.5,
+   "discountAmount": 50,
+   "serviceChargeAmount": 15.425,
+   "vatAmount": 0,
+   "finalTotal": 323.925
+  }
+ },
+ {
+  "name": "random 128",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 648,
+   "discountAmount": 324,
+   "serviceChargeAmount": 24.3,
+   "vatAmount": 0,
+   "finalTotal": 348.3
+  }
+ },
+ {
+  "name": "random 129",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 910,
+   "discountAmount": 10,
+   "serviceChargeAmount": 0,
+   "vatAmount": 58.87850467289729,
+   "finalTotal": 900
+  }
+ },
+ {
+  "name": "random 130",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 236,
+   "discountAmount": 47.2,
+   "serviceChargeAmount": 18.880000000000003,
+   "vatAmount": 13.58654205607479,
+   "finalTotal": 207.68
+  }
+ },
+ {
+  "name": "random 131",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 4130,
+   "discountAmount": 0,
+   "serviceChargeAmount": 206.5,
+   "vatAmount": 303.555,
+   "finalTotal": 4640.055
+  }
+ },
+ {
+  "name": "random 132",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 219.5,
+   "discountAmount": 72.435,
+   "serviceChargeAmount": 11.029874999999999,
+   "vatAmount": 10.342655373831775,
+   "finalTotal": 158.094875
+  }
+ },
+ {
+  "name": "random 133",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 195,
+   "discountAmount": 0,
+   "serviceChargeAmount": 19.5,
+   "vatAmount": 14.032710280373834,
+   "finalTotal": 214.5
+  }
+ },
+ {
+  "name": "random 134",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 345,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 22.570093457943926,
+   "finalTotal": 345
+  }
+ },
+ {
+  "name": "random 135",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 85,
+   "discountAmount": 4.25,
+   "serviceChargeAmount": 0,
+   "vatAmount": 8.075000000000001,
+   "finalTotal": 88.825
+  }
+ },
+ {
+  "name": "random 136",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 40,
+   "discountAmount": 5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 3.1818181818181834,
+   "finalTotal": 35
+  }
+ },
+ {
+  "name": "random 137",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 305,
+   "discountAmount": 0,
+   "serviceChargeAmount": 30.5,
+   "vatAmount": 21.948598130841162,
+   "finalTotal": 335.5
+  }
+ },
+ {
+  "name": "random 138",
+  "items": [
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1931.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 135.205,
+   "finalTotal": 2066.705
+  }
+ },
+ {
+  "name": "random 139",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 59,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 59
+  }
+ },
+ {
+  "name": "random 140",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 75,
+   "discountAmount": 9.375,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 65.625
+  }
+ },
+ {
+  "name": "random 141",
+  "items": [
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 463,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 28.981308411214968,
+   "finalTotal": 443
+  }
+ },
+ {
+  "name": "random 142",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 583,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 38.14018691588785,
+   "finalTotal": 583
+  }
+ },
+ {
+  "name": "random 143",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 170,
+   "discountAmount": 56.1,
+   "serviceChargeAmount": 5.695,
+   "vatAmount": 11.9595,
+   "finalTotal": 131.5545
+  }
+ },
+ {
+  "name": "random 144",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 130,
+   "discountAmount": 50,
+   "serviceChargeAmount": 0,
+   "vatAmount": 7.2727272727272805,
+   "finalTotal": 80
+  }
+ },
+ {
+  "name": "random 145",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 3078,
+   "discountAmount": 0,
+   "serviceChargeAmount": 153.9,
+   "vatAmount": 211.43271028037407,
+   "finalTotal": 3231.9
+  }
+ },
+ {
+  "name": "random 146",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1363,
+   "discountAmount": 0,
+   "serviceChargeAmount": 102.225,
+   "vatAmount": 95.85584112149536,
+   "finalTotal": 1465.225
+  }
+ },
+ {
+  "name": "random 147",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 4601,
+   "discountAmount": 230.05,
+   "serviceChargeAmount": 327.82124999999996,
+   "vatAmount": 328.9139875,
+   "finalTotal": 5027.6852375
+  }
+ },
+ {
+  "name": "random 148",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 958.5,
+   "discountAmount": 119.8125,
+   "serviceChargeAmount": 62.9015625,
+   "vatAmount": 63.111234375,
+   "finalTotal": 964.7002968749999
+  }
+ },
+ {
+  "name": "random 149",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 1219,
+   "discountAmount": 5,
+   "serviceChargeAmount": 121.4,
+   "vatAmount": 87.36261682243003,
+   "finalTotal": 1335.4
+  }
+ },
+ {
+  "name": "random 150",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 25.5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 340,
+   "discountAmount": 25.5,
+   "serviceChargeAmount": 31.450000000000003,
+   "vatAmount": 22.63224299065422,
+   "finalTotal": 345.95
+  }
+ },
+ {
+  "name": "random 151",
+  "items": [
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 6940,
+   "discountAmount": 1388,
+   "serviceChargeAmount": 555.2,
+   "vatAmount": 399.53644859813085,
+   "finalTotal": 6107.2
+  }
+ },
+ {
+  "name": "random 152",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 648,
+   "discountAmount": 213.84,
+   "serviceChargeAmount": 0,
+   "vatAmount": 30.3912,
+   "finalTotal": 464.5512
+  }
+ },
+ {
+  "name": "random 153",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 3180,
+   "discountAmount": 20,
+   "serviceChargeAmount": 316,
+   "vatAmount": 227.40186915887853,
+   "finalTotal": 3476
+  }
+ },
+ {
+  "name": "random 154",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     },
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 8513,
+   "discountAmount": 0,
+   "serviceChargeAmount": 425.65000000000003,
+   "vatAmount": 625.7055,
+   "finalTotal": 9564.3555
+  }
+ },
+ {
+  "name": "random 155",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 2515,
+   "discountAmount": 0,
+   "serviceChargeAmount": 251.5,
+   "vatAmount": 0,
+   "finalTotal": 2766.5
+  }
+ },
+ {
+  "name": "random 156",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 9585,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 627.0560747663549,
+   "finalTotal": 9585
+  }
+ },
+ {
+  "name": "random 157",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 118,
+   "discountAmount": 0,
+   "serviceChargeAmount": 11.8,
+   "vatAmount": 8.49158878504673,
+   "finalTotal": 129.8
+  }
+ },
+ {
+  "name": "random 158",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 4787,
+   "discountAmount": 10,
+   "serviceChargeAmount": 477.70000000000005,
+   "vatAmount": 367.829,
+   "finalTotal": 5622.5289999999995
+  }
+ },
+ {
+  "name": "random 159",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 210,
+   "discountAmount": 0,
+   "serviceChargeAmount": 21,
+   "vatAmount": 21.00000000000003,
+   "finalTotal": 231
+  }
+ },
+ {
+  "name": "random 160",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 570,
+   "discountAmount": 71.25,
+   "serviceChargeAmount": 0,
+   "vatAmount": 34.9125,
+   "finalTotal": 533.6625
+  }
+ },
+ {
+  "name": "random 161",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 459.5,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 39.954545454545496,
+   "finalTotal": 439.5
+  }
+ },
+ {
+  "name": "random 162",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 420,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 29.400000000000002,
+   "finalTotal": 449.4
+  }
+ },
+ {
+  "name": "random 163",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 610,
+   "discountAmount": 50,
+   "serviceChargeAmount": 56,
+   "vatAmount": 43.120000000000005,
+   "finalTotal": 659.12
+  }
+ },
+ {
+  "name": "random 164",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 588,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 41.160000000000004,
+   "finalTotal": 629.16
+  }
+ },
+ {
+  "name": "random 165",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1949,
+   "discountAmount": 97.45,
+   "serviceChargeAmount": 0,
+   "vatAmount": 121.12943925233662,
+   "finalTotal": 1851.55
+  }
+ },
+ {
+  "name": "random 166",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 510,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 46.363636363636374,
+   "finalTotal": 510
+  }
+ },
+ {
+  "name": "random 167",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 490,
+   "discountAmount": 0,
+   "serviceChargeAmount": 49,
+   "vatAmount": 35.26168224299067,
+   "finalTotal": 539
+  }
+ },
+ {
+  "name": "random 168",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 627,
+   "discountAmount": 0,
+   "serviceChargeAmount": 31.35,
+   "vatAmount": 59.85000000000002,
+   "finalTotal": 658.35
+  }
+ },
+ {
+  "name": "random 169",
+  "items": [
+   {
+    "unitPrice": 159,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1265,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 115,
+   "finalTotal": 1265
+  }
+ },
+ {
+  "name": "random 170",
+  "items": [
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 35,
+   "discountAmount": 5.25,
+   "serviceChargeAmount": 2.2312499999999997,
+   "vatAmount": 2.2386875,
+   "finalTotal": 34.2199375
+  }
+ },
+ {
+  "name": "random 171",
+  "items": [
+   {
+    "unitPrice": 55,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 618,
+   "discountAmount": 203.94,
+   "serviceChargeAmount": 0,
+   "vatAmount": 37.64181818181822,
+   "finalTotal": 414.06
+  }
+ },
+ {
+  "name": "random 172",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 625,
+   "discountAmount": 0,
+   "serviceChargeAmount": 62.5,
+   "vatAmount": 68.75,
+   "finalTotal": 756.25
+  }
+ },
+ {
+  "name": "random 173",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1525.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 106.78500000000001,
+   "finalTotal": 1632.285
+  }
+ },
+ {
+  "name": "random 174",
+  "items": [
+   {
+    "unitPrice": 159,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1301,
+   "discountAmount": 162.625,
+   "serviceChargeAmount": 85.378125,
+   "vatAmount": 85.66271875000001,
+   "finalTotal": 1309.41584375
+  }
+ },
+ {
+  "name": "random 175",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 564,
+   "discountAmount": 28.200000000000003,
+   "serviceChargeAmount": 0,
+   "vatAmount": 35.05233644859817,
+   "finalTotal": 535.8
+  }
+ },
+ {
+  "name": "random 176",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 5962.5,
+   "discountAmount": 1192.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 312.0560747663558,
+   "finalTotal": 4770
+  }
+ },
+ {
+  "name": "random 177",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 1028,
+   "discountAmount": 100,
+   "serviceChargeAmount": 46.400000000000006,
+   "vatAmount": 68.208,
+   "finalTotal": 1042.608
+  }
+ },
+ {
+  "name": "random 178",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1183,
+   "discountAmount": 59.150000000000006,
+   "serviceChargeAmount": 0,
+   "vatAmount": 78.6695,
+   "finalTotal": 1202.5194999999999
+  }
+ },
+ {
+  "name": "random 179",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 25.5
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1286,
+   "discountAmount": 25.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 126.05000000000001,
+   "finalTotal": 1386.55
+  }
+ },
+ {
+  "name": "random 180",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1365,
+   "discountAmount": 273,
+   "serviceChargeAmount": 0,
+   "vatAmount": 71.4392523364487,
+   "finalTotal": 1092
+  }
+ },
+ {
+  "name": "random 181",
+  "items": [
+   {
+    "unitPrice": 55,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 110,
+   "discountAmount": 100,
+   "serviceChargeAmount": 0.5,
+   "vatAmount": 1.05,
+   "finalTotal": 11.55
+  }
+ },
+ {
+  "name": "random 182",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 5278,
+   "discountAmount": 5,
+   "serviceChargeAmount": 527.3000000000001,
+   "vatAmount": 580.0300000000001,
+   "finalTotal": 6380.33
+  }
+ },
+ {
+  "name": "random 183",
+  "items": [
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 470,
+   "discountAmount": 23.5,
+   "serviceChargeAmount": 33.4875,
+   "vatAmount": 43.63522727272732,
+   "finalTotal": 479.9875
+  }
+ },
+ {
+  "name": "random 184",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 769,
+   "discountAmount": 100,
+   "serviceChargeAmount": 33.45,
+   "vatAmount": 63.859090909090924,
+   "finalTotal": 702.45
+  }
+ },
+ {
+  "name": "random 185",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 2072.5,
+   "discountAmount": 103.625,
+   "serviceChargeAmount": 0,
+   "vatAmount": 128.8049065420562,
+   "finalTotal": 1968.875
+  }
+ },
+ {
+  "name": "random 186",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 980,
+   "discountAmount": 122.5,
+   "serviceChargeAmount": 64.3125,
+   "vatAmount": 0,
+   "finalTotal": 921.8125
+  }
+ },
+ {
+  "name": "random 187",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 345,
+   "discountAmount": 10,
+   "serviceChargeAmount": 0,
+   "vatAmount": 30.454545454545496,
+   "finalTotal": 335
+  }
+ },
+ {
+  "name": "random 188",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 5680,
+   "discountAmount": 20,
+   "serviceChargeAmount": 424.5,
+   "vatAmount": 553.136363636364,
+   "finalTotal": 6084.5
+  }
+ },
+ {
+  "name": "random 189",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 721,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 701
+  }
+ },
+ {
+  "name": "random 190",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 467.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 35.0625,
+   "vatAmount": 0,
+   "finalTotal": 502.5625
+  }
+ },
+ {
+  "name": "random 191",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1549.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 101.36915887850478,
+   "finalTotal": 1549.5
+  }
+ },
+ {
+  "name": "random 192",
+  "items": [
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 318,
+   "discountAmount": 20,
+   "serviceChargeAmount": 0,
+   "vatAmount": 20.860000000000003,
+   "finalTotal": 318.86
+  }
+ },
+ {
+  "name": "random 193",
+  "items": [
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 803.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 56.245000000000005,
+   "finalTotal": 859.745
+  }
+ },
+ {
+  "name": "random 194",
+  "items": [
+   {
+    "unitPrice": 450,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 2930,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 191.68224299065423,
+   "finalTotal": 2930
+  }
+ },
+ {
+  "name": "random 195",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 305,
+   "discountAmount": 10,
+   "serviceChargeAmount": 0,
+   "vatAmount": 19.299065420560737,
+   "finalTotal": 295
+  }
+ },
+ {
+  "name": "random 196",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1880,
+   "discountAmount": 188,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 1692
+  }
+ },
+ {
+  "name": "random 197",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 496,
+   "discountAmount": 0,
+   "serviceChargeAmount": 37.199999999999996,
+   "vatAmount": 53.32000000000001,
+   "finalTotal": 586.5200000000001
+  }
+ },
+ {
+  "name": "random 198",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 537.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 53.75,
+   "vatAmount": 38.679906542056074,
+   "finalTotal": 591.25
+  }
+ },
+ {
+  "name": "random 199",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 668,
+   "discountAmount": 334,
+   "serviceChargeAmount": 0,
+   "vatAmount": 23.380000000000003,
+   "finalTotal": 357.38
+  }
+ },
+ {
+  "name": "random 200",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 938,
+   "discountAmount": 5,
+   "serviceChargeAmount": 93.30000000000001,
+   "vatAmount": 71.84100000000001,
+   "finalTotal": 1098.141
+  }
+ },
+ {
+  "name": "random 201",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1256,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 114.18181818181824,
+   "finalTotal": 1256
+  }
+ },
+ {
+  "name": "random 202",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 3131,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 313.1,
+   "finalTotal": 3444.1
+  }
+ },
+ {
+  "name": "random 203",
+  "items": [
+   {
+    "unitPrice": 55,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 314.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 15.725000000000001,
+   "vatAmount": 23.115750000000002,
+   "finalTotal": 353.34075
+  }
+ },
+ {
+  "name": "random 204",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 808,
+   "discountAmount": 266.64,
+   "serviceChargeAmount": 0,
+   "vatAmount": 37.8952,
+   "finalTotal": 579.2552000000001
+  }
+ },
+ {
+  "name": "random 205",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 2105,
+   "discountAmount": 0,
+   "serviceChargeAmount": 157.875,
+   "vatAmount": 148.03855140186943,
+   "finalTotal": 2262.875
+  }
+ },
+ {
+  "name": "random 206",
+  "items": [
+   {
+    "unitPrice": 40,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 460,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 41.81818181818187,
+   "finalTotal": 460
+  }
+ },
+ {
+  "name": "random 207",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 645,
+   "discountAmount": 64.5,
+   "serviceChargeAmount": 58.050000000000004,
+   "vatAmount": 0,
+   "finalTotal": 638.55
+  }
+ },
+ {
+  "name": "random 208",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 5259,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 344.0467289719627,
+   "finalTotal": 5259
+  }
+ },
+ {
+  "name": "random 209",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 895,
+   "discountAmount": 100,
+   "serviceChargeAmount": 39.75,
+   "vatAmount": 83.47500000000001,
+   "finalTotal": 918.225
+  }
+ },
+ {
+  "name": "random 210",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 1098,
+   "discountAmount": 10,
+   "serviceChargeAmount": 54.400000000000006,
+   "vatAmount": 79.96800000000002,
+   "finalTotal": 1222.3680000000002
+  }
+ },
+ {
+  "name": "random 211",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1729,
+   "discountAmount": 216.125,
+   "serviceChargeAmount": 0,
+   "vatAmount": 137.534090909091,
+   "finalTotal": 1512.875
+  }
+ },
+ {
+  "name": "random 212",
+  "items": [
+   {
+    "unitPrice": 70,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 280,
+   "discountAmount": 0,
+   "serviceChargeAmount": 21,
+   "vatAmount": 27.363636363636374,
+   "finalTotal": 301
+  }
+ },
+ {
+  "name": "random 213",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 830,
+   "discountAmount": 273.90000000000003,
+   "serviceChargeAmount": 0,
+   "vatAmount": 36.38037383177573,
+   "finalTotal": 556.0999999999999
+  }
+ },
+ {
+  "name": "random 214",
+  "items": [
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1740,
+   "discountAmount": 50,
+   "serviceChargeAmount": 0,
+   "vatAmount": 110.56074766355141,
+   "finalTotal": 1690
+  }
+ },
+ {
+  "name": "random 215",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 1530,
+   "discountAmount": 0,
+   "serviceChargeAmount": 76.5,
+   "vatAmount": 105.09813084112147,
+   "finalTotal": 1606.5
+  }
+ },
+ {
+  "name": "random 216",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1427.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 107.0625,
+   "vatAmount": 153.45625,
+   "finalTotal": 1688.01875
+  }
+ },
+ {
+  "name": "random 217",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 101.5,
+   "discountAmount": 50,
+   "serviceChargeAmount": 3.8625,
+   "vatAmount": 3.875375,
+   "finalTotal": 59.237874999999995
+  }
+ },
+ {
+  "name": "random 218",
+  "items": [
+   {
+    "unitPrice": 90,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     },
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 10,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 2910,
+   "discountAmount": 291,
+   "serviceChargeAmount": 0,
+   "vatAmount": 261.90000000000003,
+   "finalTotal": 2880.9
+  }
+ },
+ {
+  "name": "random 219",
+  "items": [
+   {
+    "unitPrice": 85,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 890,
+   "discountAmount": 0,
+   "serviceChargeAmount": 44.5,
+   "vatAmount": 0,
+   "finalTotal": 934.5
+  }
+ },
+ {
+  "name": "random 220",
+  "items": [
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 85,
+    "quantity": 2,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 15
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 858.5,
+   "discountAmount": 128.775,
+   "serviceChargeAmount": 36.486250000000005,
+   "vatAmount": 53.63478750000001,
+   "finalTotal": 819.8460375000001
+  }
+ },
+ {
+  "name": "random 221",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 60,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 69.5,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 1881.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 94.075,
+   "vatAmount": 129.24322429906556,
+   "finalTotal": 1975.575
+  }
+ },
+ {
+  "name": "random 222",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 4035,
+   "discountAmount": 807,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 3228
+  }
+ },
+ {
+  "name": "random 223",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 5,
+  "legacy": {
+   "subtotal": 777.5,
+   "discountAmount": 20,
+   "serviceChargeAmount": 37.875,
+   "vatAmount": 55.67625,
+   "finalTotal": 851.05125
+  }
+ },
+ {
+  "name": "random 224",
+  "items": [
+   {
+    "unitPrice": 1290,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 6615,
+   "discountAmount": 3307.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 231.52500000000003,
+   "finalTotal": 3539.025
+  }
+ },
+ {
+  "name": "random 225",
+  "items": [
+   {
+    "unitPrice": 149.5,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 12.5
+  },
+  "vatRate": 0,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 2274.5,
+   "discountAmount": 284.3125,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 1990.1875
+  }
+ },
+ {
+  "name": "random 226",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 75,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 1425,
+   "discountAmount": 10,
+   "serviceChargeAmount": 141.5,
+   "vatAmount": 101.8271028037384,
+   "finalTotal": 1556.5
+  }
+ },
+ {
+  "name": "random 227",
+  "items": [
+   {
+    "unitPrice": 59,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 1894,
+   "discountAmount": 0,
+   "serviceChargeAmount": 189.4,
+   "vatAmount": 145.83800000000002,
+   "finalTotal": 2229.2380000000003
+  }
+ },
+ {
+  "name": "random 228",
+  "items": [
+   {
+    "unitPrice": 120,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 450,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 3,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 25.5
+  },
+  "vatRate": 10,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1707,
+   "discountAmount": 25.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 152.8636363636365,
+   "finalTotal": 1681.5
+  }
+ },
+ {
+  "name": "random 229",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 99,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1073.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 75.14500000000001,
+   "finalTotal": 1148.645
+  }
+ },
+ {
+  "name": "random 230",
+  "items": [
+   {
+    "unitPrice": 55,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 90,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 50
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 640,
+   "discountAmount": 320,
+   "serviceChargeAmount": 24,
+   "vatAmount": 0,
+   "finalTotal": 344
+  }
+ },
+ {
+  "name": "random 231",
+  "items": [
+   {
+    "unitPrice": 250,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 149.5,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 1503.5,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 98.35981308411215,
+   "finalTotal": 1503.5
+  }
+ },
+ {
+  "name": "random 232",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 100
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 100,
+   "discountAmount": 100,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 0
+  }
+ },
+ {
+  "name": "random 233",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 20
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 159,
+   "discountAmount": 31.8,
+   "serviceChargeAmount": 0,
+   "vatAmount": 8.32149532710281,
+   "finalTotal": 127.2
+  }
+ },
+ {
+  "name": "random 234",
+  "items": [
+   {
+    "unitPrice": 65,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 55,
+    "quantity": 4,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 70,
+    "quantity": 1,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 1290,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 3636,
+   "discountAmount": 0,
+   "serviceChargeAmount": 0,
+   "vatAmount": 237.869158878505,
+   "finalTotal": 3636
+  }
+ },
+ {
+  "name": "random 235",
+  "items": [
+   {
+    "unitPrice": 75,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 250,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 59,
+    "quantity": 3,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 40,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 5
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 1232,
+   "discountAmount": 61.6,
+   "serviceChargeAmount": 87.78,
+   "vatAmount": 88.07260000000001,
+   "finalTotal": 1346.2526
+  }
+ },
+ {
+  "name": "random 236",
+  "items": [
+   {
+    "unitPrice": 35,
+    "quantity": 1,
+    "selectedOptions": [
+     {
+      "priceDelta": 5
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 89,
+    "quantity": 2,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     },
+     {
+      "priceDelta": 10
+     }
+    ]
+   },
+   {
+    "unitPrice": 35,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 4,
+    "selectedOptions": [
+     {
+      "priceDelta": 0
+     }
+    ]
+   }
+  ],
+  "discount": null,
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 7.5,
+  "legacy": {
+   "subtotal": 986,
+   "discountAmount": 0,
+   "serviceChargeAmount": 73.95,
+   "vatAmount": 74.19650000000001,
+   "finalTotal": 1134.1465
+  }
+ },
+ {
+  "name": "random 237",
+  "items": [
+   {
+    "unitPrice": 89,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 65,
+    "quantity": 4,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 33
+  },
+  "vatRate": 7,
+  "vatIncluded": true,
+  "serviceChargeRate": 10,
+  "legacy": {
+   "subtotal": 572,
+   "discountAmount": 188.76000000000002,
+   "serviceChargeAmount": 38.324000000000005,
+   "vatAmount": 27.57895327102807,
+   "finalTotal": 421.564
+  }
+ },
+ {
+  "name": "random 238",
+  "items": [
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 10
+     }
+    ]
+   }
+  ],
+  "discount": {
+   "type": "fixed",
+   "value": 25.5
+  },
+  "vatRate": 0,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 105,
+   "discountAmount": 25.5,
+   "serviceChargeAmount": 0,
+   "vatAmount": 0,
+   "finalTotal": 79.5
+  }
+ },
+ {
+  "name": "random 239",
+  "items": [
+   {
+    "unitPrice": 99,
+    "quantity": 2,
+    "selectedOptions": []
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 12.5
+     },
+     {
+      "priceDelta": 0
+     }
+    ]
+   },
+   {
+    "unitPrice": 45,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 15
+     }
+    ]
+   },
+   {
+    "unitPrice": 25,
+    "quantity": 3,
+    "selectedOptions": [
+     {
+      "priceDelta": 20
+     }
+    ]
+   },
+   {
+    "unitPrice": 159,
+    "quantity": 1,
+    "selectedOptions": []
+   }
+  ],
+  "discount": {
+   "type": "percent",
+   "value": 10
+  },
+  "vatRate": 7,
+  "vatIncluded": false,
+  "serviceChargeRate": 0,
+  "legacy": {
+   "subtotal": 784.5,
+   "discountAmount": 78.45,
+   "serviceChargeAmount": 0,
+   "vatAmount": 49.423500000000004,
+   "finalTotal": 755.4735
+  }
+ }
+]

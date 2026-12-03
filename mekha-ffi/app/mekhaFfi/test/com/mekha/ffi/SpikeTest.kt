@@ -13,9 +13,6 @@ class SpikeTest {
     }
 
     @Test
-    fun syncCallCrosses() = assertEquals(400L, addSatang(150, 250))
-
-    @Test
     fun foreignCallbackRoundtrips() {
         val store = MemoryStore()
         assertEquals("mekha", secretRoundtrip(store, "k", "mekha"))

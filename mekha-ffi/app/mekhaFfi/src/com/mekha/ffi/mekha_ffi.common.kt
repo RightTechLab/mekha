@@ -101,6 +101,10 @@ public object NoPointer
 
 
 
+
+
+
+
 /**
  * Implemented on the platform side with the Keystore or the Keychain.
  */
@@ -145,6 +149,61 @@ public expect open class SecretStoreImpl: Disposable, SecretStore {
 
 
 
+public data class CartLine (
+    var `unitPriceSatang`: kotlin.Long, 
+    var `quantity`: kotlin.UInt, 
+    var `optionDeltasSatang`: List<kotlin.Long>
+) {
+    public companion object
+}
+
+
+
+
+public data class PricingSettings (
+    var `serviceChargeBp`: kotlin.UInt, 
+    var `vatBp`: kotlin.UInt, 
+    var `vatIncluded`: kotlin.Boolean
+) {
+    public companion object
+}
+
+
+
+
+public data class Quote (
+    var `subtotalSatang`: kotlin.Long, 
+    var `discountSatang`: kotlin.Long, 
+    var `serviceChargeSatang`: kotlin.Long, 
+    var `vatSatang`: kotlin.Long, 
+    var `totalSatang`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
+
+public sealed class Discount {
+    
+    public data class PercentBp(
+        val `bp`: kotlin.UInt,
+    ) : Discount() {
+    }
+    
+    public data class FixedSatang(
+        val `satang`: kotlin.Long,
+    ) : Discount() {
+    }
+    
+}
+
+
+
+
+
+
 
 public sealed class MekhaException: kotlin.Exception() {
     
@@ -166,7 +225,11 @@ public sealed class MekhaException: kotlin.Exception() {
 
 
 
-public expect fun `addSatang`(`a`: kotlin.Long, `b`: kotlin.Long): kotlin.Long
+
+
+
+
+
 
 /**
  * Opens (or creates) a SQLite file, appends one row, and returns the row count.
@@ -177,5 +240,17 @@ public expect fun `dbAppendAndCount`(`path`: kotlin.String, `note`: kotlin.Strin
 @Throws(MekhaException::class, kotlin.coroutines.cancellation.CancellationException::class)
 public expect suspend fun `fetchBtcThb`(): kotlin.Double
 
+public expect fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote
+
 public expect fun `secretRoundtrip`(`store`: SecretStore, `key`: kotlin.String, `value`: kotlin.String): kotlin.String?
+
+/**
+ * The price of each single unit after the bill's adjustments, in line order.
+ */
+public expect fun `splitByUnits`(`totalSatang`: kotlin.Long, `lines`: List<CartLine>): List<kotlin.Long>
+
+/**
+ * Even split; earlier people pay the leftover satang. Zero people gives an empty list.
+ */
+public expect fun `splitEqual`(`totalSatang`: kotlin.Long, `people`: kotlin.UInt): List<kotlin.Long>
 

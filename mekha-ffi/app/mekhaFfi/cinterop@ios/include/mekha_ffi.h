@@ -170,14 +170,18 @@ void uniffi_mekha_ffi_fn_method_secretstore_put(void * ptr, RustBuffer key, Rust
 );
 RustBuffer uniffi_mekha_ffi_fn_method_secretstore_get(void * ptr, RustBuffer key, UniffiRustCallStatus *_Nonnull out_status
 );
-int64_t uniffi_mekha_ffi_fn_func_add_satang(int64_t a, int64_t b, UniffiRustCallStatus *_Nonnull out_status
-);
 int64_t uniffi_mekha_ffi_fn_func_db_append_and_count(RustBuffer path, RustBuffer note, UniffiRustCallStatus *_Nonnull out_status
 );
 int64_t uniffi_mekha_ffi_fn_func_fetch_btc_thb(void
     
 );
+RustBuffer uniffi_mekha_ffi_fn_func_quote(RustBuffer lines, RustBuffer discount, RustBuffer settings, UniffiRustCallStatus *_Nonnull out_status
+);
 RustBuffer uniffi_mekha_ffi_fn_func_secret_roundtrip(void * store, RustBuffer key, RustBuffer value, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_func_split_by_units(int64_t totalSatang, RustBuffer lines, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_func_split_equal(int64_t totalSatang, int32_t people, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer ffi_mekha_ffi_rustbuffer_alloc(int64_t size, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -291,16 +295,22 @@ void ffi_mekha_ffi_rust_future_free_void(int64_t handle
 );
 void ffi_mekha_ffi_rust_future_complete_void(int64_t handle, UniffiRustCallStatus *_Nonnull out_status
 );
-int16_t uniffi_mekha_ffi_checksum_func_add_satang(void
-    
-);
 int16_t uniffi_mekha_ffi_checksum_func_db_append_and_count(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_func_fetch_btc_thb(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_func_quote(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_func_secret_roundtrip(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_func_split_by_units(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_func_split_equal(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_secretstore_put(void

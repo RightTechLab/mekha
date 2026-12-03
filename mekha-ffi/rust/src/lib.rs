@@ -1,7 +1,10 @@
-//! P0 spike: proves a sync call, an async HTTP call, a foreign callback and a bundled SQLite file
-//! all cross UniFFI into Kotlin Multiplatform on Android and iOS.
+//! UniFFI surface over `mekha-core`. Amounts cross as satang (`i64`) and rates as basis points (`u32`).
+//! The secret, HTTP and SQLite exports are the P0 spike, kept until P2 and P4 replace them.
 
 uniffi::setup_scaffolding!();
+
+mod pricing;
+pub use pricing::*;
 
 use std::sync::Arc;
 
@@ -17,11 +20,6 @@ impl From<rusqlite::Error> for MekhaError {
     fn from(e: rusqlite::Error) -> Self {
         MekhaError::Database { reason: e.to_string() }
     }
-}
-
-#[uniffi::export]
-pub fn add_satang(a: i64, b: i64) -> i64 {
-    a + b
 }
 
 /// Implemented on the platform side with the Keystore or the Keychain.

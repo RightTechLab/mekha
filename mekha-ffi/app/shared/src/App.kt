@@ -15,7 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mekha.ffi.SecretStore
-import com.mekha.ffi.addSatang
+import com.mekha.ffi.quote
+import com.mekha.ffi.CartLine
+import com.mekha.ffi.Discount
+import com.mekha.ffi.PricingSettings
 import com.mekha.ffi.dbAppendAndCount
 import com.mekha.ffi.fetchBtcThb
 import com.mekha.ffi.secretRoundtrip
@@ -32,7 +35,10 @@ fun App() {
     LaunchedEffect(Unit) {
         rate = runCatching { "FFI_RATE ok ${fetchBtcThb()}" }.getOrElse { "FFI_RATE error ${it.message}" }
     }
-    val sum = remember { "FFI_ADD ${addSatang(150, 250)}" }
+    val sum = remember {
+        val q = quote(listOf(CartLine(8500, 2u, emptyList()), CartLine(22000, 1u, emptyList())), Discount.FixedSatang(2000), PricingSettings(500u, 700u, true))
+        "FFI_QUOTE total=${q.totalSatang} vat=${q.vatSatang}"
+    }
     val secret = remember { "FFI_SECRET ${secretRoundtrip(MemorySecretStore(), "k", "mekha")}" }
     val rows = remember {
         runCatching { "FFI_DB rows=${dbAppendAndCount("${AppDirs.data}/spike.db", "launch")}" }
