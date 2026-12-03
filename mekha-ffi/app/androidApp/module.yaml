@@ -2,6 +2,7 @@ product: android/app
 
 dependencies:
   - //shared
+  - //mekhaFfi
   - $libs.androidx.activity.compose
 
 settings:

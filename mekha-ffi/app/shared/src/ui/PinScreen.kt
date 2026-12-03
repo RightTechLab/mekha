@@ -1,0 +1,191 @@
+package com.mekha.app.ui
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.keyframes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.mekha.app.BangkokNow
+import com.mekha.app.bangkokNow
+import com.mekha.app.ui.theme.DisplayFamily
+import com.mekha.app.ui.theme.Mekha
+import com.mekha.ffi.Role
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private const val PIN_LENGTH = 6
+
+/**
+ * Design T01. `roles` is what can be chosen (empty while the first owner PIN is being set).
+ * `onPin` gets six digits and answers whether they were accepted; a refusal shakes and clears.
+ */
+@Composable
+fun PinScreen(
+    shopName: String,
+    title: String,
+    roles: List<Role>,
+    role: Role,
+    onRole: (Role) -> Unit,
+    hint: String?,
+    onPin: suspend (String) -> Boolean,
+) {
+    var pin by remember(title, role) { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val shake = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    var now by remember { mutableStateOf(bangkokNow()) }
+    LaunchedEffect(Unit) { while (true) { delay(10_000); now = bangkokNow() } }
+
+    fun press(key: String) {
+        if (busy) return
+        pin = if (key == "⌫") pin.dropLast(1) else (pin + key).take(PIN_LENGTH)
+        if (pin.length == PIN_LENGTH) {
+            busy = true
+            val entered = pin
+            scope.launch {
+                if (!onPin(entered)) {
+                    shake.animateTo(0f, keyframes { durationMillis = 360; -16f at 60; 14f at 120; -10f at 180; 6f at 240; 0f at 360 })
+                }
+                pin = ""
+                busy = false
+            }
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize().background(Mekha.colors.nebulaBrush)) {
+        Stars(Mekha.colors.star, Modifier.fillMaxSize())
+        val wide = maxWidth >= 840.dp
+        Row(Modifier.fillMaxSize()) {
+            if (wide) Brand(shopName, now, Modifier.weight(1f).fillMaxHeight().padding(64.dp))
+            Column(
+                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f)).fillMaxHeight().padding(vertical = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically),
+            ) {
+                if (!wide) MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(56.dp))
+                if (roles.size > 1) RoleSwitch(roles, role, onRole)
+                Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+                Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    repeat(PIN_LENGTH) { i ->
+                        val on = i < pin.length
+                        Box(
+                            Modifier.size(20.dp).border(2.dp, if (on) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkFaint, CircleShape)
+                                .then(if (on) Modifier.background(MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
+                        )
+                    }
+                }
+                Keypad(::press)
+                if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Brand(shopName: String, now: BangkokNow, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.SpaceBetween) {
+        Column {
+            Text(now.dayLabel, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+            Text(now.time, style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 8.dp))
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(shopName, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.size(8.dp).background(Mekha.colors.success, CircleShape))
+                    Text("บันทึกในเครื่อง", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+                }
+            }
+        }
+        Column {
+            MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(88.dp))
+            Text(
+                "Mekha",
+                fontFamily = DisplayFamily(),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 88.sp,
+                lineHeight = 84.sp,
+                letterSpacing = (-0.03).em,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(top = 16.dp),
+            )
+            Text("เมฆา · ขายหน้าร้าน ไม่ต้องพึ่งอินเทอร์เน็ต", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun RoleSwitch(roles: List<Role>, role: Role, onRole: (Role) -> Unit) {
+    Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        roles.forEach { r ->
+            val selected = r == role
+            Box(
+                Modifier.height(48.dp)
+                    .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
+                    .clickable { onRole(r) }
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    if (r == Role.OWNER) "เจ้าของร้าน" else "แคชเชียร์",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Keypad(press: (String) -> Unit) {
+    val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("", "0", "⌫"))
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        rows.forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                row.forEach { key ->
+                    when (key) {
+                        "" -> Spacer(Modifier.size(96.dp))
+                        "⌫" -> Box(Modifier.size(96.dp).clickable { press(key) }, contentAlignment = Alignment.Center) {
+                            Icon(MekhaIcons.backspace, "ลบ", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
+                        }
+                        else -> Box(
+                            Modifier.size(96.dp).border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape).clickable { press(key) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(key, fontFamily = DisplayFamily(), fontWeight = FontWeight.Medium, fontSize = 36.sp, color = MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

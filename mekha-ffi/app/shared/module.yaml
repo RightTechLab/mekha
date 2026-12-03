@@ -9,6 +9,7 @@ dependencies:
   - $compose.foundation
   - $compose.material3
   - $compose.ui
+  - $compose.components.resources
 
 test-dependencies@android:
   # The plain JAR, as in mekhaFfi: its test dependencies do not reach this module, and the AAR lacks desktop natives.
@@ -19,3 +20,9 @@ settings:
     minSdk: 26
   compose:
     enabled: true
+    resources:
+      packageName: com.mekha.app.resources
+      exposedAccessors: true
+
+test-dependencies:
+  - $compose.uiTest
