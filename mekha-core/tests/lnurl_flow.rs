@@ -53,8 +53,8 @@ fn charges_then_verifies_with_one_params_request() {
         .expect(2)
         .create();
     let client = LnurlClient::for_url(format!("{}/.well-known/lnurlp/mekha", server.url()));
-    let charge = client.charge(Satang(38_850), RATE, now()).unwrap();
-    client.charge(Satang(38_850), RATE, now()).unwrap();
+    let charge = client.charge(Satang(38_850), RATE, now(), None).unwrap();
+    client.charge(Satang(38_850), RATE, now(), None).unwrap();
     well_known.assert();
     cb.assert();
     assert_eq!((charge.amount_sat, charge.invoice.amount_msat), (11_426, 11_426_000));
@@ -82,7 +82,7 @@ fn a_moved_callback_is_refetched_once() {
     let again = server.mock("GET", "/p").with_body(pay_request(&server).to_string()).expect(1).create();
     let old = server.mock("GET", "/old-cb").match_query(Matcher::Any).with_status(404).expect(1).create();
     let new = server.mock("GET", "/cb").match_query(Matcher::Any).with_body(json!({"pr": invoice(11_426_000)}).to_string()).expect(1).create();
-    client.charge(Satang(38_850), RATE, now()).unwrap();
+    client.charge(Satang(38_850), RATE, now(), None).unwrap();
     old.assert();
     again.assert();
     new.assert();
@@ -93,7 +93,7 @@ fn refuses_an_invoice_for_another_amount() {
     let mut server = Server::new();
     server.mock("GET", "/p").with_body(pay_request(&server).to_string()).create();
     server.mock("GET", "/cb").match_query(Matcher::Any).with_body(json!({"pr": invoice(99_000_000)}).to_string()).create();
-    let err = LnurlClient::for_url(format!("{}/p", server.url())).charge(Satang(38_850), RATE, now()).unwrap_err();
+    let err = LnurlClient::for_url(format!("{}/p", server.url())).charge(Satang(38_850), RATE, now(), None).unwrap_err();
     assert_eq!(err, NetError::Invoice(InvoiceProblem::WrongAmount { asked: 11_426_000, got: 99_000_000 }));
 }
 
@@ -107,7 +107,7 @@ fn passes_on_service_errors_and_limits() {
     let mut tight = pay_request(&server);
     tight["maxSendable"] = json!(5_000_000);
     server.mock("GET", "/small").with_body(tight.to_string()).create();
-    let err = LnurlClient::for_url(format!("{}/small", server.url())).charge(Satang(38_850), RATE, now()).unwrap_err();
+    let err = LnurlClient::for_url(format!("{}/small", server.url())).charge(Satang(38_850), RATE, now(), None).unwrap_err();
     assert_eq!(err, NetError::OutOfRange { asked: 11_426, min: 1, max: 5_000 });
 
     let mut plain = pay_request(&server);

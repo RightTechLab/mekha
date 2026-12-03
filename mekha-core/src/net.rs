@@ -9,6 +9,7 @@ use serde_json::Value;
 
 use crate::lightning::{InvoiceProblem, IssuedInvoice, Verified, check_invoice, read_verify, sats_for};
 use crate::money::Satang;
+use crate::nostr::{NostrKeys, ZapRequest, zap_request};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
@@ -39,16 +40,16 @@ pub enum NetError {
 
 pub type Result<T> = std::result::Result<T, NetError>;
 
-struct Http {
+pub(crate) struct Http {
     agent: ureq::Agent,
 }
 
 impl Http {
-    fn new() -> Http {
+    pub(crate) fn new() -> Http {
         Http { agent: ureq::AgentBuilder::new().timeout_connect(CONNECT_TIMEOUT).timeout(REQUEST_TIMEOUT).build() }
     }
 
-    fn get_json(&self, url: &str) -> Result<Value> {
+    pub(crate) fn get_json(&self, url: &str) -> Result<Value> {
         let response = self.agent.get(url).set("Accept", "application/json").call().map_err(|e| match e {
             ureq::Error::Status(status, _) => NetError::Status { url: url.to_string(), status },
             ureq::Error::Transport(t) if t.to_string().contains("timed out") => NetError::Timeout(url.to_string()),
@@ -90,13 +91,31 @@ struct PayParams {
     min_msat: u64,
     max_msat: u64,
     metadata: String,
+    /// The service's Nostr key when it publishes zap receipts (NIP-57).
+    nostr_pubkey: Option<String>,
+}
+
+/// What the shop needs to ask for zaps: its Nostr key and the relays receipts should go to.
+pub struct ZapSetup {
+    pub keys: NostrKeys,
+    pub relays: Vec<String>,
+}
+
+/// A charge made as a zap: the request the invoice is bound to, and who will sign the receipt.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZapCharge {
+    pub request: ZapRequest,
+    pub service_pubkey: String,
 }
 
 /// An invoice ready to show, with what is needed to record and later verify the payment.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LightningCharge {
     pub invoice: IssuedInvoice,
+    /// LUD-21: a URL to ask whether the invoice is paid.
     pub verify_url: Option<String>,
+    /// NIP-57: the zap whose receipt will appear on relays once the invoice is paid.
+    pub zap: Option<ZapCharge>,
     pub amount_sat: i64,
     pub btc_rate_thb: f64,
 }
@@ -125,20 +144,22 @@ impl LnurlClient {
     }
 
     /// An invoice for `amount` at `btc_rate_thb`, checked before it is returned (`check_invoice`).
-    pub fn charge(&self, amount: Satang, btc_rate_thb: f64, now: i64) -> Result<LightningCharge> {
+    /// With `zap`, and a service that takes zaps, the invoice is requested as a zap so its payment
+    /// can also be seen on Nostr relays.
+    pub fn charge(&self, amount: Satang, btc_rate_thb: f64, now: i64, zap: Option<&ZapSetup>) -> Result<LightningCharge> {
         let amount_sat = sats_for(amount, btc_rate_thb);
         let msat = amount_sat as u64 * 1_000;
         let fetched_now = self.params.lock().unwrap().as_ref().is_none_or(|(_, at)| at.elapsed() >= PARAMS_TTL);
         let params = self.params(false)?;
-        let (invoice, verify_url) = match self.invoice(&params, msat, now) {
+        let (invoice, verify_url, zap) = match self.invoice(&params, msat, now, zap) {
             Err(e) if !fetched_now && !matches!(e, NetError::OutOfRange { .. } | NetError::Invoice(_)) => {
                 // The kept callback may be stale: fetch the parameters again and retry once.
                 let fresh = self.params(true)?;
-                self.invoice(&fresh, msat, now)?
+                self.invoice(&fresh, msat, now, zap)?
             }
             other => other?,
         };
-        Ok(LightningCharge { invoice, verify_url, amount_sat, btc_rate_thb })
+        Ok(LightningCharge { invoice, verify_url, zap, amount_sat, btc_rate_thb })
     }
 
     /// Asks a LUD-21 verify URL whether `invoice` is paid.
@@ -166,13 +187,17 @@ impl LnurlClient {
             min_msat: body.get("minSendable").and_then(Value::as_u64).ok_or_else(|| bad("no minSendable"))?,
             max_msat: body.get("maxSendable").and_then(Value::as_u64).ok_or_else(|| bad("no maxSendable"))?,
             metadata: body.get("metadata").and_then(Value::as_str).ok_or_else(|| bad("no metadata"))?.to_string(),
+            nostr_pubkey: match (body.get("allowsNostr").and_then(Value::as_bool), body.get("nostrPubkey").and_then(Value::as_str)) {
+                (Some(true), Some(k)) if k.len() == 64 && k.chars().all(|c| c.is_ascii_hexdigit()) => Some(k.to_lowercase()),
+                _ => None,
+            },
         };
         require_https(&p.callback)?;
         *self.params.lock().unwrap() = Some((p.clone(), Instant::now()));
         Ok(p)
     }
 
-    fn invoice(&self, p: &PayParams, msat: u64, now: i64) -> Result<(IssuedInvoice, Option<String>)> {
+    fn invoice(&self, p: &PayParams, msat: u64, now: i64, zap: Option<&ZapSetup>) -> Result<(IssuedInvoice, Option<String>, Option<ZapCharge>)> {
         if msat < p.min_msat || msat > p.max_msat {
             return Err(NetError::OutOfRange {
                 asked: (msat / 1_000) as i64,
@@ -181,19 +206,35 @@ impl LnurlClient {
             });
         }
         let sep = if p.callback.contains('?') { '&' } else { '?' };
-        let url = format!("{}{sep}amount={msat}", p.callback);
+        let zap = match (zap, &p.nostr_pubkey) {
+            (Some(setup), Some(service)) => Some(ZapCharge {
+                request: zap_request(&setup.keys, msat, &setup.relays, now),
+                service_pubkey: service.clone(),
+            }),
+            _ => None,
+        };
+        let url = match &zap {
+            Some(z) => format!("{}{sep}amount={msat}&nostr={}", p.callback, percent_encode(&z.request.json)),
+            None => format!("{}{sep}amount={msat}", p.callback),
+        };
         let body = self.http.get_json(&url)?;
         refused(&body)?;
         let pr = body
             .get("pr")
             .and_then(Value::as_str)
             .ok_or_else(|| NetError::BadResponse { url: url.clone(), reason: "no pr".into() })?;
-        let invoice = check_invoice(pr, msat, &p.metadata, now)?;
+        // A zap invoice commits to the zap request; a plain one to the LNURL metadata. A service that
+        // ignored the zap request still gets paid, but no receipt will come, so the zap is dropped.
+        let committed = zap.as_ref().map_or(p.metadata.as_str(), |z| z.request.json.as_str());
+        let (invoice, zap) = match check_invoice(pr, msat, committed, now) {
+            Err(InvoiceProblem::WrongDescription) if zap.is_some() => (check_invoice(pr, msat, &p.metadata, now)?, None),
+            checked => (checked?, zap),
+        };
         let verify = body.get("verify").and_then(Value::as_str).map(str::to_string);
         if let Some(v) = &verify {
             require_https(v)?;
         }
-        Ok((invoice, verify))
+        Ok((invoice, verify, zap))
     }
 }
 
@@ -233,7 +274,7 @@ impl RateSource {
 }
 
 /// LNURL services answer `{"status":"ERROR","reason":"..."}` with HTTP 200.
-fn refused(body: &Value) -> Result<()> {
+pub(crate) fn refused(body: &Value) -> Result<()> {
     if body.get("status").and_then(Value::as_str).is_some_and(|s| s.eq_ignore_ascii_case("ERROR")) {
         let reason = body.get("reason").and_then(Value::as_str).unwrap_or("no reason given");
         return Err(NetError::Refused(reason.to_string()));
@@ -241,8 +282,14 @@ fn refused(body: &Value) -> Result<()> {
     Ok(())
 }
 
+fn percent_encode(s: &str) -> String {
+    s.bytes()
+        .map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+        .collect()
+}
+
 /// LUD-06 callbacks must be HTTPS. Plain HTTP is allowed only to this machine, for tests.
-fn require_https(url: &str) -> Result<()> {
+pub(crate) fn require_https(url: &str) -> Result<()> {
     let local = url.starts_with("http://127.0.0.1") || url.starts_with("http://localhost");
     if url.starts_with("https://") || local {
         Ok(())

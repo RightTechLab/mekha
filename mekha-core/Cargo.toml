@@ -11,8 +11,8 @@ thiserror = "2"
 lightning-invoice = "0.34"
 bitcoin = "0.32"
 ureq = { version = "2", default-features = false, features = ["tls", "json"] }
+tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
 
 [dev-dependencies]
 proptest = "1"
 mockito = "1"
-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }

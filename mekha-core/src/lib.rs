@@ -6,6 +6,8 @@ pub mod model;
 pub mod lightning;
 pub mod money;
 pub mod net;
+pub mod nostr;
+pub mod watch;
 pub mod pricing;
 pub mod promptpay;
 pub mod split;
