@@ -1346,6 +1346,26 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1465,6 +1485,33 @@ internal object UniffiLib {
         `menuId`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_shop_back_to_cart(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_back_to_cart(
+        `ptr`,
+        `orderId`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_bill(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_bill(
+        `ptr`,
+        `orderId`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_cancel_payment(
+        `ptr`: Pointer?,
+        `paymentId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_cancel_payment(
+        `ptr`,
+        `paymentId`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_method_shop_cart(
         `ptr`: Pointer?,
         `tableId`: RustBufferByValue,
@@ -1479,6 +1526,15 @@ internal object UniffiLib {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_categories(
         `ptr`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_confirm_payment(
+        `ptr`: Pointer?,
+        `paymentId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_confirm_payment(
+        `ptr`,
+        `paymentId`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_delete_category(
@@ -1531,6 +1587,32 @@ internal object UniffiLib {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_menus_on_sale(
         `ptr`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_open_promptpay(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `target`: RustBufferByValue,
+        `cashier`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_open_promptpay(
+        `ptr`,
+        `orderId`,
+        `target`,
+        `cashier`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_pay_cash(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `target`: RustBufferByValue,
+        `cashier`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_pay_cash(
+        `ptr`,
+        `orderId`,
+        `target`,
+        `cashier`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_pin_setup(
@@ -1598,6 +1680,17 @@ internal object UniffiLib {
         `available`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_shop_set_bill_discount(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `discount`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_bill_discount(
+        `ptr`,
+        `orderId`,
+        `discount`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_method_shop_set_cart_quantity(
         `ptr`: Pointer?,
         `orderId`: RustBufferByValue,
@@ -1622,11 +1715,31 @@ internal object UniffiLib {
         `pin`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_shop_set_split(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `split`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_split(
+        `ptr`,
+        `orderId`,
+        `split`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_method_shop_settings(
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_settings(
         `ptr`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_start_checkout(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_start_checkout(
+        `ptr`,
+        `orderId`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_tables(
@@ -1658,6 +1771,13 @@ internal object UniffiLib {
         `text`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_func_parse_baht(
+        `text`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_func_qr_code(
+        `text`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_func_qr_code(
         `text`,
         uniffiCallStatus,
     )
@@ -2064,6 +2184,9 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_func_parse_baht(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_func_parse_baht(
     )
+    fun uniffi_mekha_ffi_checksum_func_qr_code(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_func_qr_code(
+    )
     fun uniffi_mekha_ffi_checksum_func_quote(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_func_quote(
     )
@@ -2091,11 +2214,23 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_archive_menu(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_archive_menu(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_back_to_cart(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_back_to_cart(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_bill(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_bill(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_cancel_payment(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_cancel_payment(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_cart(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_cart(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_categories(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_categories(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_confirm_payment(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_confirm_payment(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_delete_category(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_delete_category(
@@ -2114,6 +2249,12 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_open_promptpay(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_open_promptpay(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_pay_cash(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_pay_cash(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_pin_setup(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_pin_setup(
@@ -2136,14 +2277,23 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_set_available(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_available(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_set_bill_discount(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_bill_discount(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_set_pin(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_pin(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_set_split(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_split(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_settings(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_settings(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_start_checkout(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_start_checkout(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_tables(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_tables(
@@ -2304,6 +2454,27 @@ public object FfiConverterLong: FfiConverter<Long, Long> {
 
     override fun write(value: Long, buf: ByteBuffer) {
         buf.putLong(value)
+    }
+}
+
+
+public object FfiConverterDouble: FfiConverter<Double, Double> {
+    override fun lift(value: Double): Double {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Double {
+        return buf.getDouble()
+    }
+
+    override fun lower(value: Double): Double {
+        return value
+    }
+
+    override fun allocationSize(value: Double): ULong = 8UL
+
+    override fun write(value: Double, buf: ByteBuffer) {
+        buf.putDouble(value)
     }
 }
 
@@ -2811,6 +2982,48 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Back to editing the cart. Refused once a payment is pending or completed.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `backToCart`(`orderId`: kotlin.String) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_back_to_cart(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `bill`(`orderId`: kotlin.String): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_bill(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `cancelPayment`(`paymentId`: kotlin.String): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_cancel_payment(
+                    it,
+                    FfiConverterString.lower(`paymentId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * The cart of a table, or of the counter when `table_id` is null. Made on first use.
      */
     @Throws(MekhaException::class)
@@ -2832,6 +3045,22 @@ public actual open class Shop: Disposable, ShopInterface {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_categories(
                     it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * The cashier saw the money arrive. Confirming twice changes nothing.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `confirmPayment`(`paymentId`: kotlin.String): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_confirm_payment(
+                    it,
+                    FfiConverterString.lower(`paymentId`),
                     uniffiRustCallStatus,
                 )
             }
@@ -2915,6 +3144,43 @@ public actual open class Shop: Disposable, ShopInterface {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_menus_on_sale(
                     it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
+     * the customer's slip.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_open_promptpay(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterTypeTarget.lower(`target`),
+                    FfiConverterTypeRole.lower(`cashier`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Cash in hand: recorded as received at once.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_pay_cash(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterTypeTarget.lower(`target`),
+                    FfiConverterTypeRole.lower(`cashier`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3022,6 +3288,23 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Changes the discount of an open bill that has no payments yet, and prices it again.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `setBillDiscount`(`orderId`: kotlin.String, `discount`: DiscountInput?): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_bill_discount(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterOptionalTypeDiscountInput.lower(`discount`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * Zero removes the line.
      */
     @Throws(MekhaException::class)
@@ -3057,11 +3340,41 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     @Throws(MekhaException::class)
+    public actual override fun `setSplit`(`orderId`: kotlin.String, `split`: Plan): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_split(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterTypePlan.lower(`split`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
     public actual override fun `settings`(): ShopSettings {
         return FfiConverterTypeShopSettings.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_settings(
                     it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Freezes the cart's prices with today's settings and opens it for payment.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `startCheckout`(`orderId`: kotlin.String): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_start_checkout(
+                    it,
+                    FfiConverterString.lower(`orderId`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3146,6 +3459,73 @@ public object FfiConverterTypeShop: FfiConverter<Shop, Pointer> {
         // The Rust code always expects pointers written as 8 bytes,
         // and will fail to compile if they don't fit.
         buf.putLong(lower(value).toLong())
+    }
+}
+
+
+
+
+public object FfiConverterTypeBillView: FfiConverterRustBuffer<BillView> {
+    override fun read(buf: ByteBuffer): BillView {
+        return BillView(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeCartLineView.read(buf),
+            FfiConverterOptionalTypeDiscountInput.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterTypePlan.read(buf),
+            FfiConverterSequenceLong.read(buf),
+            FfiConverterSequenceLong.read(buf),
+            FfiConverterSequenceTypePaymentView.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BillView): ULong = (
+            FfiConverterString.allocationSize(value.`orderId`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`tableName`) +
+            FfiConverterSequenceTypeCartLineView.allocationSize(value.`lines`) +
+            FfiConverterOptionalTypeDiscountInput.allocationSize(value.`discount`) +
+            FfiConverterLong.allocationSize(value.`subtotalSatang`) +
+            FfiConverterLong.allocationSize(value.`discountSatang`) +
+            FfiConverterLong.allocationSize(value.`serviceChargeSatang`) +
+            FfiConverterLong.allocationSize(value.`vatSatang`) +
+            FfiConverterLong.allocationSize(value.`totalSatang`) +
+            FfiConverterBoolean.allocationSize(value.`vatIncluded`) +
+            FfiConverterTypePlan.allocationSize(value.`plan`) +
+            FfiConverterSequenceLong.allocationSize(value.`personAmounts`) +
+            FfiConverterSequenceLong.allocationSize(value.`unitPrices`) +
+            FfiConverterSequenceTypePaymentView.allocationSize(value.`payments`) +
+            FfiConverterLong.allocationSize(value.`completedSatang`) +
+            FfiConverterLong.allocationSize(value.`remainingSatang`)
+    )
+
+    override fun write(value: BillView, buf: ByteBuffer) {
+        FfiConverterString.write(value.`orderId`, buf)
+        FfiConverterString.write(value.`status`, buf)
+        FfiConverterOptionalString.write(value.`tableName`, buf)
+        FfiConverterSequenceTypeCartLineView.write(value.`lines`, buf)
+        FfiConverterOptionalTypeDiscountInput.write(value.`discount`, buf)
+        FfiConverterLong.write(value.`subtotalSatang`, buf)
+        FfiConverterLong.write(value.`discountSatang`, buf)
+        FfiConverterLong.write(value.`serviceChargeSatang`, buf)
+        FfiConverterLong.write(value.`vatSatang`, buf)
+        FfiConverterLong.write(value.`totalSatang`, buf)
+        FfiConverterBoolean.write(value.`vatIncluded`, buf)
+        FfiConverterTypePlan.write(value.`plan`, buf)
+        FfiConverterSequenceLong.write(value.`personAmounts`, buf)
+        FfiConverterSequenceLong.write(value.`unitPrices`, buf)
+        FfiConverterSequenceTypePaymentView.write(value.`payments`, buf)
+        FfiConverterLong.write(value.`completedSatang`, buf)
+        FfiConverterLong.write(value.`remainingSatang`, buf)
     }
 }
 
@@ -3292,6 +3672,28 @@ public object FfiConverterTypeChosenOption: FfiConverterRustBuffer<ChosenOption>
     override fun write(value: ChosenOption, buf: ByteBuffer) {
         FfiConverterString.write(value.`name`, buf)
         FfiConverterLong.write(value.`priceDeltaSatang`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeDiscountInput: FfiConverterRustBuffer<DiscountInput> {
+    override fun read(buf: ByteBuffer): DiscountInput {
+        return DiscountInput(
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DiscountInput): ULong = (
+            FfiConverterBoolean.allocationSize(value.`percent`) +
+            FfiConverterLong.allocationSize(value.`value`)
+    )
+
+    override fun write(value: DiscountInput, buf: ByteBuffer) {
+        FfiConverterBoolean.write(value.`percent`, buf)
+        FfiConverterLong.write(value.`value`, buf)
     }
 }
 
@@ -3450,6 +3852,58 @@ public object FfiConverterTypeOptionGroup: FfiConverterRustBuffer<OptionGroup> {
 
 
 
+public object FfiConverterTypePaymentView: FfiConverterRustBuffer<PaymentView> {
+    override fun read(buf: ByteBuffer): PaymentView {
+        return PaymentView(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterSequenceUInt.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PaymentView): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`method`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterLong.allocationSize(value.`amountSatang`) +
+            FfiConverterOptionalUInt.allocationSize(value.`person`) +
+            FfiConverterSequenceUInt.allocationSize(value.`units`) +
+            FfiConverterOptionalLong.allocationSize(value.`serial`) +
+            FfiConverterOptionalString.allocationSize(value.`promptpayPayload`) +
+            FfiConverterOptionalString.allocationSize(value.`lightningInvoice`) +
+            FfiConverterOptionalLong.allocationSize(value.`amountSat`) +
+            FfiConverterOptionalDouble.allocationSize(value.`btcRateThb`) +
+            FfiConverterOptionalLong.allocationSize(value.`expiresAt`)
+    )
+
+    override fun write(value: PaymentView, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterString.write(value.`method`, buf)
+        FfiConverterString.write(value.`status`, buf)
+        FfiConverterLong.write(value.`amountSatang`, buf)
+        FfiConverterOptionalUInt.write(value.`person`, buf)
+        FfiConverterSequenceUInt.write(value.`units`, buf)
+        FfiConverterOptionalLong.write(value.`serial`, buf)
+        FfiConverterOptionalString.write(value.`promptpayPayload`, buf)
+        FfiConverterOptionalString.write(value.`lightningInvoice`, buf)
+        FfiConverterOptionalLong.write(value.`amountSat`, buf)
+        FfiConverterOptionalDouble.write(value.`btcRateThb`, buf)
+        FfiConverterOptionalLong.write(value.`expiresAt`, buf)
+    }
+}
+
+
+
+
 public object FfiConverterTypePinSetup: FfiConverterRustBuffer<PinSetup> {
     override fun read(buf: ByteBuffer): PinSetup {
         return PinSetup(
@@ -3491,6 +3945,28 @@ public object FfiConverterTypePricingSettings: FfiConverterRustBuffer<PricingSet
         FfiConverterUInt.write(value.`serviceChargeBp`, buf)
         FfiConverterUInt.write(value.`vatBp`, buf)
         FfiConverterBoolean.write(value.`vatIncluded`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeQrCode: FfiConverterRustBuffer<QrCode> {
+    override fun read(buf: ByteBuffer): QrCode {
+        return QrCode(
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: QrCode): ULong = (
+            FfiConverterUInt.allocationSize(value.`size`) +
+            FfiConverterSequenceBoolean.allocationSize(value.`modules`)
+    )
+
+    override fun write(value: QrCode, buf: ByteBuffer) {
+        FfiConverterUInt.write(value.`size`, buf)
+        FfiConverterSequenceBoolean.write(value.`modules`, buf)
     }
 }
 
@@ -3698,6 +4174,63 @@ public object FfiConverterTypeMekhaError : FfiConverterRustBuffer<MekhaException
 
 
 
+public object FfiConverterTypePlan : FfiConverterRustBuffer<Plan>{
+    override fun read(buf: ByteBuffer): Plan {
+        return when(buf.getInt()) {
+            1 -> Plan.Whole
+            2 -> Plan.Equal(
+                FfiConverterUInt.read(buf),
+                )
+            3 -> Plan.ByUnits
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: Plan): ULong = when(value) {
+        is Plan.Whole -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is Plan.Equal -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`people`)
+            )
+        }
+        is Plan.ByUnits -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: Plan, buf: ByteBuffer) {
+        when(value) {
+            is Plan.Whole -> {
+                buf.putInt(1)
+                Unit
+            }
+            is Plan.Equal -> {
+                buf.putInt(2)
+                FfiConverterUInt.write(value.`people`, buf)
+                Unit
+            }
+            is Plan.ByUnits -> {
+                buf.putInt(3)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
 public object FfiConverterTypeRole: FfiConverterRustBuffer<Role> {
     override fun read(buf: ByteBuffer): Role = try {
         Role.values()[buf.getInt() - 1]
@@ -3709,6 +4242,96 @@ public object FfiConverterTypeRole: FfiConverterRustBuffer<Role> {
 
     override fun write(value: Role, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+public object FfiConverterTypeTarget : FfiConverterRustBuffer<Target>{
+    override fun read(buf: ByteBuffer): Target {
+        return when(buf.getInt()) {
+            1 -> Target.Remaining
+            2 -> Target.Person(
+                FfiConverterUInt.read(buf),
+                )
+            3 -> Target.Units(
+                FfiConverterSequenceUInt.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: Target): ULong = when(value) {
+        is Target.Remaining -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is Target.Person -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`index`)
+            )
+        }
+        is Target.Units -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterSequenceUInt.allocationSize(value.`indices`)
+            )
+        }
+    }
+
+    override fun write(value: Target, buf: ByteBuffer) {
+        when(value) {
+            is Target.Remaining -> {
+                buf.putInt(1)
+                Unit
+            }
+            is Target.Person -> {
+                buf.putInt(2)
+                FfiConverterUInt.write(value.`index`, buf)
+                Unit
+            }
+            is Target.Units -> {
+                buf.putInt(3)
+                FfiConverterSequenceUInt.write(value.`indices`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
+    override fun read(buf: ByteBuffer): kotlin.UInt? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUInt.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UInt?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUInt.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UInt?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUInt.write(value, buf)
+        }
     }
 }
 
@@ -3737,6 +4360,35 @@ public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
         } else {
             buf.put(1)
             FfiConverterLong.write(value, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterOptionalDouble: FfiConverterRustBuffer<kotlin.Double?> {
+    override fun read(buf: ByteBuffer): kotlin.Double? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterDouble.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Double?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterDouble.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Double?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterDouble.write(value, buf)
         }
     }
 }
@@ -3773,6 +4425,35 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
 
 
 
+public object FfiConverterOptionalTypeDiscountInput: FfiConverterRustBuffer<DiscountInput?> {
+    override fun read(buf: ByteBuffer): DiscountInput? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeDiscountInput.read(buf)
+    }
+
+    override fun allocationSize(value: DiscountInput?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeDiscountInput.allocationSize(value)
+        }
+    }
+
+    override fun write(value: DiscountInput?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeDiscountInput.write(value, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterOptionalTypeDiscount: FfiConverterRustBuffer<Discount?> {
     override fun read(buf: ByteBuffer): Discount? {
         if (buf.get().toInt() == 0) {
@@ -3802,6 +4483,31 @@ public object FfiConverterOptionalTypeDiscount: FfiConverterRustBuffer<Discount?
 
 
 
+public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>> {
+    override fun read(buf: ByteBuffer): List<kotlin.UInt> {
+        val len = buf.getInt()
+        return List<kotlin.UInt>(len) {
+            FfiConverterUInt.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.UInt>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterUInt.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.UInt>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterUInt.write(it, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterSequenceLong: FfiConverterRustBuffer<List<kotlin.Long>> {
     override fun read(buf: ByteBuffer): List<kotlin.Long> {
         val len = buf.getInt()
@@ -3820,6 +4526,31 @@ public object FfiConverterSequenceLong: FfiConverterRustBuffer<List<kotlin.Long>
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterLong.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceBoolean: FfiConverterRustBuffer<List<kotlin.Boolean>> {
+    override fun read(buf: ByteBuffer): List<kotlin.Boolean> {
+        val len = buf.getInt()
+        return List<kotlin.Boolean>(len) {
+            FfiConverterBoolean.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.Boolean>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterBoolean.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.Boolean>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterBoolean.write(it, buf)
         }
     }
 }
@@ -4027,6 +4758,31 @@ public object FfiConverterSequenceTypeOptionGroup: FfiConverterRustBuffer<List<O
 
 
 
+public object FfiConverterSequenceTypePaymentView: FfiConverterRustBuffer<List<PaymentView>> {
+    override fun read(buf: ByteBuffer): List<PaymentView> {
+        val len = buf.getInt()
+        return List<PaymentView>(len) {
+            FfiConverterTypePaymentView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<PaymentView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypePaymentView.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<PaymentView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypePaymentView.write(it, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterSequenceTypeTableView: FfiConverterRustBuffer<List<TableView>> {
     override fun read(buf: ByteBuffer): List<TableView> {
         val len = buf.getInt()
@@ -4071,6 +4827,19 @@ public actual fun `checkLightningAddress`(`address`: kotlin.String): LightningCh
 public actual fun `parseBaht`(`text`: kotlin.String): kotlin.Long? {
     return FfiConverterOptionalLong.lift(uniffiRustCall { uniffiRustCallStatus ->
         UniffiLib.uniffi_mekha_ffi_fn_func_parse_baht(
+            FfiConverterString.lower(`text`),
+            uniffiRustCallStatus,
+        )
+    })
+}
+
+/**
+ * The modules of a QR code for `text`, medium error correction, without the quiet zone.
+ */
+@Throws(MekhaException::class)
+public actual fun `qrCode`(`text`: kotlin.String): QrCode {
+    return FfiConverterTypeQrCode.lift(uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_qr_code(
             FfiConverterString.lower(`text`),
             uniffiRustCallStatus,
         )

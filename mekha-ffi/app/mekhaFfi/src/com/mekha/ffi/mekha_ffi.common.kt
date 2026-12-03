@@ -105,6 +105,8 @@ public object NoPointer
 
 
 
+
+
 /**
  * Implemented on the platform side with the Keychain or the Keystore.
  */
@@ -167,6 +169,18 @@ public interface ShopInterface {
     public fun `archiveMenu`(`menuId`: kotlin.String)
     
     /**
+     * Back to editing the cart. Refused once a payment is pending or completed.
+     */
+    @Throws(MekhaException::class)
+    public fun `backToCart`(`orderId`: kotlin.String)
+    
+    @Throws(MekhaException::class)
+    public fun `bill`(`orderId`: kotlin.String): BillView
+    
+    @Throws(MekhaException::class)
+    public fun `cancelPayment`(`paymentId`: kotlin.String): BillView
+    
+    /**
      * The cart of a table, or of the counter when `table_id` is null. Made on first use.
      */
     @Throws(MekhaException::class)
@@ -174,6 +188,12 @@ public interface ShopInterface {
     
     @Throws(MekhaException::class)
     public fun `categories`(): List<Category>
+    
+    /**
+     * The cashier saw the money arrive. Confirming twice changes nothing.
+     */
+    @Throws(MekhaException::class)
+    public fun `confirmPayment`(`paymentId`: kotlin.String): BillView
     
     @Throws(MekhaException::class)
     public fun `deleteCategory`(`categoryId`: kotlin.String)
@@ -198,6 +218,19 @@ public interface ShopInterface {
      */
     @Throws(MekhaException::class)
     public fun `menusOnSale`(): List<MenuItem>
+    
+    /**
+     * A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
+     * the customer's slip.
+     */
+    @Throws(MekhaException::class)
+    public fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
+    
+    /**
+     * Cash in hand: recorded as received at once.
+     */
+    @Throws(MekhaException::class)
+    public fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
     
     public fun `pinSetup`(): PinSetup
     
@@ -229,6 +262,12 @@ public interface ShopInterface {
     public fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean)
     
     /**
+     * Changes the discount of an open bill that has no payments yet, and prices it again.
+     */
+    @Throws(MekhaException::class)
+    public fun `setBillDiscount`(`orderId`: kotlin.String, `discount`: DiscountInput?): BillView
+    
+    /**
      * Zero removes the line.
      */
     @Throws(MekhaException::class)
@@ -241,7 +280,16 @@ public interface ShopInterface {
     public fun `setPin`(`role`: Role, `pin`: kotlin.String)
     
     @Throws(MekhaException::class)
+    public fun `setSplit`(`orderId`: kotlin.String, `split`: Plan): BillView
+    
+    @Throws(MekhaException::class)
     public fun `settings`(): ShopSettings
+    
+    /**
+     * Freezes the cart's prices with today's settings and opens it for payment.
+     */
+    @Throws(MekhaException::class)
+    public fun `startCheckout`(`orderId`: kotlin.String): BillView
     
     @Throws(MekhaException::class)
     public fun `tables`(): List<TableView>
@@ -284,6 +332,18 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `archiveMenu`(`menuId`: kotlin.String)
     
     /**
+     * Back to editing the cart. Refused once a payment is pending or completed.
+     */
+    @Throws(MekhaException::class)
+    public override fun `backToCart`(`orderId`: kotlin.String)
+    
+    @Throws(MekhaException::class)
+    public override fun `bill`(`orderId`: kotlin.String): BillView
+    
+    @Throws(MekhaException::class)
+    public override fun `cancelPayment`(`paymentId`: kotlin.String): BillView
+    
+    /**
      * The cart of a table, or of the counter when `table_id` is null. Made on first use.
      */
     @Throws(MekhaException::class)
@@ -291,6 +351,12 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `categories`(): List<Category>
+    
+    /**
+     * The cashier saw the money arrive. Confirming twice changes nothing.
+     */
+    @Throws(MekhaException::class)
+    public override fun `confirmPayment`(`paymentId`: kotlin.String): BillView
     
     @Throws(MekhaException::class)
     public override fun `deleteCategory`(`categoryId`: kotlin.String)
@@ -315,6 +381,19 @@ public expect open class Shop: Disposable, ShopInterface {
      */
     @Throws(MekhaException::class)
     public override fun `menusOnSale`(): List<MenuItem>
+    
+    /**
+     * A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
+     * the customer's slip.
+     */
+    @Throws(MekhaException::class)
+    public override fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
+    
+    /**
+     * Cash in hand: recorded as received at once.
+     */
+    @Throws(MekhaException::class)
+    public override fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
     
     public override fun `pinSetup`(): PinSetup
     
@@ -346,6 +425,12 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean)
     
     /**
+     * Changes the discount of an open bill that has no payments yet, and prices it again.
+     */
+    @Throws(MekhaException::class)
+    public override fun `setBillDiscount`(`orderId`: kotlin.String, `discount`: DiscountInput?): BillView
+    
+    /**
      * Zero removes the line.
      */
     @Throws(MekhaException::class)
@@ -358,7 +443,16 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `setPin`(`role`: Role, `pin`: kotlin.String)
     
     @Throws(MekhaException::class)
+    public override fun `setSplit`(`orderId`: kotlin.String, `split`: Plan): BillView
+    
+    @Throws(MekhaException::class)
     public override fun `settings`(): ShopSettings
+    
+    /**
+     * Freezes the cart's prices with today's settings and opens it for payment.
+     */
+    @Throws(MekhaException::class)
+    public override fun `startCheckout`(`orderId`: kotlin.String): BillView
     
     @Throws(MekhaException::class)
     public override fun `tables`(): List<TableView>
@@ -382,6 +476,46 @@ public expect open class Shop: Disposable, ShopInterface {
     
 }
 
+
+
+
+
+public data class BillView (
+    var `orderId`: kotlin.String, 
+    /**
+     * "draft", "open" or "paid".
+     */
+    var `status`: kotlin.String, 
+    var `tableName`: kotlin.String?, 
+    var `lines`: List<CartLineView>, 
+    var `discount`: DiscountInput?, 
+    var `subtotalSatang`: kotlin.Long, 
+    var `discountSatang`: kotlin.Long, 
+    var `serviceChargeSatang`: kotlin.Long, 
+    var `vatSatang`: kotlin.Long, 
+    var `totalSatang`: kotlin.Long, 
+    var `vatIncluded`: kotlin.Boolean, 
+    var `plan`: Plan, 
+    /**
+     * One amount per person under an equal split.
+     */
+    var `personAmounts`: List<kotlin.Long>, 
+    /**
+     * One price per unit, in cart order, for a split by items.
+     */
+    var `unitPrices`: List<kotlin.Long>, 
+    /**
+     * Every payment of the bill, oldest first, including cancelled and expired ones.
+     */
+    var `payments`: List<PaymentView>, 
+    var `completedSatang`: kotlin.Long, 
+    /**
+     * What is not yet held by a pending or completed payment.
+     */
+    var `remainingSatang`: kotlin.Long
+) {
+    public companion object
+}
 
 
 
@@ -447,6 +581,19 @@ public data class Category (
 public data class ChosenOption (
     var `name`: kotlin.String, 
     var `priceDeltaSatang`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
+public data class DiscountInput (
+    /**
+     * True: `value` is basis points. False: `value` is satang.
+     */
+    var `percent`: kotlin.Boolean, 
+    var `value`: kotlin.Long
 ) {
     public companion object
 }
@@ -526,6 +673,35 @@ public data class OptionGroup (
 
 
 
+
+public data class PaymentView (
+    var `id`: kotlin.String, 
+    /**
+     * "cash", "promptpay" or "lightning".
+     */
+    var `method`: kotlin.String, 
+    /**
+     * "pending", "completed", "expired", "cancelled" or "voided".
+     */
+    var `status`: kotlin.String, 
+    var `amountSatang`: kotlin.Long, 
+    var `person`: kotlin.UInt?, 
+    var `units`: List<kotlin.UInt>, 
+    var `serial`: kotlin.Long?, 
+    var `promptpayPayload`: kotlin.String?, 
+    var `lightningInvoice`: kotlin.String?, 
+    var `amountSat`: kotlin.Long?, 
+    var `btcRateThb`: kotlin.Double?, 
+    /**
+     * Unix seconds.
+     */
+    var `expiresAt`: kotlin.Long?
+) {
+    public companion object
+}
+
+
+
 /**
  * Which PINs exist. With no owner PIN the app asks for one before anything else.
  */
@@ -544,6 +720,19 @@ public data class PricingSettings (
     var `serviceChargeBp`: kotlin.UInt, 
     var `vatBp`: kotlin.UInt, 
     var `vatIncluded`: kotlin.Boolean
+) {
+    public companion object
+}
+
+
+
+
+public data class QrCode (
+    var `size`: kotlin.UInt, 
+    /**
+     * Row by row, true for a dark module.
+     */
+    var `modules`: List<kotlin.Boolean>
 ) {
     public companion object
 }
@@ -641,6 +830,29 @@ public sealed class MekhaException: kotlin.Exception() {
 
 
 
+public sealed class Plan {
+    
+    
+    public object Whole : Plan() 
+    
+    
+    public data class Equal(
+        val `people`: kotlin.UInt,
+    ) : Plan() {
+    }
+    
+    
+    public object ByUnits : Plan() 
+    
+    
+}
+
+
+
+
+
+
+
 
 public enum class Role {
     
@@ -648,6 +860,42 @@ public enum class Role {
     CASHIER;
     public companion object
 }
+
+
+
+
+
+
+
+public sealed class Target {
+    
+    
+    public object Remaining : Target() 
+    
+    
+    public data class Person(
+        val `index`: kotlin.UInt,
+    ) : Target() {
+    }
+    
+    public data class Units(
+        val `indices`: List<kotlin.UInt>,
+    ) : Target() {
+    }
+    
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -689,6 +937,12 @@ public expect fun `checkLightningAddress`(`address`: kotlin.String): LightningCh
  * with at most two decimals.
  */
 public expect fun `parseBaht`(`text`: kotlin.String): kotlin.Long?
+
+/**
+ * The modules of a QR code for `text`, medium error correction, without the quiet zone.
+ */
+@Throws(MekhaException::class)
+public expect fun `qrCode`(`text`: kotlin.String): QrCode
 
 public expect fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote
 

@@ -50,6 +50,8 @@ pub struct BillState {
     pub quote: Option<Quote>,
     /// `None` while the order is a cart.
     pub bill: Option<Bill>,
+    /// Whether the frozen VAT is inside the prices. `None` while the order is a cart.
+    pub vat_included: Option<bool>,
 }
 
 impl Store {
@@ -394,7 +396,19 @@ impl Store {
             discount: head.discount,
             quote: head.quote,
             bill,
+            vat_included: head.vat_included,
         })
+    }
+
+    /// Which person or units a payment covers, and when it expires (Unix seconds).
+    pub fn payment_target(&self, payment_id: &str) -> Result<(Option<u32>, Vec<u32>, Option<i64>)> {
+        let row: Option<(Option<u32>, Option<String>, Option<i64>)> = self
+            .conn
+            .query_row("SELECT split_person, split_units, expires_at FROM transactions WHERE id = ?1", [payment_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
+            .optional()?;
+        let Some((person, units, expires)) = row else { return Err(Rejection::UnknownPayment.into()) };
+        let units = units.and_then(|u| serde_json::from_str(&u).ok()).unwrap_or_default();
+        Ok((person, units, expires))
     }
 
     /// Bills that are open for payment, oldest first, so none is forgotten after a restart.

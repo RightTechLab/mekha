@@ -62,7 +62,7 @@ pub struct TableView {
     pub occupied: bool,
 }
 
-fn view(store: &Store, order_id: &str) -> Result<CartView, MekhaError> {
+pub(crate) fn view(store: &Store, order_id: &str) -> Result<CartView, MekhaError> {
     let order = store.order(order_id)?.ok_or_else(|| MekhaError::Invalid { reason: "ไม่พบบิล".into() })?;
     let lines: Vec<CartLineView> = order
         .items

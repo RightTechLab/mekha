@@ -1,11 +1,12 @@
 package com.mekha.app
 
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.mekha.app.ui.CheckoutPending
+import com.mekha.app.ui.CheckoutScreen
 import com.mekha.app.ui.MainShell
 import com.mekha.app.ui.PosScreen
 import com.mekha.app.ui.MenuScreen
@@ -75,14 +76,18 @@ fun App(secrets: SecretStore) {
                 if (ok) gate = Gate.Open(g.role)
                 ok
             }
-            is Gate.Open -> MainShell(
+            is Gate.Open -> if (g.paying != null) {
+                // Design: checkout replaces the rail with its own back bar.
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(com.mekha.app.ui.theme.Mekha.colors.groundBrush)) {
+                    CheckoutScreen(shop, g.paying, g.role, onBack = { gate = g.copy(paying = null) }, onDone = { gate = g.copy(paying = null) })
+                }
+            } else MainShell(
                 role = g.role,
                 tab = g.tab,
                 onTab = { gate = g.copy(tab = it) },
                 onLock = { gate = lockedGate(shop) },
             ) { tab ->
                 when {
-                    tab == Tab.Sell && g.paying != null -> CheckoutPending { gate = g.copy(paying = null) }
                     tab == Tab.Sell -> PosScreen(shop) { orderId -> gate = g.copy(paying = orderId) }
                     tab == Tab.Menu && g.role == Role.OWNER -> MenuScreen(shop)
                     tab == Tab.Menu -> OwnerOnly()

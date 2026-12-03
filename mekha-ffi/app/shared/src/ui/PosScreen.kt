@@ -219,7 +219,7 @@ private fun MenuGrid(t: Till) {
         items(t.shown, key = { it.id }) { menu ->
             val count = t.units(menu.id)
             Box {
-                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).clickable { t.tap(menu) }) {
+                Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).clickable { t.tap(menu) }.testTag("menu-${menu.name}")) {
                     Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)), contentAlignment = Alignment.Center) {
                         Icon(MekhaIcons.cup, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.secondary)
                     }

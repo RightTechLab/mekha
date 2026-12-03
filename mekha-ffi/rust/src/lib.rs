@@ -3,11 +3,13 @@
 uniffi::setup_scaffolding!();
 
 mod cart;
+mod checkout;
 mod menu;
 mod pricing;
 mod shop;
 
 pub use cart::*;
+pub use checkout::*;
 pub use menu::*;
 pub use pricing::*;
 pub use shop::*;

@@ -77,6 +77,6 @@ class PosFlowTest {
         assertEquals(listOf("ลาเต้" to 17000L, "ยอดกรอกเอง" to 4000L), cart.lines.map { it.name to it.totalSatang })
         assertEquals("ค่าส่ง Grab", cart.lines[1].note)
         onNodeWithTag("pay").performClick()
-        onNodeWithText("หน้าชำระเงินมาใน 7.4").assertExists()
+        onNodeWithText("ยืนยันรับเงิน").assertExists()
     }
 }
