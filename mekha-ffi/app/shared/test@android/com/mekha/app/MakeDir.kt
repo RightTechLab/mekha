@@ -7,3 +7,7 @@ actual fun makeDir(path: String) {
 }
 
 actual fun saveScreenshot(image: ImageBitmap, name: String) {}
+
+actual fun testEnv(name: String): String? = System.getenv(name)
+
+actual fun sleepMs(ms: Int) = Thread.sleep(ms.toLong())

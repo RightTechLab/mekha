@@ -213,6 +213,8 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_menus(void * ptr, UniffiRustCallStatu
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_menus_on_sale(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
+RustBuffer uniffi_mekha_ffi_fn_method_shop_open_lightning(void * ptr, RustBuffer orderId, RustBuffer target, RustBuffer cashier, UniffiRustCallStatus *_Nonnull out_status
+);
 RustBuffer uniffi_mekha_ffi_fn_method_shop_open_promptpay(void * ptr, RustBuffer orderId, RustBuffer target, RustBuffer cashier, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_pay_cash(void * ptr, RustBuffer orderId, RustBuffer target, RustBuffer cashier, UniffiRustCallStatus *_Nonnull out_status
@@ -246,6 +248,8 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_start_checkout(void * ptr, RustBuffer
 RustBuffer uniffi_mekha_ffi_fn_method_shop_tables(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
 int8_t uniffi_mekha_ffi_fn_method_shop_unlock(void * ptr, RustBuffer role, RustBuffer pin, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_method_shop_watch_lightning(void * ptr, RustBuffer paymentId, int32_t waitMs, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_func_check_lightning_address(RustBuffer address, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -443,6 +447,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_menus(void
 int16_t uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_method_shop_open_lightning(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_method_shop_open_promptpay(void
     
 );
@@ -492,6 +499,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_tables(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_unlock(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_watch_lightning(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_constructor_shop_open(void

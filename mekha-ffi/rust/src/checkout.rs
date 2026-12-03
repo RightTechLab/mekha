@@ -109,7 +109,7 @@ fn plan(p: &Plan) -> Result<SplitPlan, MekhaError> {
     })
 }
 
-fn target(t: &Target) -> PayTarget {
+pub(crate) fn to_core_target(t: &Target) -> PayTarget {
     match t {
         Target::Remaining => PayTarget::Remaining,
         Target::Person { index } => PayTarget::Person(*index),
@@ -242,7 +242,7 @@ impl Shop {
     /// Cash in hand: recorded as received at once.
     pub fn pay_cash(&self, order_id: String, target: Target, cashier: Role) -> Result<BillView, MekhaError> {
         let mut store = self.store.lock().unwrap();
-        store.pay(&order_id, &self::target(&target), &PaymentDetails::Cash, Some(model::Role::from(cashier)))?;
+        store.pay(&order_id, &to_core_target(&target), &PaymentDetails::Cash, Some(model::Role::from(cashier)))?;
         bill_view(&mut store, &order_id)
     }
 
@@ -260,7 +260,7 @@ impl Shop {
         };
         let serial = store.next_serial()?;
         let details = PaymentDetails::PromptPay { payload: payload(&id, Some(Satang(amount))), serial };
-        store.pay(&order_id, &self::target(&target), &details, Some(model::Role::from(cashier)))?;
+        store.pay(&order_id, &to_core_target(&target), &details, Some(model::Role::from(cashier)))?;
         bill_view(&mut store, &order_id)
     }
 

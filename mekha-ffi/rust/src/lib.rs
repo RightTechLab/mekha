@@ -4,12 +4,14 @@ uniffi::setup_scaffolding!();
 
 mod cart;
 mod checkout;
+mod lightning;
 mod menu;
 mod pricing;
 mod shop;
 
 pub use cart::*;
 pub use checkout::*;
+pub use lightning::*;
 pub use menu::*;
 pub use pricing::*;
 pub use shop::*;

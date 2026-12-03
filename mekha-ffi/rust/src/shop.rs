@@ -73,7 +73,8 @@ pub struct PinSetup {
 #[derive(uniffi::Object)]
 pub struct Shop {
     pub(crate) store: Mutex<Store>,
-    secrets: Arc<dyn SecretStore>,
+    pub(crate) secrets: Arc<dyn SecretStore>,
+    pub(crate) lightning: crate::lightning::LightningState,
 }
 
 #[uniffi::export]
@@ -81,7 +82,7 @@ impl Shop {
     /// Opens (creating and migrating as needed) the database at `path`.
     #[uniffi::constructor]
     pub fn open(path: String, secrets: Arc<dyn SecretStore>) -> Result<Arc<Shop>, MekhaError> {
-        Ok(Arc::new(Shop { store: Mutex::new(Store::open(path)?), secrets }))
+        Ok(Arc::new(Shop { store: Mutex::new(Store::open(path)?), secrets, lightning: Default::default() }))
     }
 
     pub fn settings(&self) -> Result<ShopSettings, MekhaError> {

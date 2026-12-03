@@ -24,6 +24,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +45,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -47,6 +56,7 @@ import com.mekha.ffi.BillView
 import com.mekha.ffi.DiscountInput
 import com.mekha.ffi.MekhaException
 import com.mekha.ffi.PaymentView
+import com.mekha.ffi.LightningStatus
 import com.mekha.ffi.Role
 import com.mekha.ffi.Shop
 import com.mekha.ffi.Target
@@ -63,6 +73,9 @@ class Checkout(private val shop: Shop, orderId: String, private val role: Role) 
     var error by mutableStateOf<String?>(null)
     var changeGiven by mutableStateOf<Long?>(null)
     val promptPayId: String? = shop.settings().promptpayId
+    val lightningAddress: String? = shop.settings().lightningAddress
+    var busy by mutableStateOf<String?>(null)
+    var automatic by mutableStateOf(true)
 
     val due: Long get() = bill.remainingSatang
     val pending: PaymentView? get() = bill.payments.lastOrNull { it.status == "pending" }
@@ -80,6 +93,25 @@ class Checkout(private val shop: Shop, orderId: String, private val role: Role) 
     }
 
     fun openPromptPay() = run { shop.openPromptpay(bill.orderId, Target.Remaining, role) }
+
+    suspend fun openLightning() {
+        busy = "กำลังขอ invoice…"
+        error = try {
+            bill = withContext(Dispatchers.Default) { shop.openLightning(bill.orderId, Target.Remaining, role) }
+            null
+        } catch (e: MekhaException) { e.text }
+        busy = null
+    }
+
+    /** Polls the payment until it is paid or over; the shop records it when the watch sees it. */
+    suspend fun watch(p: PaymentView) {
+        while (true) {
+            when (val s = withContext(Dispatchers.Default) { shop.watchLightning(p.id, 3_000u) }) {
+                is LightningStatus.Pending -> { automatic = s.automatic; if (!s.automatic) delay(3_000) }
+                else -> { bill = shop.bill(bill.orderId); return }
+            }
+        }
+    }
     fun confirm(p: PaymentView) = run { shop.confirmPayment(p.id) }
     fun cancel(p: PaymentView) = run { shop.cancelPayment(p.id) }
     fun discount(d: DiscountInput?) = run { shop.setBillDiscount(bill.orderId, d) }
@@ -89,6 +121,8 @@ class Checkout(private val shop: Shop, orderId: String, private val role: Role) 
 @Composable
 fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, onDone: () -> Unit) {
     val c = remember(orderId) { Checkout(shop, orderId, role) }
+    // Owned by the screen, not by a button, so a request outlives the button that started it.
+    val scope = rememberCoroutineScope()
     var editingDiscount by remember { mutableStateOf(false) }
     if (c.bill.status == "paid") {
         PaySuccess(c.bill, c.changeGiven, onDone)
@@ -114,12 +148,17 @@ fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, 
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     MethodCard(Method.Cash, "เงินสด", "CASH", MekhaIcons.cash, Mekha.colors.payCash, c, enabled = c.pending == null, Modifier.weight(1f))
                     MethodCard(Method.PromptPay, "พร้อมเพย์", if (c.promptPayId == null) "ยังไม่ได้ตั้งค่า" else "PROMPTPAY", MekhaIcons.qr, Mekha.colors.payPromptpay, c, enabled = c.promptPayId != null && c.pending == null, Modifier.weight(1f))
-                    MethodCard(Method.Lightning, "Lightning", "มาใน 7.4b", MekhaIcons.bolt, Mekha.colors.payLightning, c, enabled = false, Modifier.weight(1f))
+                    MethodCard(Method.Lightning, "Lightning", if (c.lightningAddress == null) "ยังไม่ได้ตั้งค่า" else "BITCOIN · SATS", MekhaIcons.bolt, Mekha.colors.payLightning, c, enabled = c.lightningAddress != null && c.pending == null, Modifier.weight(1f))
                 }
                 when {
+                    c.pending?.method == "lightning" -> LightningPane(c, c.pending!!, compact)
                     c.pending != null -> PromptPayPane(c, c.pending!!, compact)
+                    c.busy != null -> Text(c.busy!!, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     c.method == Method.Cash -> CashPane(c, compact)
                     c.method == Method.PromptPay -> PrimaryButton("สร้าง QR พร้อมเพย์ · ${baht(c.due, decimals = true)}", Modifier.fillMaxWidth().testTag("open-promptpay")) { c.openPromptPay() }
+                    c.method == Method.Lightning -> {
+                        PrimaryButton("ขอ invoice Lightning · ${baht(c.due, decimals = true)}", Modifier.fillMaxWidth().testTag("open-lightning")) { scope.launch { c.openLightning() } }
+                    }
                 }
             }
         }
@@ -273,6 +312,57 @@ private fun PromptPayPane(c: Checkout, p: PaymentView, compact: Boolean) {
             OutlineButton(MekhaIcons.x, "ยกเลิก QR นี้", Modifier.fillMaxWidth()) { c.cancel(p) }
         }
     }
+}
+
+@OptIn(ExperimentalTime::class)
+@Composable
+private fun LightningPane(c: Checkout, p: PaymentView, compact: Boolean) {
+    LaunchedEffect(p.id) { c.watch(p) }
+    var now by remember { mutableStateOf(Clock.System.now().epochSeconds) }
+    LaunchedEffect(p.id) { while (true) { delay(1_000); now = Clock.System.now().epochSeconds } }
+    val left = ((p.expiresAt ?: now) - now).coerceAtLeast(0)
+    val total = remember(p.id) { left.coerceAtLeast(1) }
+    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Column(Modifier.width(if (compact) 300.dp else 360.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))) {
+            Row(Modifier.fillMaxWidth().background(Mekha.colors.payLightningSoft, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(MekhaIcons.bolt, null, tint = Mekha.colors.payLightning)
+                Text("  Lightning", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+                Text(c.lightningAddress ?: "", Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.labelSmall, color = Mekha.colors.inkFaint, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End)
+            }
+            Box(Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
+                Qr((p.lightningInvoice ?: "").uppercase(), Modifier.size(if (compact) 240.dp else 300.dp).testTag("lightning-qr"))
+            }
+            Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f).height(6.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(3.dp))) {
+                    Box(Modifier.fillMaxWidth((left.toFloat() / total).coerceIn(0f, 1f)).height(6.dp).background(Mekha.colors.payLightning, RoundedCornerShape(3.dp)))
+                }
+                Text("  " + countdown(left), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.background(Mekha.colors.pendingSoft, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(MekhaIcons.clock, null, Modifier.size(16.dp), tint = Mekha.colors.pending)
+                Text(" รอชำระ", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
+            }
+            Label("ยอดเป็น SATS")
+            Text("${p.amountSat ?: 0} sats", style = if (compact) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+            Text("เท่ากับ ${baht(p.amountSatang, decimals = true)}", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            p.btcRateThb?.let { Text("เรทที่ใช้ ${baht(it.toLong() * 100)} / BTC", style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.inkFaint) }
+            if (c.automatic) {
+                Text("ไม่ต้องกดอะไร เมื่อลูกค้าจ่าย สถานะจะเปลี่ยนเอง", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text("บริการนี้แจ้งการจ่ายกลับมาไม่ได้ ตรวจในกระเป๋าว่าเงินเข้าแล้วก่อนกดยืนยัน", style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error)
+                PrimaryButton("ได้รับเงินแล้ว", Modifier.fillMaxWidth().testTag("confirm-lightning")) { c.confirm(p) }
+            }
+            OutlineButton(MekhaIcons.x, "ยกเลิก invoice นี้", Modifier.fillMaxWidth()) { c.cancel(p) }
+        }
+    }
+}
+
+/** mm:ss, or h:mm:ss for invoices that live longer than an hour (Wallet of Satoshi's last 24). */
+fun countdown(seconds: Long): String {
+    fun two(n: Long) = n.toString().padStart(2, '0')
+    return if (seconds >= 3600) "${seconds / 3600}:${two(seconds % 3600 / 60)}:${two(seconds % 60)}" else "${seconds / 60}:${two(seconds % 60)}"
 }
 
 private fun maskId(id: String?): String {

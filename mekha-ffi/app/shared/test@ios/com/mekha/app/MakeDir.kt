@@ -26,3 +26,11 @@ actual fun saveScreenshot(image: ImageBitmap, name: String) {
     makeDir(dir)
     bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()).writeToFile("$dir/$name", true) }
 }
+
+actual fun testEnv(name: String): String? =
+    (NSProcessInfo.processInfo.environment["SIMCTL_CHILD_$name"] ?: NSProcessInfo.processInfo.environment[name]) as String?
+
+@OptIn(ExperimentalForeignApi::class)
+actual fun sleepMs(ms: Int) {
+    platform.posix.usleep((ms * 1000).toUInt())
+}

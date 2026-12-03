@@ -220,6 +220,14 @@ public interface ShopInterface {
     public fun `menusOnSale`(): List<MenuItem>
     
     /**
+     * Asks the shop's Lightning Address for an invoice for `target` and records it as a pending
+     * payment. Blocks on the network (rate, LNURL) for up to about 30 seconds: call it off the
+     * main thread.
+     */
+    @Throws(MekhaException::class)
+    public fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
+    
+    /**
      * A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
      * the customer's slip.
      */
@@ -299,6 +307,14 @@ public interface ShopInterface {
      * Argon2 on its first use.
      */
     public fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean
+    
+    /**
+     * Waits up to `wait_ms` for the payment, then reports. A payment seen by the watch is recorded
+     * as completed with its preimage. After an app restart there is no watch, and the cashier
+     * confirms by hand.
+     */
+    @Throws(MekhaException::class)
+    public fun `watchLightning`(`paymentId`: kotlin.String, `waitMs`: kotlin.UInt): LightningStatus
     
     public companion object
 }
@@ -383,6 +399,14 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `menusOnSale`(): List<MenuItem>
     
     /**
+     * Asks the shop's Lightning Address for an invoice for `target` and records it as a pending
+     * payment. Blocks on the network (rate, LNURL) for up to about 30 seconds: call it off the
+     * main thread.
+     */
+    @Throws(MekhaException::class)
+    public override fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
+    
+    /**
      * A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
      * the customer's slip.
      */
@@ -462,6 +486,14 @@ public expect open class Shop: Disposable, ShopInterface {
      * Argon2 on its first use.
      */
     public override fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean
+    
+    /**
+     * Waits up to `wait_ms` for the payment, then reports. A payment seen by the watch is recorded
+     * as completed with its preimage. After an app restart there is no watch, and the cashier
+     * confirms by hand.
+     */
+    @Throws(MekhaException::class)
+    public override fun `watchLightning`(`paymentId`: kotlin.String, `waitMs`: kotlin.UInt): LightningStatus
     
 
     public companion object {
@@ -799,6 +831,38 @@ public sealed class Discount {
         val `satang`: kotlin.Long,
     ) : Discount() {
     }
+    
+}
+
+
+
+
+
+
+/**
+ * How a pending Lightning payment stands.
+ */
+
+public sealed class LightningStatus {
+    
+    /**
+     * Still waiting. `automatic`: the app will see the payment by itself.
+     */
+    public data class Pending(
+        val `automatic`: kotlin.Boolean,
+    ) : LightningStatus() {
+    }
+    
+    
+    public object Paid : LightningStatus() 
+    
+    
+    /**
+     * Expired, cancelled, or no longer pending for another reason.
+     */
+    
+    public object Over : LightningStatus() 
+    
     
 }
 

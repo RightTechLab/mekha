@@ -1088,6 +1088,10 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
+
+
+
+
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1199,6 +1203,9 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_shop_menus_on_sale() != 43787.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_open_lightning() != 8409.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_open_promptpay() != 27490.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
@@ -1248,6 +1255,9 @@ internal object IntegrityCheckingUniffiLib : Library {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_unlock() != 46404.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_watch_lightning() != 10803.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_constructor_shop_open() != 4944.toShort()) {
@@ -1329,6 +1339,9 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_open_lightning(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_open_promptpay(
     ): Short
     @JvmStatic
@@ -1378,6 +1391,9 @@ internal object IntegrityCheckingUniffiLib : Library {
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_unlock(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_watch_lightning(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_constructor_shop_open(
@@ -1546,6 +1562,14 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_open_lightning(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `target`: RustBufferByValue,
+        `cashier`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_open_promptpay(
         `ptr`: Pointer?,
         `orderId`: RustBufferByValue,
@@ -1656,6 +1680,13 @@ internal object UniffiLib : Library {
         `pin`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): Byte
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_watch_lightning(
+        `ptr`: Pointer?,
+        `paymentId`: RustBufferByValue,
+        `waitMs`: Int,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_func_check_lightning_address(
         `address`: RustBufferByValue,
@@ -2776,6 +2807,26 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Asks the shop's Lightning Address for an invoice for `target` and records it as a pending
+     * payment. Blocks on the network (rate, LNURL) for up to about 30 seconds: call it off the
+     * main thread.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView {
+        return FfiConverterTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_open_lightning(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterTypeTarget.lower(`target`),
+                    FfiConverterTypeRole.lower(`cashier`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
      * the customer's slip.
      */
@@ -3029,6 +3080,25 @@ public actual open class Shop: Disposable, ShopInterface {
                     it,
                     FfiConverterTypeRole.lower(`role`),
                     FfiConverterString.lower(`pin`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Waits up to `wait_ms` for the payment, then reports. A payment seen by the watch is recorded
+     * as completed with its preimage. After an app restart there is no watch, and the cashier
+     * confirms by hand.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `watchLightning`(`paymentId`: kotlin.String, `waitMs`: kotlin.UInt): LightningStatus {
+        return FfiConverterTypeLightningStatus.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_watch_lightning(
+                    it,
+                    FfiConverterString.lower(`paymentId`),
+                    FfiConverterUInt.lower(`waitMs`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3738,6 +3808,63 @@ public object FfiConverterTypeDiscount : FfiConverterRustBuffer<Discount>{
             is Discount.FixedSatang -> {
                 buf.putInt(2)
                 FfiConverterLong.write(value.`satang`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+public object FfiConverterTypeLightningStatus : FfiConverterRustBuffer<LightningStatus>{
+    override fun read(buf: ByteBuffer): LightningStatus {
+        return when(buf.getInt()) {
+            1 -> LightningStatus.Pending(
+                FfiConverterBoolean.read(buf),
+                )
+            2 -> LightningStatus.Paid
+            3 -> LightningStatus.Over
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: LightningStatus): ULong = when(value) {
+        is LightningStatus.Pending -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterBoolean.allocationSize(value.`automatic`)
+            )
+        }
+        is LightningStatus.Paid -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is LightningStatus.Over -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: LightningStatus, buf: ByteBuffer) {
+        when(value) {
+            is LightningStatus.Pending -> {
+                buf.putInt(1)
+                FfiConverterBoolean.write(value.`automatic`, buf)
+                Unit
+            }
+            is LightningStatus.Paid -> {
+                buf.putInt(2)
+                Unit
+            }
+            is LightningStatus.Over -> {
+                buf.putInt(3)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }

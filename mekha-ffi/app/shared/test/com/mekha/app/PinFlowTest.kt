@@ -60,5 +60,10 @@ private fun androidx.compose.ui.test.ComposeUiTest.onAllText(text: String): Bool
 
 expect fun makeDir(path: String)
 
+/** An environment variable of the test run (on a simulator, passed as SIMCTL_CHILD_<name>). */
+expect fun testEnv(name: String): String?
+
+expect fun sleepMs(ms: Int)
+
 /** Writes a PNG where scripts/ui-test.sh collects it (MEKHA_SHOTS), so layouts can be looked at. */
 expect fun saveScreenshot(image: androidx.compose.ui.graphics.ImageBitmap, name: String)
