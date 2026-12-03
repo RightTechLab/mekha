@@ -74,6 +74,17 @@ class PatchBindings(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
         self.assertEqual(self.read(good), GENERATED % patch.OLD)
 
+    def test_leaves_bindings_without_async_alone(self):
+        plain = "package x\n\nfun add(a: Int, b: Int) = a + b\n"
+        a = self.file("a.kt", plain)
+        done = self.run_patch(a)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(self.read(a), plain)
+
+    def test_still_refuses_an_unknown_async_wrapper(self):
+        a = self.file("a.kt", "internal suspend fun uniffiRustCallAsync() = TODO()\n")
+        self.assertEqual(self.run_patch(a).returncode, 1)
+
     def test_needs_a_file(self):
         self.assertEqual(self.run_patch().returncode, 1)
 

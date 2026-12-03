@@ -21,16 +21,6 @@ import com.sun.jna.Native
 import com.sun.jna.Structure
 import android.os.Build
 import androidx.annotation.RequiresApi
-import kotlin.coroutines.resume
-import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 
 
 internal typealias Pointer = com.sun.jna.Pointer
@@ -1019,6 +1009,12 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
+
+
+
+
+
+
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1058,16 +1054,7 @@ internal object IntegrityCheckingUniffiLib : Library {
         }
     }
     private fun uniffiCheckApiChecksums() {
-        if (uniffi_mekha_ffi_checksum_func_db_append_and_count() != 47717.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
-        if (uniffi_mekha_ffi_checksum_func_fetch_btc_thb() != 22264.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
         if (uniffi_mekha_ffi_checksum_func_quote() != 10806.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
-        if (uniffi_mekha_ffi_checksum_func_secret_roundtrip() != 2223.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_func_split_by_units() != 63248.toShort()) {
@@ -1082,20 +1069,26 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_secretstore_get() != 5201.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_pin_setup() != 46380.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_set_pin() != 14777.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_settings() != 54894.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_unlock() != 46404.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_constructor_shop_open() != 4944.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
     }
 
     // Integrity check functions only
     @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_func_db_append_and_count(
-    ): Short
-    @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_func_fetch_btc_thb(
-    ): Short
-    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_quote(
-    ): Short
-    @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_func_secret_roundtrip(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_split_by_units(
@@ -1108,6 +1101,21 @@ internal object IntegrityCheckingUniffiLib : Library {
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_secretstore_get(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_pin_setup(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_set_pin(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_settings(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_unlock(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_constructor_shop_open(
     ): Short
     @JvmStatic
     external fun ffi_mekha_ffi_uniffi_contract_version(
@@ -1157,26 +1165,50 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
-    external fun uniffi_mekha_ffi_fn_func_db_append_and_count(
-        `path`: RustBufferByValue,
-        `note`: RustBufferByValue,
+    external fun uniffi_mekha_ffi_fn_clone_shop(
+        `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
-    ): Long
+    ): Pointer?
     @JvmStatic
-    external fun uniffi_mekha_ffi_fn_func_fetch_btc_thb(
-    ): Long
+    external fun uniffi_mekha_ffi_fn_free_shop(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_constructor_shop_open(
+        `path`: RustBufferByValue,
+        `secrets`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Pointer?
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_pin_setup(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_set_pin(
+        `ptr`: Pointer?,
+        `role`: RustBufferByValue,
+        `pin`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_settings(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_unlock(
+        `ptr`: Pointer?,
+        `role`: RustBufferByValue,
+        `pin`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Byte
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_func_quote(
         `lines`: RustBufferByValue,
         `discount`: RustBufferByValue,
         `settings`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): RustBufferByValue
-    @JvmStatic
-    external fun uniffi_mekha_ffi_fn_func_secret_roundtrip(
-        `store`: Pointer?,
-        `key`: RustBufferByValue,
-        `value`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
@@ -1601,27 +1633,6 @@ public object FfiConverterLong: FfiConverter<Long, Long> {
 }
 
 
-public object FfiConverterDouble: FfiConverter<Double, Double> {
-    override fun lift(value: Double): Double {
-        return value
-    }
-
-    override fun read(buf: ByteBuffer): Double {
-        return buf.getDouble()
-    }
-
-    override fun lower(value: Double): Double {
-        return value
-    }
-
-    override fun allocationSize(value: Double): ULong = 8UL
-
-    override fun write(value: Double, buf: ByteBuffer) {
-        buf.putDouble(value)
-    }
-}
-
-
 public object FfiConverterBoolean: FfiConverter<Boolean, Byte> {
     override fun lift(value: Byte): Boolean {
         return value.toInt() != 0
@@ -1694,7 +1705,7 @@ public object FfiConverterString: FfiConverter<String, RustBufferByValue> {
 
 
 /**
- * Implemented on the platform side with the Keystore or the Keychain.
+ * Implemented on the platform side with the Keychain or the Keystore.
  */
 public actual open class SecretStoreImpl: Disposable, SecretStore {
 
@@ -1913,6 +1924,211 @@ internal object uniffiCallbackInterfaceSecretStore {
 
 
 
+/**
+ * The shop's data on this device: one SQLite file, plus secrets kept by the platform.
+ */
+public actual open class Shop: Disposable, ShopInterface {
+
+    public constructor(pointer: Pointer) {
+        this.pointer = pointer
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiPointerDestroyer(pointer))
+    }
+
+    /**
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    public actual constructor(noPointer: NoPointer) {
+        this.pointer = null
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiPointerDestroyer(null))
+    }
+
+    protected val pointer: Pointer?
+    protected val cleanable: UniffiCleaner.Cleanable
+
+    private val wasDestroyed: kotlinx.atomicfu.AtomicBoolean = kotlinx.atomicfu.atomic(false)
+    private val callCounter: kotlinx.atomicfu.AtomicLong = kotlinx.atomicfu.atomic(1L)
+
+    private val lock = kotlinx.atomicfu.locks.ReentrantLock()
+
+    private fun <T> synchronized(block: () -> T): T {
+        lock.lock()
+        try {
+            return block()
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    actual override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable.clean()
+            }
+        }
+    }
+
+    actual override fun close() {
+        synchronized { this.destroy() }
+    }
+
+    internal inline fun <R> callWithPointer(block: (ptr: Pointer) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.value
+            if (c == 0L) {
+                throw IllegalStateException("${this::class::simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this::class::simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the pointer being freed concurrently.
+        try {
+            return block(this.uniffiClonePointer())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiPointerDestroyer(private val pointer: Pointer?) : Disposable {
+        override fun destroy() {
+            pointer?.let { ptr ->
+                uniffiRustCall { status ->
+                    UniffiLib.uniffi_mekha_ffi_fn_free_shop(ptr, status)
+                }
+            }
+        }
+    }
+
+    public fun uniffiClonePointer(): Pointer {
+        return uniffiRustCall { status ->
+            UniffiLib.uniffi_mekha_ffi_fn_clone_shop(pointer!!, status)
+        }!!
+    }
+
+    
+    public actual override fun `pinSetup`(): PinSetup {
+        return FfiConverterTypePinSetup.lift(callWithPointer {
+            uniffiRustCall { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_pin_setup(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Sets a role's PIN. Exactly six digits.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `setPin`(`role`: Role, `pin`: kotlin.String) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_pin(
+                    it,
+                    FfiConverterTypeRole.lower(`role`),
+                    FfiConverterString.lower(`pin`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `settings`(): ShopSettings {
+        return FfiConverterTypeShopSettings.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_settings(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
+     * Argon2 on its first use.
+     */
+    public actual override fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean {
+        return FfiConverterBoolean.lift(callWithPointer {
+            uniffiRustCall { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_unlock(
+                    it,
+                    FfiConverterTypeRole.lower(`role`),
+                    FfiConverterString.lower(`pin`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+
+    
+    public actual companion object {
+        
+        /**
+         * Opens (creating and migrating as needed) the database at `path`.
+         */
+        @Throws(MekhaException::class)
+        public actual fun `open`(`path`: kotlin.String, `secrets`: SecretStore): Shop {
+            return FfiConverterTypeShop.lift(uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_constructor_shop_open(
+                    FfiConverterString.lower(`path`),
+                    FfiConverterTypeSecretStore.lower(`secrets`),
+                    uniffiRustCallStatus,
+                )
+            }!!)
+        }
+
+        
+    }
+    
+}
+
+
+
+
+
+public object FfiConverterTypeShop: FfiConverter<Shop, Pointer> {
+
+    override fun lower(value: Shop): Pointer {
+        return value.uniffiClonePointer()
+    }
+
+    override fun lift(value: Pointer): Shop {
+        return Shop(value)
+    }
+
+    override fun read(buf: ByteBuffer): Shop {
+        // The Rust code always writes pointers as 8 bytes, and will
+        // fail to compile if they don't fit.
+        return lift(buf.getLong().toPointer())
+    }
+
+    override fun allocationSize(value: Shop): ULong = 8UL
+
+    override fun write(value: Shop, buf: ByteBuffer) {
+        // The Rust code always expects pointers written as 8 bytes,
+        // and will fail to compile if they don't fit.
+        buf.putLong(lower(value).toLong())
+    }
+}
+
+
+
 
 public object FfiConverterTypeCartLine: FfiConverterRustBuffer<CartLine> {
     override fun read(buf: ByteBuffer): CartLine {
@@ -1933,6 +2149,28 @@ public object FfiConverterTypeCartLine: FfiConverterRustBuffer<CartLine> {
         FfiConverterLong.write(value.`unitPriceSatang`, buf)
         FfiConverterUInt.write(value.`quantity`, buf)
         FfiConverterSequenceLong.write(value.`optionDeltasSatang`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypePinSetup: FfiConverterRustBuffer<PinSetup> {
+    override fun read(buf: ByteBuffer): PinSetup {
+        return PinSetup(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PinSetup): ULong = (
+            FfiConverterBoolean.allocationSize(value.`owner`) +
+            FfiConverterBoolean.allocationSize(value.`cashier`)
+    )
+
+    override fun write(value: PinSetup, buf: ByteBuffer) {
+        FfiConverterBoolean.write(value.`owner`, buf)
+        FfiConverterBoolean.write(value.`cashier`, buf)
     }
 }
 
@@ -1989,6 +2227,37 @@ public object FfiConverterTypeQuote: FfiConverterRustBuffer<Quote> {
         FfiConverterLong.write(value.`serviceChargeSatang`, buf)
         FfiConverterLong.write(value.`vatSatang`, buf)
         FfiConverterLong.write(value.`totalSatang`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeShopSettings: FfiConverterRustBuffer<ShopSettings> {
+    override fun read(buf: ByteBuffer): ShopSettings {
+        return ShopSettings(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ShopSettings): ULong = (
+            FfiConverterString.allocationSize(value.`shopName`) +
+            FfiConverterUInt.allocationSize(value.`vatBp`) +
+            FfiConverterBoolean.allocationSize(value.`vatIncluded`) +
+            FfiConverterUInt.allocationSize(value.`serviceChargeBp`) +
+            FfiConverterBoolean.allocationSize(value.`tablesEnabled`)
+    )
+
+    override fun write(value: ShopSettings, buf: ByteBuffer) {
+        FfiConverterString.write(value.`shopName`, buf)
+        FfiConverterUInt.write(value.`vatBp`, buf)
+        FfiConverterBoolean.write(value.`vatIncluded`, buf)
+        FfiConverterUInt.write(value.`serviceChargeBp`, buf)
+        FfiConverterBoolean.write(value.`tablesEnabled`, buf)
     }
 }
 
@@ -2052,10 +2321,10 @@ public object MekhaExceptionErrorHandler : UniffiRustCallStatusErrorHandler<Mekh
 public object FfiConverterTypeMekhaError : FfiConverterRustBuffer<MekhaException> {
     override fun read(buf: ByteBuffer): MekhaException {
         return when (buf.getInt()) {
-            1 -> MekhaException.Network(
+            1 -> MekhaException.Database(
                 FfiConverterString.read(buf),
                 )
-            2 -> MekhaException.Database(
+            2 -> MekhaException.Invalid(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -2064,12 +2333,12 @@ public object FfiConverterTypeMekhaError : FfiConverterRustBuffer<MekhaException
 
     override fun allocationSize(value: MekhaException): ULong {
         return when (value) {
-            is MekhaException.Network -> (
+            is MekhaException.Database -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`reason`)
             )
-            is MekhaException.Database -> (
+            is MekhaException.Invalid -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
                 + FfiConverterString.allocationSize(value.`reason`)
@@ -2079,17 +2348,35 @@ public object FfiConverterTypeMekhaError : FfiConverterRustBuffer<MekhaException
 
     override fun write(value: MekhaException, buf: ByteBuffer) {
         when (value) {
-            is MekhaException.Network -> {
+            is MekhaException.Database -> {
                 buf.putInt(1)
                 FfiConverterString.write(value.`reason`, buf)
                 Unit
             }
-            is MekhaException.Database -> {
+            is MekhaException.Invalid -> {
                 buf.putInt(2)
                 FfiConverterString.write(value.`reason`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+public object FfiConverterTypeRole: FfiConverterRustBuffer<Role> {
+    override fun read(buf: ByteBuffer): Role = try {
+        Role.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: Role): ULong = 4UL
+
+    override fun write(value: Role, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
     }
 }
 
@@ -2202,64 +2489,12 @@ public object FfiConverterSequenceTypeCartLine: FfiConverterRustBuffer<List<Cart
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-/**
- * Opens (or creates) a SQLite file, appends one row, and returns the row count.
- */
-@Throws(MekhaException::class)
-public actual fun `dbAppendAndCount`(`path`: kotlin.String, `note`: kotlin.String): kotlin.Long {
-    return FfiConverterLong.lift(uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
-        UniffiLib.uniffi_mekha_ffi_fn_func_db_append_and_count(
-            FfiConverterString.lower(`path`),
-            FfiConverterString.lower(`note`),
-            uniffiRustCallStatus,
-        )
-    })
-}
-
-@Throws(MekhaException::class, kotlin.coroutines.cancellation.CancellationException::class)
-public actual suspend fun `fetchBtcThb`(): kotlin.Double {
-    return uniffiRustCallAsync(
-        UniffiLib.uniffi_mekha_ffi_fn_func_fetch_btc_thb(
-        ),
-        { future, callback, continuation -> UniffiLib.ffi_mekha_ffi_rust_future_poll_f64(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_mekha_ffi_rust_future_complete_f64(future, continuation) },
-        { future -> UniffiLib.ffi_mekha_ffi_rust_future_free_f64(future) },
-        { future -> UniffiLib.ffi_mekha_ffi_rust_future_cancel_f64(future) },
-        // lift function
-        { FfiConverterDouble.lift(it) },
-        // Error FFI converter
-        MekhaExceptionErrorHandler,
-    )
-}
-
 public actual fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote {
     return FfiConverterTypeQuote.lift(uniffiRustCall { uniffiRustCallStatus ->
         UniffiLib.uniffi_mekha_ffi_fn_func_quote(
             FfiConverterSequenceTypeCartLine.lower(`lines`),
             FfiConverterOptionalTypeDiscount.lower(`discount`),
             FfiConverterTypePricingSettings.lower(`settings`),
-            uniffiRustCallStatus,
-        )
-    })
-}
-
-public actual fun `secretRoundtrip`(`store`: SecretStore, `key`: kotlin.String, `value`: kotlin.String): kotlin.String? {
-    return FfiConverterOptionalString.lift(uniffiRustCall { uniffiRustCallStatus ->
-        UniffiLib.uniffi_mekha_ffi_fn_func_secret_roundtrip(
-            FfiConverterTypeSecretStore.lower(`store`),
-            FfiConverterString.lower(`key`),
-            FfiConverterString.lower(`value`),
             uniffiRustCallStatus,
         )
     })
@@ -2293,54 +2528,3 @@ public actual fun `splitEqual`(`totalSatang`: kotlin.Long, `people`: kotlin.UInt
 
 
 // Async support
-
-internal const val UNIFFI_RUST_FUTURE_POLL_READY = 0.toByte()
-internal const val UNIFFI_RUST_FUTURE_POLL_MAYBE_READY = 1.toByte()
-
-internal val uniffiContinuationHandleMap = UniffiHandleMap<CancellableContinuation<Byte>>()
-
-// FFI type for Rust future continuations
-internal suspend fun<T, F, E: kotlin.Exception> uniffiRustCallAsync(
-    rustFuture: Long,
-    pollFunc: (Long, UniffiRustFutureContinuationCallback, Long) -> Unit,
-    completeFunc: (Long, UniffiRustCallStatus) -> F,
-    freeFunc: (Long) -> Unit,
-    cancelFunc: (Long) -> Unit,
-    liftFunc: (F) -> T,
-    errorHandler: UniffiRustCallStatusErrorHandler<E>
-): T {
-    // Patched by scripts/patch_bindings.py. Gobley freed the future in a finally inside withContext.
-    // withContext throws without running its block when the caller is cancelled first (already, or
-    // while the block waits for Dispatchers.IO), so that finally never ran and the future, with the
-    // object it holds, leaked. withContext returns or throws only after its block has ended or was
-    // never started, so freeing here runs exactly once on every path.
-    try {
-        return withContext(Dispatchers.IO) {
-            do {
-                val pollResult = suspendCancellableCoroutine<Byte> { continuation ->
-                    val handle = uniffiContinuationHandleMap.insert(continuation)
-                    continuation.invokeOnCancellation {
-                        cancelFunc(rustFuture)
-                    }
-                    pollFunc(
-                        rustFuture,
-                        uniffiRustFutureContinuationCallbackCallback,
-                        handle
-                    )
-                }
-            } while (pollResult != UNIFFI_RUST_FUTURE_POLL_READY);
-
-            return@withContext liftFunc(
-                uniffiRustCallWithError(errorHandler) { status -> completeFunc(rustFuture, status) }
-            )
-        }
-    } finally {
-        freeFunc(rustFuture)
-    }
-}
-
-internal object uniffiRustFutureContinuationCallbackCallback: UniffiRustFutureContinuationCallback {
-    override fun callback(data: Long, pollResult: Byte) {
-        uniffiContinuationHandleMap.remove(data).resume(pollResult)
-    }
-}

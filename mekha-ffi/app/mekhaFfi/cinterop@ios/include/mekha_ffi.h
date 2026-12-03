@@ -170,14 +170,21 @@ void uniffi_mekha_ffi_fn_method_secretstore_put(void * ptr, RustBuffer key, Rust
 );
 RustBuffer uniffi_mekha_ffi_fn_method_secretstore_get(void * ptr, RustBuffer key, UniffiRustCallStatus *_Nonnull out_status
 );
-int64_t uniffi_mekha_ffi_fn_func_db_append_and_count(RustBuffer path, RustBuffer note, UniffiRustCallStatus *_Nonnull out_status
+void * uniffi_mekha_ffi_fn_clone_shop(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
-int64_t uniffi_mekha_ffi_fn_func_fetch_btc_thb(void
-    
+void uniffi_mekha_ffi_fn_free_shop(void * ptr, UniffiRustCallStatus *_Nonnull out_status
+);
+void * uniffi_mekha_ffi_fn_constructor_shop_open(RustBuffer path, void * secrets, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_method_shop_pin_setup(void * ptr, UniffiRustCallStatus *_Nonnull out_status
+);
+void uniffi_mekha_ffi_fn_method_shop_set_pin(void * ptr, RustBuffer role, RustBuffer pin, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_method_shop_settings(void * ptr, UniffiRustCallStatus *_Nonnull out_status
+);
+int8_t uniffi_mekha_ffi_fn_method_shop_unlock(void * ptr, RustBuffer role, RustBuffer pin, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_func_quote(RustBuffer lines, RustBuffer discount, RustBuffer settings, UniffiRustCallStatus *_Nonnull out_status
-);
-RustBuffer uniffi_mekha_ffi_fn_func_secret_roundtrip(void * store, RustBuffer key, RustBuffer value, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_func_split_by_units(int64_t totalSatang, RustBuffer lines, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -295,16 +302,7 @@ void ffi_mekha_ffi_rust_future_free_void(int64_t handle
 );
 void ffi_mekha_ffi_rust_future_complete_void(int64_t handle, UniffiRustCallStatus *_Nonnull out_status
 );
-int16_t uniffi_mekha_ffi_checksum_func_db_append_and_count(void
-    
-);
-int16_t uniffi_mekha_ffi_checksum_func_fetch_btc_thb(void
-    
-);
 int16_t uniffi_mekha_ffi_checksum_func_quote(void
-    
-);
-int16_t uniffi_mekha_ffi_checksum_func_secret_roundtrip(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_func_split_by_units(void
@@ -317,6 +315,21 @@ int16_t uniffi_mekha_ffi_checksum_method_secretstore_put(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_secretstore_get(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_pin_setup(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_set_pin(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_settings(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_unlock(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_constructor_shop_open(void
     
 );
 int32_t ffi_mekha_ffi_uniffi_contract_version(void

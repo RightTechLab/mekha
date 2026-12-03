@@ -16,7 +16,8 @@ its block has ended or was never started, so the one free runs exactly once on e
 `rust_future_free` consumes the future's handle, so a second free would be a use-after-free.
 UniFFI's own Kotlin template frees the future on the caller's side the same way.
 
-It replaces the whole function, exactly once per file. If the text is not there exactly once
+It replaces the whole function, exactly once per file. A file with no `uniffiRustCallAsync` at
+all (no async exports) is left as it is, but only when no file has it. If the text is not there exactly once
 (another Gobley, another UniFFI), it changes nothing and exits 1, so the patch cannot drift
 silently. An upgrade of Gobley fails the version pin in ffi.sh first. Then check whether the new
 generated function still leaks, and update or delete this script. test_patch_bindings.py runs
@@ -107,6 +108,11 @@ def main(paths):
     for path in paths:
         with open(path, encoding="utf-8", newline="") as handle:
             texts[path] = handle.read()
+    # No async export means no async wrapper to leak (Mekha calls Rust blocking, on Dispatchers.IO).
+    # The files come from one crate, so either none has the wrapper or every one has it once.
+    if not any("uniffiRustCallAsync" in text for text in texts.values()):
+        return
+    for path in paths:
         found = texts[path].count(OLD)
         if found != 1:
             sys.exit("%s: expected the Gobley 0.3.7 uniffiRustCallAsync exactly once, found %d" % (path, found))

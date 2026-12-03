@@ -103,10 +103,8 @@ public object NoPointer
 
 
 
-
-
 /**
- * Implemented on the platform side with the Keystore or the Keychain.
+ * Implemented on the platform side with the Keychain or the Keystore.
  */
 public interface SecretStore {
     
@@ -119,7 +117,7 @@ public interface SecretStore {
 
 
 /**
- * Implemented on the platform side with the Keystore or the Keychain.
+ * Implemented on the platform side with the Keychain or the Keystore.
  */
 public expect open class SecretStoreImpl: Disposable, SecretStore {
     /**
@@ -148,11 +146,101 @@ public expect open class SecretStoreImpl: Disposable, SecretStore {
 
 
 
+/**
+ * The shop's data on this device: one SQLite file, plus secrets kept by the platform.
+ */
+public interface ShopInterface {
+    
+    public fun `pinSetup`(): PinSetup
+    
+    /**
+     * Sets a role's PIN. Exactly six digits.
+     */
+    @Throws(MekhaException::class)
+    public fun `setPin`(`role`: Role, `pin`: kotlin.String)
+    
+    @Throws(MekhaException::class)
+    public fun `settings`(): ShopSettings
+    
+    /**
+     * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
+     * Argon2 on its first use.
+     */
+    public fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean
+    
+    public companion object
+}
+
+
+/**
+ * The shop's data on this device: one SQLite file, plus secrets kept by the platform.
+ */
+public expect open class Shop: Disposable, ShopInterface {
+    /**
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("ConvertSecondaryConstructorToPrimary")
+    public constructor(noPointer: NoPointer)
+
+    
+
+    override fun destroy()
+    override fun close()
+
+    
+    public override fun `pinSetup`(): PinSetup
+    
+    /**
+     * Sets a role's PIN. Exactly six digits.
+     */
+    @Throws(MekhaException::class)
+    public override fun `setPin`(`role`: Role, `pin`: kotlin.String)
+    
+    @Throws(MekhaException::class)
+    public override fun `settings`(): ShopSettings
+    
+    /**
+     * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
+     * Argon2 on its first use.
+     */
+    public override fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean
+    
+
+    public companion object {
+        
+        /**
+         * Opens (creating and migrating as needed) the database at `path`.
+         */
+        @Throws(MekhaException::class)
+        public fun `open`(`path`: kotlin.String, `secrets`: SecretStore): Shop
+        
+    }
+    
+}
+
+
+
+
 
 public data class CartLine (
     var `unitPriceSatang`: kotlin.Long, 
     var `quantity`: kotlin.UInt, 
     var `optionDeltasSatang`: List<kotlin.Long>
+) {
+    public companion object
+}
+
+
+
+/**
+ * Which PINs exist. With no owner PIN the app asks for one before anything else.
+ */
+
+public data class PinSetup (
+    var `owner`: kotlin.Boolean, 
+    var `cashier`: kotlin.Boolean
 ) {
     public companion object
 }
@@ -184,6 +272,19 @@ public data class Quote (
 
 
 
+public data class ShopSettings (
+    var `shopName`: kotlin.String, 
+    var `vatBp`: kotlin.UInt, 
+    var `vatIncluded`: kotlin.Boolean, 
+    var `serviceChargeBp`: kotlin.UInt, 
+    var `tablesEnabled`: kotlin.Boolean
+) {
+    public companion object
+}
+
+
+
+
 
 public sealed class Discount {
     
@@ -207,14 +308,14 @@ public sealed class Discount {
 
 public sealed class MekhaException: kotlin.Exception() {
     
-    public class Network(
+    public class Database(
         public val `reason`: kotlin.String,
     ) : MekhaException() {
         override val message: String
             get() = "reason=${ `reason` }"
     }
     
-    public class Database(
+    public class Invalid(
         public val `reason`: kotlin.String,
     ) : MekhaException() {
         override val message: String
@@ -228,21 +329,24 @@ public sealed class MekhaException: kotlin.Exception() {
 
 
 
+public enum class Role {
+    
+    OWNER,
+    CASHIER;
+    public companion object
+}
 
 
 
-/**
- * Opens (or creates) a SQLite file, appends one row, and returns the row count.
- */
-@Throws(MekhaException::class)
-public expect fun `dbAppendAndCount`(`path`: kotlin.String, `note`: kotlin.String): kotlin.Long
 
-@Throws(MekhaException::class, kotlin.coroutines.cancellation.CancellationException::class)
-public expect suspend fun `fetchBtcThb`(): kotlin.Double
+
+
+
+
+
+
 
 public expect fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote
-
-public expect fun `secretRoundtrip`(`store`: SecretStore, `key`: kotlin.String, `value`: kotlin.String): kotlin.String?
 
 /**
  * The price of each single unit after the bill's adjustments, in line order.
