@@ -151,7 +151,46 @@ public expect open class SecretStoreImpl: Disposable, SecretStore {
  */
 public interface ShopInterface {
     
+    @Throws(MekhaException::class)
+    public fun `archiveMenu`(`menuId`: kotlin.String)
+    
+    @Throws(MekhaException::class)
+    public fun `categories`(): List<Category>
+    
+    @Throws(MekhaException::class)
+    public fun `deleteCategory`(`categoryId`: kotlin.String)
+    
+    @Throws(MekhaException::class)
+    public fun `exportMenuJson`(`withTables`: kotlin.Boolean, `exportedAt`: kotlin.String): kotlin.String
+    
+    @Throws(MekhaException::class)
+    public fun `importMenuJson`(`json`: kotlin.String): ImportReport
+    
+    @Throws(MekhaException::class)
+    public fun `menuOptions`(`menuId`: kotlin.String): List<OptionGroup>
+    
+    /**
+     * Every menu not deleted, on sale or not.
+     */
+    @Throws(MekhaException::class)
+    public fun `menus`(): List<MenuItem>
+    
     public fun `pinSetup`(): PinSetup
+    
+    @Throws(MekhaException::class)
+    public fun `reorderCategories`(`ids`: List<kotlin.String>)
+    
+    @Throws(MekhaException::class)
+    public fun `saveCategory`(`category`: Category)
+    
+    /**
+     * Saves a menu and replaces its option groups.
+     */
+    @Throws(MekhaException::class)
+    public fun `saveMenu`(`menu`: MenuItem, `groups`: List<OptionGroup>)
+    
+    @Throws(MekhaException::class)
+    public fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean)
     
     /**
      * Sets a role's PIN. Exactly six digits.
@@ -190,7 +229,46 @@ public expect open class Shop: Disposable, ShopInterface {
     override fun close()
 
     
+    @Throws(MekhaException::class)
+    public override fun `archiveMenu`(`menuId`: kotlin.String)
+    
+    @Throws(MekhaException::class)
+    public override fun `categories`(): List<Category>
+    
+    @Throws(MekhaException::class)
+    public override fun `deleteCategory`(`categoryId`: kotlin.String)
+    
+    @Throws(MekhaException::class)
+    public override fun `exportMenuJson`(`withTables`: kotlin.Boolean, `exportedAt`: kotlin.String): kotlin.String
+    
+    @Throws(MekhaException::class)
+    public override fun `importMenuJson`(`json`: kotlin.String): ImportReport
+    
+    @Throws(MekhaException::class)
+    public override fun `menuOptions`(`menuId`: kotlin.String): List<OptionGroup>
+    
+    /**
+     * Every menu not deleted, on sale or not.
+     */
+    @Throws(MekhaException::class)
+    public override fun `menus`(): List<MenuItem>
+    
     public override fun `pinSetup`(): PinSetup
+    
+    @Throws(MekhaException::class)
+    public override fun `reorderCategories`(`ids`: List<kotlin.String>)
+    
+    @Throws(MekhaException::class)
+    public override fun `saveCategory`(`category`: Category)
+    
+    /**
+     * Saves a menu and replaces its option groups.
+     */
+    @Throws(MekhaException::class)
+    public override fun `saveMenu`(`menu`: MenuItem, `groups`: List<OptionGroup>)
+    
+    @Throws(MekhaException::class)
+    public override fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean)
     
     /**
      * Sets a role's PIN. Exactly six digits.
@@ -228,6 +306,74 @@ public data class CartLine (
     var `unitPriceSatang`: kotlin.Long, 
     var `quantity`: kotlin.UInt, 
     var `optionDeltasSatang`: List<kotlin.Long>
+) {
+    public companion object
+}
+
+
+
+
+public data class Category (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `color`: kotlin.String?, 
+    var `sortOrder`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
+public data class ImportReport (
+    var `menus`: kotlin.UInt, 
+    var `skippedMenus`: kotlin.UInt, 
+    var `categories`: kotlin.UInt, 
+    var `optionGroups`: kotlin.UInt, 
+    var `optionItems`: kotlin.UInt, 
+    var `tables`: kotlin.UInt
+) {
+    public companion object
+}
+
+
+
+
+public data class MenuItem (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `priceSatang`: kotlin.Long, 
+    var `category`: kotlin.String?, 
+    var `imagePath`: kotlin.String?, 
+    /**
+     * On sale. Off hides it from the till without deleting it.
+     */
+    var `available`: kotlin.Boolean, 
+    var `sortOrder`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
+public data class OptionChoice (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `priceDeltaSatang`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
+public data class OptionGroup (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `required`: kotlin.Boolean, 
+    var `multiple`: kotlin.Boolean, 
+    var `items`: List<OptionChoice>
 ) {
     public companion object
 }
@@ -345,6 +491,24 @@ public enum class Role {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+/**
+ * "70", "69.5", "1,290.00", "฿ 45" as satang. `None` for anything that is not a non-negative amount
+ * with at most two decimals.
+ */
+public expect fun `parseBaht`(`text`: kotlin.String): kotlin.Long?
 
 public expect fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote
 

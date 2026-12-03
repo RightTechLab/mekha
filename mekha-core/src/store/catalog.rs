@@ -15,17 +15,26 @@ fn menu(r: &Row) -> rusqlite::Result<Menu> {
         price: Satang(r.get(2)?),
         category: r.get(3)?,
         image_path: r.get(4)?,
-        active: r.get(5)?,
+        available: r.get(5)?,
         sort_order: r.get(6)?,
         created_at: r.get(7)?,
     })
 }
 
 impl Store {
-    /// Menus on sale, in the old app's order: by category, then sort order, then name.
-    pub fn active_menus(&self) -> Result<Vec<Menu>> {
+    /// What the till offers: menus on sale, by category, then sort order, then name.
+    pub fn menus_on_sale(&self) -> Result<Vec<Menu>> {
+        self.menus_where("is_active = 1 AND archived = 0")
+    }
+
+    /// What the menu manager lists: every menu not deleted, on sale or not.
+    pub fn menus(&self) -> Result<Vec<Menu>> {
+        self.menus_where("archived = 0")
+    }
+
+    fn menus_where(&self, condition: &str) -> Result<Vec<Menu>> {
         let mut st = self.conn.prepare(&format!(
-            "SELECT {MENU_COLUMNS} FROM menus WHERE is_active = 1 ORDER BY category ASC, sort_order, name"
+            "SELECT {MENU_COLUMNS} FROM menus WHERE {condition} ORDER BY category ASC, sort_order, name"
         ))?;
         Ok(st.query_map([], menu)?.collect::<rusqlite::Result<_>>()?)
     }
@@ -47,14 +56,20 @@ impl Store {
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
              ON CONFLICT(id) DO UPDATE SET name = ?2, price_satang = ?3, category = ?4, image_path = ?5,
                                            is_active = ?6, sort_order = ?7",
-            params![m.id, m.name, m.price.0, m.category, m.image_path, m.active, m.sort_order],
+            params![m.id, m.name.trim(), m.price.0, m.category.as_deref().map(str::trim), m.image_path, m.available, m.sort_order],
         )?;
         Ok(())
     }
 
-    /// Takes a menu off sale. Past orders keep pointing at it.
-    pub fn deactivate_menu(&self, id: &str) -> Result<()> {
-        self.conn.execute("UPDATE menus SET is_active = 0 WHERE id = ?1", [id])?;
+    /// Puts a menu on sale or takes it off, without deleting it.
+    pub fn set_available(&self, id: &str, available: bool) -> Result<()> {
+        self.conn.execute("UPDATE menus SET is_active = ?2 WHERE id = ?1", params![id, available])?;
+        Ok(())
+    }
+
+    /// Deletes a menu from the manager and the till. Past orders keep pointing at it.
+    pub fn archive_menu(&self, id: &str) -> Result<()> {
+        self.conn.execute("UPDATE menus SET archived = 1, is_active = 0 WHERE id = ?1", [id])?;
         Ok(())
     }
 
@@ -136,11 +151,22 @@ impl Store {
         Ok(())
     }
 
-    /// Deletes a category that no menu on sale uses.
+    /// Puts categories in the order given; ids not listed keep their place after them.
+    pub fn reorder_categories(&mut self, ids: &[String]) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        tx.execute("UPDATE categories SET sort_order = sort_order + ?1", [ids.len() as i64])?;
+        for (i, id) in ids.iter().enumerate() {
+            tx.execute("UPDATE categories SET sort_order = ?2 WHERE id = ?1", params![id, i as i64])?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Deletes a category that no menu (on sale or not) uses.
     pub fn delete_category(&self, id: &str) -> Result<()> {
         let in_use: i64 = self.conn.query_row(
             "SELECT COUNT(*) FROM menus m JOIN categories c ON lower(TRIM(m.category)) = lower(c.name)
-             WHERE c.id = ?1 AND m.is_active = 1",
+             WHERE c.id = ?1 AND m.archived = 0",
             [id],
             |r| r.get(0),
         )?;
@@ -212,7 +238,7 @@ mod tests {
             price: Satang(7_000),
             category: Some("กาแฟ".into()),
             image_path: None,
-            active: true,
+            available: true,
             sort_order: 0,
             created_at: String::new(),
         }
@@ -226,8 +252,13 @@ mod tests {
         let cats = store.categories().unwrap();
         assert_eq!(cats.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["กาแฟ"]);
         assert!(store.delete_category(&cats[0].id).is_err(), "two menus still use it");
-        store.deactivate_menu("m1").unwrap();
-        store.deactivate_menu("m2").unwrap();
+        store.set_available("m1", false).unwrap();
+        assert!(store.delete_category(&cats[0].id).is_err(), "a menu off sale still uses it");
+        assert_eq!(store.menus_on_sale().unwrap().len(), 1);
+        assert_eq!(store.menus().unwrap().len(), 2, "the manager still lists it");
+        store.archive_menu("m1").unwrap();
+        store.archive_menu("m2").unwrap();
+        assert!(store.menus().unwrap().is_empty());
         store.delete_category(&cats[0].id).unwrap();
     }
 

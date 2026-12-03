@@ -1015,6 +1015,30 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1054,6 +1078,9 @@ internal object IntegrityCheckingUniffiLib : Library {
         }
     }
     private fun uniffiCheckApiChecksums() {
+        if (uniffi_mekha_ffi_checksum_func_parse_baht() != 31406.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_func_quote() != 10806.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
@@ -1069,7 +1096,40 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_secretstore_get() != 5201.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_archive_menu() != 52097.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_categories() != 37806.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_delete_category() != 57571.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_export_menu_json() != 28065.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_import_menu_json() != 40220.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_menu_options() != 52492.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_menus() != 61457.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_pin_setup() != 46380.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_reorder_categories() != 15519.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_save_category() != 21402.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_save_menu() != 24449.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_set_available() != 48785.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_set_pin() != 14777.toShort()) {
@@ -1088,6 +1148,9 @@ internal object IntegrityCheckingUniffiLib : Library {
 
     // Integrity check functions only
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_parse_baht(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_quote(
     ): Short
     @JvmStatic
@@ -1103,7 +1166,40 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_secretstore_get(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_archive_menu(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_categories(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_delete_category(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_export_menu_json(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_import_menu_json(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_menu_options(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_menus(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_pin_setup(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_reorder_categories(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_save_category(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_save_menu(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_set_available(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_set_pin(
@@ -1181,10 +1277,77 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): Pointer?
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_archive_menu(
+        `ptr`: Pointer?,
+        `menuId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_categories(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_delete_category(
+        `ptr`: Pointer?,
+        `categoryId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_export_menu_json(
+        `ptr`: Pointer?,
+        `withTables`: Byte,
+        `exportedAt`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_import_menu_json(
+        `ptr`: Pointer?,
+        `json`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_menu_options(
+        `ptr`: Pointer?,
+        `menuId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_menus(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_pin_setup(
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_reorder_categories(
+        `ptr`: Pointer?,
+        `ids`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_save_category(
+        `ptr`: Pointer?,
+        `category`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_save_menu(
+        `ptr`: Pointer?,
+        `menu`: RustBufferByValue,
+        `groups`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_set_available(
+        `ptr`: Pointer?,
+        `menuId`: RustBufferByValue,
+        `available`: Byte,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_set_pin(
         `ptr`: Pointer?,
@@ -1204,6 +1367,11 @@ internal object UniffiLib : Library {
         `pin`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): Byte
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_parse_baht(
+        `text`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_func_quote(
         `lines`: RustBufferByValue,
@@ -2018,6 +2186,99 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     
+    @Throws(MekhaException::class)
+    public actual override fun `archiveMenu`(`menuId`: kotlin.String) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_archive_menu(
+                    it,
+                    FfiConverterString.lower(`menuId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `categories`(): List<Category> {
+        return FfiConverterSequenceTypeCategory.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_categories(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `deleteCategory`(`categoryId`: kotlin.String) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_delete_category(
+                    it,
+                    FfiConverterString.lower(`categoryId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `exportMenuJson`(`withTables`: kotlin.Boolean, `exportedAt`: kotlin.String): kotlin.String {
+        return FfiConverterString.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_export_menu_json(
+                    it,
+                    FfiConverterBoolean.lower(`withTables`),
+                    FfiConverterString.lower(`exportedAt`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `importMenuJson`(`json`: kotlin.String): ImportReport {
+        return FfiConverterTypeImportReport.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_import_menu_json(
+                    it,
+                    FfiConverterString.lower(`json`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `menuOptions`(`menuId`: kotlin.String): List<OptionGroup> {
+        return FfiConverterSequenceTypeOptionGroup.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_menu_options(
+                    it,
+                    FfiConverterString.lower(`menuId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Every menu not deleted, on sale or not.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `menus`(): List<MenuItem> {
+        return FfiConverterSequenceTypeMenuItem.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_menus(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
     public actual override fun `pinSetup`(): PinSetup {
         return FfiConverterTypePinSetup.lift(callWithPointer {
             uniffiRustCall { uniffiRustCallStatus ->
@@ -2027,6 +2288,63 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         })
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `reorderCategories`(`ids`: List<kotlin.String>) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_reorder_categories(
+                    it,
+                    FfiConverterSequenceString.lower(`ids`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `saveCategory`(`category`: Category) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_save_category(
+                    it,
+                    FfiConverterTypeCategory.lower(`category`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    /**
+     * Saves a menu and replaces its option groups.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `saveMenu`(`menu`: MenuItem, `groups`: List<OptionGroup>) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_save_menu(
+                    it,
+                    FfiConverterTypeMenuItem.lower(`menu`),
+                    FfiConverterSequenceTypeOptionGroup.lower(`groups`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_available(
+                    it,
+                    FfiConverterString.lower(`menuId`),
+                    FfiConverterBoolean.lower(`available`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
     }
 
     /**
@@ -2149,6 +2467,161 @@ public object FfiConverterTypeCartLine: FfiConverterRustBuffer<CartLine> {
         FfiConverterLong.write(value.`unitPriceSatang`, buf)
         FfiConverterUInt.write(value.`quantity`, buf)
         FfiConverterSequenceLong.write(value.`optionDeltasSatang`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeCategory: FfiConverterRustBuffer<Category> {
+    override fun read(buf: ByteBuffer): Category {
+        return Category(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Category): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`color`) +
+            FfiConverterLong.allocationSize(value.`sortOrder`)
+    )
+
+    override fun write(value: Category, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterOptionalString.write(value.`color`, buf)
+        FfiConverterLong.write(value.`sortOrder`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeImportReport: FfiConverterRustBuffer<ImportReport> {
+    override fun read(buf: ByteBuffer): ImportReport {
+        return ImportReport(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ImportReport): ULong = (
+            FfiConverterUInt.allocationSize(value.`menus`) +
+            FfiConverterUInt.allocationSize(value.`skippedMenus`) +
+            FfiConverterUInt.allocationSize(value.`categories`) +
+            FfiConverterUInt.allocationSize(value.`optionGroups`) +
+            FfiConverterUInt.allocationSize(value.`optionItems`) +
+            FfiConverterUInt.allocationSize(value.`tables`)
+    )
+
+    override fun write(value: ImportReport, buf: ByteBuffer) {
+        FfiConverterUInt.write(value.`menus`, buf)
+        FfiConverterUInt.write(value.`skippedMenus`, buf)
+        FfiConverterUInt.write(value.`categories`, buf)
+        FfiConverterUInt.write(value.`optionGroups`, buf)
+        FfiConverterUInt.write(value.`optionItems`, buf)
+        FfiConverterUInt.write(value.`tables`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeMenuItem: FfiConverterRustBuffer<MenuItem> {
+    override fun read(buf: ByteBuffer): MenuItem {
+        return MenuItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MenuItem): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterLong.allocationSize(value.`priceSatang`) +
+            FfiConverterOptionalString.allocationSize(value.`category`) +
+            FfiConverterOptionalString.allocationSize(value.`imagePath`) +
+            FfiConverterBoolean.allocationSize(value.`available`) +
+            FfiConverterLong.allocationSize(value.`sortOrder`)
+    )
+
+    override fun write(value: MenuItem, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterLong.write(value.`priceSatang`, buf)
+        FfiConverterOptionalString.write(value.`category`, buf)
+        FfiConverterOptionalString.write(value.`imagePath`, buf)
+        FfiConverterBoolean.write(value.`available`, buf)
+        FfiConverterLong.write(value.`sortOrder`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeOptionChoice: FfiConverterRustBuffer<OptionChoice> {
+    override fun read(buf: ByteBuffer): OptionChoice {
+        return OptionChoice(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OptionChoice): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterLong.allocationSize(value.`priceDeltaSatang`)
+    )
+
+    override fun write(value: OptionChoice, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterLong.write(value.`priceDeltaSatang`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeOptionGroup: FfiConverterRustBuffer<OptionGroup> {
+    override fun read(buf: ByteBuffer): OptionGroup {
+        return OptionGroup(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeOptionChoice.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OptionGroup): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`required`) +
+            FfiConverterBoolean.allocationSize(value.`multiple`) +
+            FfiConverterSequenceTypeOptionChoice.allocationSize(value.`items`)
+    )
+
+    override fun write(value: OptionGroup, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterBoolean.write(value.`required`, buf)
+        FfiConverterBoolean.write(value.`multiple`, buf)
+        FfiConverterSequenceTypeOptionChoice.write(value.`items`, buf)
     }
 }
 
@@ -2383,6 +2856,35 @@ public object FfiConverterTypeRole: FfiConverterRustBuffer<Role> {
 
 
 
+public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
+    override fun read(buf: ByteBuffer): kotlin.Long? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterLong.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Long?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterLong.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Long?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterLong.write(value, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
     override fun read(buf: ByteBuffer): kotlin.String? {
         if (buf.get().toInt() == 0) {
@@ -2466,6 +2968,31 @@ public object FfiConverterSequenceLong: FfiConverterRustBuffer<List<kotlin.Long>
 
 
 
+public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
+    override fun read(buf: ByteBuffer): List<kotlin.String> {
+        val len = buf.getInt()
+        return List<kotlin.String>(len) {
+            FfiConverterString.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.String>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterString.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.String>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterSequenceTypeCartLine: FfiConverterRustBuffer<List<CartLine>> {
     override fun read(buf: ByteBuffer): List<CartLine> {
         val len = buf.getInt()
@@ -2488,6 +3015,119 @@ public object FfiConverterSequenceTypeCartLine: FfiConverterRustBuffer<List<Cart
     }
 }
 
+
+
+
+public object FfiConverterSequenceTypeCategory: FfiConverterRustBuffer<List<Category>> {
+    override fun read(buf: ByteBuffer): List<Category> {
+        val len = buf.getInt()
+        return List<Category>(len) {
+            FfiConverterTypeCategory.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Category>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeCategory.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Category>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCategory.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeMenuItem: FfiConverterRustBuffer<List<MenuItem>> {
+    override fun read(buf: ByteBuffer): List<MenuItem> {
+        val len = buf.getInt()
+        return List<MenuItem>(len) {
+            FfiConverterTypeMenuItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MenuItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeMenuItem.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MenuItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMenuItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeOptionChoice: FfiConverterRustBuffer<List<OptionChoice>> {
+    override fun read(buf: ByteBuffer): List<OptionChoice> {
+        val len = buf.getInt()
+        return List<OptionChoice>(len) {
+            FfiConverterTypeOptionChoice.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OptionChoice>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeOptionChoice.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OptionChoice>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOptionChoice.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeOptionGroup: FfiConverterRustBuffer<List<OptionGroup>> {
+    override fun read(buf: ByteBuffer): List<OptionGroup> {
+        val len = buf.getInt()
+        return List<OptionGroup>(len) {
+            FfiConverterTypeOptionGroup.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OptionGroup>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeOptionGroup.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OptionGroup>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOptionGroup.write(it, buf)
+        }
+    }
+}
+
+
+/**
+ * "70", "69.5", "1,290.00", "฿ 45" as satang. `None` for anything that is not a non-negative amount
+ * with at most two decimals.
+ */
+public actual fun `parseBaht`(`text`: kotlin.String): kotlin.Long? {
+    return FfiConverterOptionalLong.lift(uniffiRustCall { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_parse_baht(
+            FfiConverterString.lower(`text`),
+            uniffiRustCallStatus,
+        )
+    })
+}
 
 public actual fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote {
     return FfiConverterTypeQuote.lift(uniffiRustCall { uniffiRustCallStatus ->

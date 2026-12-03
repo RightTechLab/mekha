@@ -45,7 +45,7 @@ pub struct PinSetup {
 /// The shop's data on this device: one SQLite file, plus secrets kept by the platform.
 #[derive(uniffi::Object)]
 pub struct Shop {
-    store: Mutex<Store>,
+    pub(crate) store: Mutex<Store>,
     secrets: Arc<dyn SecretStore>,
 }
 

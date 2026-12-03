@@ -37,7 +37,7 @@ impl Shop {
                     price: Satang(1_000),
                     category: None,
                     image_path: None,
-                    active: true,
+                    available: true,
                     sort_order: i as i64,
                     created_at: String::new(),
                 })

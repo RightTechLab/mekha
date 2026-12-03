@@ -4,6 +4,7 @@
 mod backup;
 mod bills;
 mod catalog;
+mod menu_json;
 mod migrate;
 mod receipt;
 mod reports;
@@ -15,6 +16,7 @@ use std::path::Path;
 use rusqlite::Connection;
 
 pub use bills::{BillState, NewLine, PaymentDetails};
+pub use menu_json::ImportReport;
 pub use migrate::CURRENT as SCHEMA_VERSION;
 pub use receipt::Receipt;
 pub use reports::{DailyRevenue, MethodTotal, Summary, TopItem};

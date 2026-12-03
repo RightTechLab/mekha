@@ -29,7 +29,7 @@ fn main() {
     let mut s = shop.settings().unwrap();
     s.shop_name = "บ้านเมฆ คาเฟ่".into();
     shop.save_settings(&s).unwrap();
-    shop.save_menu(&Menu { id: "latte".into(), name: "ลาเต้เย็น".into(), price: Satang(8_500), category: None, image_path: None, active: true, sort_order: 0, created_at: String::new() }).unwrap();
+    shop.save_menu(&Menu { id: "latte".into(), name: "ลาเต้เย็น".into(), price: Satang(8_500), category: None, image_path: None, available: true, sort_order: 0, created_at: String::new() }).unwrap();
     let order = shop.draft_for(Some("โต๊ะ 5")).ok().unwrap_or_else(|| shop.draft_for(None).unwrap());
     let oat = SelectedOption { group_id: "g".into(), group_name: "นม".into(), item_id: "o".into(), item_name: "นมโอ๊ต".into(), price_delta: 0.0 };
     let line = |name: &str, price: i64, quantity: u32| NewLine { menu_id: None, name: name.into(), unit_price: Satang(price), options: vec![], quantity, note: None };

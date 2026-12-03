@@ -3,12 +3,13 @@
 //! Version 7 is the first of this app: money moves from REAL baht to INTEGER satang.
 //! Version 8 makes SQLite the only home of a bill: carts become draft orders, an open order keeps
 //! its quote and split plan, and each payment records which person or units it pays for.
+//! Version 9 separates a menu taken off sale (`is_active = 0`) from a deleted one (`archived`).
 
 use rusqlite::{Connection, OptionalExtension, Transaction};
 
 use super::{Result, StoreError};
 
-pub const CURRENT: i64 = 8;
+pub const CURRENT: i64 = 9;
 
 const V1_TABLES: &str = include_str!("legacy_v1.sql");
 
@@ -63,6 +64,13 @@ pub fn run(conn: &mut Connection) -> Result<()> {
     }
     if version < 8 {
         tx.execute_batch(V8)?;
+    }
+    if version < 9 {
+        // The old app's "delete" set is_active = 0 and hid the menu everywhere, so those are deleted.
+        tx.execute_batch(
+            "ALTER TABLE menus ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
+             UPDATE menus SET archived = 1 WHERE is_active = 0;",
+        )?;
     }
     tx.pragma_update(None, "user_version", CURRENT)?;
     tx.commit()?;

@@ -6,6 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.mekha.app.ui.MainShell
+import com.mekha.app.ui.MenuScreen
+import com.mekha.app.ui.OwnerOnly
 import com.mekha.app.ui.PinScreen
 import com.mekha.app.ui.Placeholder
 import com.mekha.app.ui.Tab
@@ -75,7 +77,13 @@ fun App(secrets: SecretStore) {
                 tab = g.tab,
                 onTab = { gate = g.copy(tab = it) },
                 onLock = { gate = lockedGate(shop) },
-            ) { tab -> Placeholder(tab) }
+            ) { tab ->
+                when {
+                    tab == Tab.Menu && g.role == Role.OWNER -> MenuScreen(shop)
+                    tab == Tab.Menu -> OwnerOnly()
+                    else -> Placeholder(tab)
+                }
+            }
         }
     }
 }

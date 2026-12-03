@@ -150,7 +150,8 @@ fn every_legacy_row_parses_into_the_model() {
     let s = store.settings().unwrap();
     assert_eq!(s.shop_name, "บ้านเมฆ คาเฟ่");
     assert_eq!(s.pricing, PricingSettings { service_charge: Rate(500), vat: Vat::Included(Rate(700)) });
-    assert_eq!(store.active_menus().unwrap().len(), 7);
+    assert_eq!(store.menus_on_sale().unwrap().len(), 7);
+    assert_eq!(store.menus().unwrap().len(), 7, "the old app's deleted menu is archived, not merely off sale");
     assert_eq!(store.active_tables().unwrap().len(), 4);
     assert_eq!(store.next_serial().unwrap(), 273);
 }

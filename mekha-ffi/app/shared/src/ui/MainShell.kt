@@ -106,3 +106,12 @@ fun Placeholder(tab: Tab) {
         Text("หน้านี้มาใน P7", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
 }
+
+/** Menus, settings and prices are the owner's (design T13, T14). */
+@Composable
+fun OwnerOnly() {
+    Column(Modifier.fillMaxSize().padding(24.dp)) {
+        Text("เฉพาะเจ้าของร้าน", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text("ล็อกเครื่องแล้วเข้าด้วย PIN เจ้าของร้านเพื่อแก้ไข", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+    }
+}

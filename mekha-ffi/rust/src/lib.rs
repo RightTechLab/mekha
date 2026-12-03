@@ -2,9 +2,11 @@
 
 uniffi::setup_scaffolding!();
 
+mod menu;
 mod pricing;
 mod shop;
 
+pub use menu::*;
 pub use pricing::*;
 pub use shop::*;
 
@@ -18,7 +20,10 @@ pub enum MekhaError {
 
 impl From<mekha_core::store::StoreError> for MekhaError {
     fn from(e: mekha_core::store::StoreError) -> Self {
-        MekhaError::Database { reason: e.to_string() }
+        match e {
+            mekha_core::store::StoreError::Invalid(reason) => MekhaError::Invalid { reason },
+            other => MekhaError::Database { reason: other.to_string() },
+        }
     }
 }
 

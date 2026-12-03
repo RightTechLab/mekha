@@ -1,0 +1,475 @@
+package com.mekha.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import com.mekha.app.ui.theme.Mekha
+import com.mekha.ffi.Category
+import com.mekha.ffi.MekhaException
+import com.mekha.ffi.MenuItem
+import com.mekha.ffi.OptionChoice
+import com.mekha.ffi.OptionGroup
+import com.mekha.ffi.Shop
+import com.mekha.ffi.parseBaht
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalUuidApi::class)
+fun newId(): String = Uuid.random().toString()
+
+fun baht(satang: Long, decimals: Boolean = false): String {
+    val whole = (satang / 100).toString().reversed().chunked(3).joinToString(",").reversed()
+    val cents = (satang % 100).toString().padStart(2, '0')
+    return if (decimals || cents != "00") "฿$whole.$cents" else "฿$whole"
+}
+
+/** A menu being edited. Prices stay text until saved, so a half-typed "69." is not lost. */
+data class MenuDraft(
+    val id: String,
+    val isNew: Boolean,
+    val name: String,
+    val price: String,
+    val category: String?,
+    val available: Boolean,
+    val sortOrder: Long,
+    val imagePath: String?,
+    val groups: List<OptionGroup>,
+)
+
+/** The menu manager's state, read from and written to the shop. */
+class MenuManager(private val shop: Shop) {
+    var categories by mutableStateOf(shop.categories())
+    var menus by mutableStateOf(shop.menus())
+    var selected by mutableStateOf(categories.firstOrNull()?.name)
+    var draft by mutableStateOf<MenuDraft?>(null)
+    var message by mutableStateOf<String?>(null)
+
+    val shown: List<MenuItem> get() = menus.filter { it.category == selected }
+
+    private fun reload() {
+        categories = shop.categories()
+        menus = shop.menus()
+    }
+
+    fun open(m: MenuItem) {
+        draft = MenuDraft(m.id, false, m.name, (m.priceSatang / 100.0).toString().removeSuffix(".0"), m.category, m.available, m.sortOrder, m.imagePath, shop.menuOptions(m.id))
+        message = null
+    }
+
+    fun newMenu() {
+        draft = MenuDraft(newId(), true, "", "", selected, true, (shown.maxOfOrNull { it.sortOrder } ?: -1) + 1, null, emptyList())
+        message = null
+    }
+
+    fun save() {
+        val d = draft ?: return
+        val price = parseBaht(d.price) ?: return run { message = "ราคาไม่ถูกต้อง" }
+        try {
+            shop.saveMenu(MenuItem(d.id, d.name, price, d.category, d.imagePath, d.available, d.sortOrder), d.groups)
+            reload()
+            selected = d.category
+            open(menus.first { it.id == d.id })
+            message = "บันทึกแล้ว"
+        } catch (e: MekhaException) {
+            message = e.message
+        }
+    }
+
+    fun setAvailable(m: MenuItem, on: Boolean) {
+        shop.setAvailable(m.id, on)
+        reload()
+        if (draft?.id == m.id) draft = draft?.copy(available = on)
+    }
+
+    fun delete() {
+        val d = draft ?: return
+        if (!d.isNew) shop.archiveMenu(d.id)
+        draft = null
+        reload()
+    }
+
+    fun addCategory(name: String) {
+        try {
+            shop.saveCategory(Category(newId(), name.trim(), null, (categories.maxOfOrNull { it.sortOrder } ?: -1) + 1))
+            reload()
+            selected = name.trim()
+            message = null
+        } catch (e: MekhaException) {
+            message = e.message
+        }
+    }
+}
+
+@Composable
+fun MenuScreen(shop: Shop) {
+    val m = remember { MenuManager(shop) }
+    var addingCategory by remember { mutableStateOf(false) }
+    var editingGroup by remember { mutableStateOf<OptionGroup?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val compact = maxWidth < 1100.dp
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("จัดการเมนู", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text("  ${m.menus.size} เมนู · ${m.categories.size} หมวด", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+            Spacer(Modifier.weight(1f))
+            OutlineButton(MekhaIcons.plus, "เมนูใหม่", enabled = m.selected != null) { m.newMenu() }
+        }
+        Row(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Panel(Modifier.width(if (compact) 180.dp else 220.dp)) {
+                PanelHeader("หมวดหมู่", null)
+                m.categories.forEach { c ->
+                    val count = m.menus.count { it.category == c.name }
+                    ListRow(selected = c.name == m.selected, onClick = { m.selected = c.name; m.draft = null }) {
+                        Icon(MekhaIcons.grip, null, Modifier.size(18.dp), tint = Mekha.colors.inkFaint)
+                        Text(c.name, Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                        Text("$count", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+                    }
+                }
+                TextAction(MekhaIcons.plus, "เพิ่มหมวด") { addingCategory = true }
+            }
+            Panel(Modifier.weight(1f)) {
+                PanelHeader("${m.selected ?: "ยังไม่มีหมวด"} · ${m.shown.size} เมนู", "ขาย")
+                if (m.categories.isEmpty()) Empty("เพิ่มหมวดก่อน แล้วค่อยเพิ่มเมนูในหมวดนั้น")
+                else if (m.shown.isEmpty()) Empty("หมวดนี้ยังไม่มีเมนู")
+                m.shown.forEach { item ->
+                    ListRow(selected = item.id == m.draft?.id, onClick = { m.open(item) }) {
+                        if (!compact) Thumb(MekhaIcons.cup)
+                        Column(Modifier.weight(1f).padding(start = if (compact) 0.dp else 16.dp)) {
+                            Text(item.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                if (item.available) "ON · ขายอยู่" else "OFF · ซ่อนจากหน้าขาย",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Mekha.colors.inkFaint,
+                            )
+                        }
+                        Text(baht(item.priceSatang), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                        Spacer(Modifier.width(16.dp))
+                        Switch(
+                            item.available,
+                            { m.setAvailable(item, it) },
+                            Modifier.testTag("available-${item.name}"),
+                            colors = SwitchDefaults.colors(
+                                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+                                checkedThumbColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                uncheckedThumbColor = Mekha.colors.inkFaint,
+                            ),
+                        )
+                    }
+                }
+            }
+            Panel(Modifier.width(if (compact) 360.dp else 440.dp)) {
+                val d = m.draft
+                if (d == null) {
+                    Empty("เลือกเมนูเพื่อแก้ไข หรือกด เมนูใหม่")
+                } else {
+                    Form(d, m, onEditGroup = { editingGroup = it }, onDelete = { confirmDelete = true })
+                }
+            }
+        }
+    }
+    }
+
+    if (addingCategory) NameDialog("เพิ่มหมวด", "ชื่อหมวด", onDismiss = { addingCategory = false }) { m.addCategory(it); addingCategory = false }
+    editingGroup?.let { g ->
+        GroupDialog(g, onDismiss = { editingGroup = null }, onDelete = {
+            m.draft = m.draft?.copy(groups = m.draft!!.groups.filter { it.id != g.id }); editingGroup = null
+        }) { edited ->
+            val groups = m.draft!!.groups
+            m.draft = m.draft?.copy(groups = if (groups.any { it.id == edited.id }) groups.map { if (it.id == edited.id) edited else it } else groups + edited)
+            editingGroup = null
+        }
+    }
+    if (confirmDelete) ConfirmDialog("ลบเมนู ${m.draft?.name}?", "บิลเก่ายังเห็นเมนูนี้ตามเดิม", "ลบเมนู", onDismiss = { confirmDelete = false }) {
+        m.delete(); confirmDelete = false
+    }
+}
+
+@Composable
+private fun Form(d: MenuDraft, m: MenuManager, onEditGroup: (OptionGroup) -> Unit, onDelete: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(132.dp, 100.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Icon(MekhaIcons.cup, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.secondary)
+            }
+            Text(
+                "รูปเมนูยังเลือกจากในแอปไม่ได้\nใช้รูปตามหมวดไปก่อน",
+                Modifier.padding(start = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = Mekha.colors.inkFaint,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Field("ชื่อเมนู", d.name, Modifier.weight(1f), tag = "menu-name") { m.draft = d.copy(name = it) }
+            Field("ราคา", d.price, Modifier.width(130.dp), prefix = "฿", numeric = true, tag = "menu-price") { m.draft = d.copy(price = it) }
+        }
+        Label("หมวด")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            m.categories.forEach { c -> Pill(c.name, c.name == d.category) { m.draft = d.copy(category = c.name) } }
+        }
+        Label("กลุ่มตัวเลือก")
+        d.groups.forEach { g ->
+            Column(
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)).clickable { onEditGroup(g) }.padding(16.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(g.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        "  " + (if (g.required) "บังคับ" else "ไม่บังคับ") + " · " + (if (g.multiple) "หลายข้อ" else "เลือก 1"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (g.required) Mekha.colors.primaryText else Mekha.colors.inkFaint,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Icon(MekhaIcons.edit, "แก้กลุ่ม ${g.name}", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    g.items.joinToString(" · ") { it.name + if (it.priceDeltaSatang > 0) " +${baht(it.priceDeltaSatang)}" else "" },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        TextAction(MekhaIcons.plus, "เพิ่มกลุ่มตัวเลือก") { onEditGroup(OptionGroup(newId(), "", required = false, multiple = false, items = emptyList())) }
+        m.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (it == "บันทึกแล้ว") Mekha.colors.success else Mekha.colors.error) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(56.dp).clickable(onClick = onDelete), contentAlignment = Alignment.Center) {
+                Icon(MekhaIcons.trash, "ลบเมนู", tint = Mekha.colors.error)
+            }
+            Spacer(Modifier.weight(1f))
+            PrimaryButton("บันทึก", Modifier.width(200.dp)) { m.save() }
+        }
+    }
+}
+
+@Composable
+private fun GroupDialog(group: OptionGroup, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (OptionGroup) -> Unit) {
+    var name by remember { mutableStateOf(group.name) }
+    var required by remember { mutableStateOf(group.required) }
+    var multiple by remember { mutableStateOf(group.multiple) }
+    var items by remember { mutableStateOf(group.items.map { Triple(it.id, it.name, if (it.priceDeltaSatang == 0L) "" else (it.priceDeltaSatang / 100.0).toString().removeSuffix(".0")) }) }
+    var error by remember { mutableStateOf<String?>(null) }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.width(520.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(if (group.name.isEmpty()) "กลุ่มตัวเลือกใหม่" else "แก้กลุ่มตัวเลือก", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Field("ชื่อกลุ่ม", name, Modifier.fillMaxWidth(), tag = "group-name") { name = it }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill("บังคับเลือก", required) { required = !required }
+                Pill("เลือกได้หลายข้อ", multiple) { multiple = !multiple }
+            }
+            items.forEachIndexed { i, (id, itemName, delta) ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                    Field("ตัวเลือก ${i + 1}", itemName, Modifier.weight(1f), tag = "choice-name-$i") { v -> items = items.toMutableList().also { it[i] = Triple(id, v, delta) } }
+                    Field("บวกเพิ่ม", delta, Modifier.width(120.dp), prefix = "+฿", numeric = true, tag = "choice-price-$i") { v -> items = items.toMutableList().also { it[i] = Triple(id, itemName, v) } }
+                    Box(Modifier.size(56.dp).clickable { items = items.filterIndexed { j, _ -> j != i } }, contentAlignment = Alignment.Center) {
+                        Icon(MekhaIcons.x, "ลบตัวเลือก", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            TextAction(MekhaIcons.plus, "เพิ่มตัวเลือก") { items = items + Triple(newId(), "", "") }
+            error?.let { Text(it, color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (group.name.isNotEmpty()) TextAction(MekhaIcons.trash, "ลบกลุ่ม", tint = Mekha.colors.error, onClick = onDelete)
+                Spacer(Modifier.weight(1f))
+                PrimaryButton("ตกลง", Modifier.width(160.dp)) {
+                    val choices = items.filter { it.second.isNotBlank() }.map { (id, n, p) -> OptionChoice(id, n.trim(), if (p.isBlank()) 0 else parseBaht(p) ?: -1) }
+                    error = when {
+                        name.isBlank() -> "ใส่ชื่อกลุ่ม"
+                        choices.isEmpty() -> "เพิ่มตัวเลือกอย่างน้อย 1 ข้อ"
+                        choices.any { it.priceDeltaSatang < 0 } -> "ราคาบวกเพิ่มไม่ถูกต้อง"
+                        else -> null
+                    }
+                    if (error == null) onSave(OptionGroup(group.id, name.trim(), required, multiple, choices))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Field(label, name, Modifier.fillMaxWidth(), tag = "dialog-name") { name = it }
+            PrimaryButton("เพิ่ม", Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { onSave(name) }
+        }
+    }
+}
+
+@Composable
+fun ConfirmDialog(title: String, body: String, action: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlineButton(null, "ยกเลิก", Modifier.weight(1f), onClick = onDismiss)
+                Box(
+                    Modifier.weight(1f).height(56.dp).background(Mekha.colors.errorSoft, RoundedCornerShape(12.dp)).clickable(onClick = onConfirm),
+                    contentAlignment = Alignment.Center,
+                ) { Text(action, style = MaterialTheme.typography.labelLarge, color = Mekha.colors.error) }
+            }
+        }
+    }
+}
+
+@Composable
+fun Panel(modifier: Modifier, content: @Composable () -> Unit) {
+    Column(
+        modifier.fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) { content() }
+}
+
+@Composable
+fun PanelHeader(left: String, right: String?) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Text(left, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint, maxLines = 1)
+        if (right != null) Text(right, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+    }
+}
+
+@Composable
+fun ListRow(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(80.dp)
+            .background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick).padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) { content() }
+}
+
+@Composable
+fun Thumb(icon: ImageVector) {
+    Box(Modifier.size(64.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.secondary)
+    }
+}
+
+@Composable
+fun Empty(text: String) {
+    Text(text, Modifier.fillMaxWidth().padding(24.dp), style = MaterialTheme.typography.bodyLarge, color = Mekha.colors.inkFaint)
+}
+
+@Composable
+fun Label(text: String) {
+    Text(text, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+}
+
+@Composable
+fun Field(label: String, value: String, modifier: Modifier, prefix: String? = null, numeric: Boolean = false, tag: String? = null, onChange: (String) -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Label(label)
+        Row(
+            Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(12.dp))
+                .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (prefix != null) Text("$prefix ", style = MaterialTheme.typography.bodyLarge, color = Mekha.colors.inkFaint)
+            BasicTextField(
+                value,
+                onChange,
+                Modifier.weight(1f).then(if (tag != null) Modifier.testTag(tag) else Modifier),
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.merge(TextStyle(color = MaterialTheme.colorScheme.onSurface)),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default,
+            )
+        }
+    }
+}
+
+@Composable
+fun Pill(text: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.height(44.dp)
+            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
+            .border(1.5.dp, if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            .clickable(onClick = onClick).padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun PrimaryButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(
+        modifier.height(56.dp).background(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) MaterialTheme.colorScheme.onPrimary else Mekha.colors.inkDisabled)
+    }
+}
+
+@Composable
+fun OutlineButton(icon: ImageVector?, text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    Row(
+        modifier.height(56.dp).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+    ) {
+        if (icon != null) Icon(icon, null, tint = MaterialTheme.colorScheme.onSurface)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = if (enabled) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkDisabled)
+    }
+}
+
+@Composable
+fun TextAction(icon: ImageVector, text: String, tint: Color = MaterialTheme.colorScheme.onSurface, onClick: () -> Unit) {
+    Row(Modifier.height(56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(icon, null, tint = tint)
+        Text(text, style = MaterialTheme.typography.labelLarge, color = tint)
+    }
+}

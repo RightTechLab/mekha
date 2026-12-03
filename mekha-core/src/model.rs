@@ -42,7 +42,8 @@ pub struct Menu {
     /// The category's name. Menus refer to categories by name, as the old app did.
     pub category: Option<String>,
     pub image_path: Option<String>,
-    pub active: bool,
+    /// On sale. Off hides it from the till but keeps it in the menu manager.
+    pub available: bool,
     pub sort_order: i64,
     pub created_at: String,
 }
