@@ -2,10 +2,12 @@
 
 uniffi::setup_scaffolding!();
 
+mod cart;
 mod menu;
 mod pricing;
 mod shop;
 
+pub use cart::*;
 pub use menu::*;
 pub use pricing::*;
 pub use shop::*;
@@ -22,6 +24,7 @@ impl From<mekha_core::store::StoreError> for MekhaError {
     fn from(e: mekha_core::store::StoreError) -> Self {
         match e {
             mekha_core::store::StoreError::Invalid(reason) => MekhaError::Invalid { reason },
+            mekha_core::store::StoreError::Rejected(r) => MekhaError::Invalid { reason: cart::rejection_text(&r) },
             other => MekhaError::Database { reason: other.to_string() },
         }
     }

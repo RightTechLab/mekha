@@ -68,6 +68,14 @@ pub enum Rejection {
     NotPending,
     #[error("no such payment")]
     UnknownPayment,
+    #[error("this menu is not on sale")]
+    NotOnSale,
+    #[error("choose {0}")]
+    MissingChoice(String),
+    #[error("choose only one {0}")]
+    TooManyChoices(String),
+    #[error("that option is not one of this menu's")]
+    UnknownOption,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

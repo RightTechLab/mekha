@@ -37,7 +37,7 @@ class PinFlowTest {
         onNodeWithText("PIN ไม่ตรงกัน เริ่มใหม่").assertExists()
         type("123456")
         type("123456")
-        waitUntil(timeoutMillis = 5_000) { onAllText("หน้านี้มาใน P7") }
+        waitUntil(timeoutMillis = 5_000) { onAllText("ตะกร้า") }
         assertTrue(secrets.map.getValue("pin.owner").startsWith("\$argon2id\$"))
 
         onNodeWithText("จ").performClick()
@@ -46,7 +46,7 @@ class PinFlowTest {
         type("999999")
         onNodeWithText("ใส่ PIN เพื่อเริ่มขาย").assertExists()
         type("123456")
-        waitUntil(timeoutMillis = 5_000) { onAllText("หน้านี้มาใน P7") }
+        waitUntil(timeoutMillis = 5_000) { onAllText("ตะกร้า") }
         saveScreenshot(onRoot().captureToImage(), "p6-shell-sell.png")
         onAllNodesWithText("ภาพรวม")[0].performClick()
         onAllNodesWithText("ภาพรวม").assertCountEquals(2)

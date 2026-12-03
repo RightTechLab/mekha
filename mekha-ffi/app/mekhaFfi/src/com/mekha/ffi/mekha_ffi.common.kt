@@ -158,7 +158,19 @@ public expect open class SecretStoreImpl: Disposable, SecretStore {
 public interface ShopInterface {
     
     @Throws(MekhaException::class)
+    public fun `addAmountToCart`(`orderId`: kotlin.String, `amountSatang`: kotlin.Long, `note`: kotlin.String?): CartView
+    
+    @Throws(MekhaException::class)
+    public fun `addMenuToCart`(`orderId`: kotlin.String, `menuId`: kotlin.String, `optionIds`: List<kotlin.String>, `quantity`: kotlin.UInt, `note`: kotlin.String?): CartView
+    
+    @Throws(MekhaException::class)
     public fun `archiveMenu`(`menuId`: kotlin.String)
+    
+    /**
+     * The cart of a table, or of the counter when `table_id` is null. Made on first use.
+     */
+    @Throws(MekhaException::class)
+    public fun `cart`(`tableId`: kotlin.String?): CartView
     
     @Throws(MekhaException::class)
     public fun `categories`(): List<Category>
@@ -180,6 +192,12 @@ public interface ShopInterface {
      */
     @Throws(MekhaException::class)
     public fun `menus`(): List<MenuItem>
+    
+    /**
+     * What the till offers.
+     */
+    @Throws(MekhaException::class)
+    public fun `menusOnSale`(): List<MenuItem>
     
     public fun `pinSetup`(): PinSetup
     
@@ -211,6 +229,12 @@ public interface ShopInterface {
     public fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean)
     
     /**
+     * Zero removes the line.
+     */
+    @Throws(MekhaException::class)
+    public fun `setCartQuantity`(`orderId`: kotlin.String, `lineId`: kotlin.String, `quantity`: kotlin.UInt): CartView
+    
+    /**
      * Sets a role's PIN. Exactly six digits.
      */
     @Throws(MekhaException::class)
@@ -218,6 +242,9 @@ public interface ShopInterface {
     
     @Throws(MekhaException::class)
     public fun `settings`(): ShopSettings
+    
+    @Throws(MekhaException::class)
+    public fun `tables`(): List<TableView>
     
     /**
      * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
@@ -248,7 +275,19 @@ public expect open class Shop: Disposable, ShopInterface {
 
     
     @Throws(MekhaException::class)
+    public override fun `addAmountToCart`(`orderId`: kotlin.String, `amountSatang`: kotlin.Long, `note`: kotlin.String?): CartView
+    
+    @Throws(MekhaException::class)
+    public override fun `addMenuToCart`(`orderId`: kotlin.String, `menuId`: kotlin.String, `optionIds`: List<kotlin.String>, `quantity`: kotlin.UInt, `note`: kotlin.String?): CartView
+    
+    @Throws(MekhaException::class)
     public override fun `archiveMenu`(`menuId`: kotlin.String)
+    
+    /**
+     * The cart of a table, or of the counter when `table_id` is null. Made on first use.
+     */
+    @Throws(MekhaException::class)
+    public override fun `cart`(`tableId`: kotlin.String?): CartView
     
     @Throws(MekhaException::class)
     public override fun `categories`(): List<Category>
@@ -270,6 +309,12 @@ public expect open class Shop: Disposable, ShopInterface {
      */
     @Throws(MekhaException::class)
     public override fun `menus`(): List<MenuItem>
+    
+    /**
+     * What the till offers.
+     */
+    @Throws(MekhaException::class)
+    public override fun `menusOnSale`(): List<MenuItem>
     
     public override fun `pinSetup`(): PinSetup
     
@@ -301,6 +346,12 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean)
     
     /**
+     * Zero removes the line.
+     */
+    @Throws(MekhaException::class)
+    public override fun `setCartQuantity`(`orderId`: kotlin.String, `lineId`: kotlin.String, `quantity`: kotlin.UInt): CartView
+    
+    /**
      * Sets a role's PIN. Exactly six digits.
      */
     @Throws(MekhaException::class)
@@ -308,6 +359,9 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `settings`(): ShopSettings
+    
+    @Throws(MekhaException::class)
+    public override fun `tables`(): List<TableView>
     
     /**
      * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
@@ -343,11 +397,56 @@ public data class CartLine (
 
 
 
+public data class CartLineView (
+    var `id`: kotlin.String, 
+    /**
+     * `None` for an amount typed on the keypad.
+     */
+    var `menuId`: kotlin.String?, 
+    var `name`: kotlin.String, 
+    var `quantity`: kotlin.UInt, 
+    /**
+     * Price of one, options included.
+     */
+    var `unitSatang`: kotlin.Long, 
+    var `totalSatang`: kotlin.Long, 
+    var `options`: List<ChosenOption>, 
+    var `note`: kotlin.String?
+) {
+    public companion object
+}
+
+
+
+
+public data class CartView (
+    var `orderId`: kotlin.String, 
+    var `tableId`: kotlin.String?, 
+    var `lines`: List<CartLineView>, 
+    var `subtotalSatang`: kotlin.Long, 
+    var `units`: kotlin.UInt
+) {
+    public companion object
+}
+
+
+
+
 public data class Category (
     var `id`: kotlin.String, 
     var `name`: kotlin.String, 
     var `color`: kotlin.String?, 
     var `sortOrder`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
+public data class ChosenOption (
+    var `name`: kotlin.String, 
+    var `priceDeltaSatang`: kotlin.Long
 ) {
     public companion object
 }
@@ -488,6 +587,17 @@ public data class ShopSettings (
 
 
 
+public data class TableView (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `occupied`: kotlin.Boolean
+) {
+    public companion object
+}
+
+
+
+
 
 public sealed class Discount {
     
@@ -538,6 +648,12 @@ public enum class Role {
     CASHIER;
     public companion object
 }
+
+
+
+
+
+
 
 
 

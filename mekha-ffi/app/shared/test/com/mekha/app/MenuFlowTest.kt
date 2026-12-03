@@ -34,7 +34,7 @@ class MenuFlowTest {
         setContent { App(secrets) }
         fun type(pin: String) { pin.forEach { onNodeWithText(it.toString()).performClick() }; waitForIdle() }
         type("123456"); type("123456")
-        waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("หน้านี้มาใน P7").assertExists() }.isSuccess }
+        waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ตะกร้า").assertExists() }.isSuccess }
 
         onAllNodesWithText("เมนู")[0].performClick()
         onNodeWithText("เพิ่มหมวดก่อน แล้วค่อยเพิ่มเมนูในหมวดนั้น").assertExists()

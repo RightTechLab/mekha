@@ -115,3 +115,13 @@ fun OwnerOnly() {
         Text("ล็อกเครื่องแล้วเข้าด้วย PIN เจ้าของร้านเพื่อแก้ไข", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
 }
+
+/** Until 7.4 brings the checkout screen. */
+@Composable
+fun CheckoutPending(onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("ชำระเงิน", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text("หน้าชำระเงินมาใน 7.4", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlineButton(MekhaIcons.left, "กลับไปตะกร้า", onClick = onBack)
+    }
+}

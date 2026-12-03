@@ -129,6 +129,45 @@ impl Store {
         Ok(id)
     }
 
+    /// Adds `quantity` of a menu with the chosen options. Names and prices come from the menu as it
+    /// is now, never from the caller; the choices must follow the menu's option rules.
+    pub fn add_menu_line(&mut self, order_id: &str, menu_id: &str, option_ids: &[String], quantity: u32, note: Option<&str>) -> Result<String> {
+        let menu = self.menu(menu_id)?.filter(|m| m.available).ok_or(Rejection::NotOnSale)?;
+        let groups = self.menu_options(menu_id)?;
+        let known: std::collections::HashSet<&str> = groups.iter().flat_map(|g| g.items.iter().map(|i| i.id.as_str())).collect();
+        if option_ids.iter().any(|id| !known.contains(id.as_str())) {
+            return Err(Rejection::UnknownOption.into());
+        }
+        let mut options = vec![];
+        for g in &groups {
+            let chosen: Vec<_> = g.items.iter().filter(|i| option_ids.contains(&i.id)).collect();
+            if g.required && chosen.is_empty() {
+                return Err(Rejection::MissingChoice(g.name.clone()).into());
+            }
+            if !g.multiple && chosen.len() > 1 {
+                return Err(Rejection::TooManyChoices(g.name.clone()).into());
+            }
+            options.extend(chosen.into_iter().map(|i| SelectedOption {
+                group_id: g.id.clone(),
+                group_name: g.name.clone(),
+                item_id: i.id.clone(),
+                item_name: i.name.clone(),
+                price_delta: i.price_delta.0 as f64 / 100.0,
+            }));
+        }
+        let note = note.map(str::trim).filter(|n| !n.is_empty()).map(str::to_string);
+        self.add_line(order_id, &NewLine { menu_id: Some(menu.id), name: menu.name, unit_price: menu.price, options, quantity, note })
+    }
+
+    /// Adds an amount typed on the keypad, as "ยอดกรอกเอง" with the note under it (design T02).
+    pub fn add_custom_line(&mut self, order_id: &str, amount: Satang, note: Option<&str>) -> Result<String> {
+        if amount.0 <= 0 {
+            return Err(StoreError::Invalid("the amount must be more than zero".into()));
+        }
+        let note = note.map(str::trim).filter(|n| !n.is_empty()).map(str::to_string);
+        self.add_line(order_id, &NewLine { menu_id: None, name: "ยอดกรอกเอง".into(), unit_price: amount, options: vec![], quantity: 1, note })
+    }
+
     /// Sets one line's quantity. Zero removes the line. Other lines of the same menu are untouched.
     pub fn set_quantity(&mut self, order_id: &str, line_id: &str, quantity: u32) -> Result<()> {
         let tx = self.conn.transaction()?;

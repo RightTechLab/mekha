@@ -5,7 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.mekha.app.ui.CheckoutPending
 import com.mekha.app.ui.MainShell
+import com.mekha.app.ui.PosScreen
 import com.mekha.app.ui.MenuScreen
 import com.mekha.app.ui.OwnerOnly
 import com.mekha.app.ui.SettingsScreen
@@ -24,7 +26,7 @@ sealed interface Gate {
     /** No owner PIN yet. `first` holds the first entry while it is typed again to confirm. */
     data class CreateOwnerPin(val first: String? = null, val mismatch: Boolean = false) : Gate
     data class Locked(val role: Role) : Gate
-    data class Open(val role: Role, val tab: Tab = Tab.Sell) : Gate
+    data class Open(val role: Role, val tab: Tab = Tab.Sell, val paying: String? = null) : Gate
 }
 
 private fun lockedGate(shop: Shop): Gate {
@@ -80,6 +82,8 @@ fun App(secrets: SecretStore) {
                 onLock = { gate = lockedGate(shop) },
             ) { tab ->
                 when {
+                    tab == Tab.Sell && g.paying != null -> CheckoutPending { gate = g.copy(paying = null) }
+                    tab == Tab.Sell -> PosScreen(shop) { orderId -> gate = g.copy(paying = orderId) }
                     tab == Tab.Menu && g.role == Role.OWNER -> MenuScreen(shop)
                     tab == Tab.Menu -> OwnerOnly()
                     tab == Tab.Settings && g.role == Role.OWNER -> SettingsScreen(shop)

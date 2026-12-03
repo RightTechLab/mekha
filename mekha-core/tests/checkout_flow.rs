@@ -6,7 +6,7 @@ use std::num::NonZeroU32;
 use std::path::PathBuf;
 
 use mekha_core::checkout::{PayTarget, Rejection, ReservationState, SplitPlan};
-use mekha_core::model::{Menu, OrderStatus, Role, SelectedOption, Table, TableStatus, TransactionStatus};
+use mekha_core::model::{Menu, OptionGroup, OptionItem, OrderStatus, Role, SelectedOption, Table, TableStatus, TransactionStatus};
 use mekha_core::date::DateRange;
 use mekha_core::money::{Rate, Satang};
 use mekha_core::pricing::{Discount, PricingSettings, Vat};
@@ -354,4 +354,49 @@ fn the_receipt_html_shows_the_bill_and_this_share() {
     for expected in ["ลาเต้เย็น", "−20.00", "ค่าบริการ", "25.42", "฿388.50", "ส่วนนี้ · เงินสด", "฿97.13", "ยังไม่ได้ชำระ</td><td class=r>291.37"] {
         assert!(html.contains(expected), "receipt lacks {expected}");
     }
+}
+
+#[test]
+fn p1_p2_menu_lines_follow_the_menu_not_the_caller() {
+    let mut shop = Shop::new("menu-lines");
+    let groups = vec![
+        OptionGroup {
+            id: "size".into(),
+            menu_id: "menu-ลาเต้เย็น".into(),
+            name: "ขนาด".into(),
+            required: true,
+            multiple: false,
+            items: vec![
+                OptionItem { id: "s16".into(), group_id: "size".into(), name: "16 ออนซ์".into(), price_delta: Satang(0) },
+                OptionItem { id: "s22".into(), group_id: "size".into(), name: "22 ออนซ์".into(), price_delta: Satang(1_500) },
+            ],
+        },
+        OptionGroup {
+            id: "extra".into(),
+            menu_id: "menu-ลาเต้เย็น".into(),
+            name: "เพิ่มเติม".into(),
+            required: false,
+            multiple: true,
+            items: vec![
+                OptionItem { id: "shot".into(), group_id: "extra".into(), name: "เพิ่มช็อต".into(), price_delta: Satang(2_000) },
+                OptionItem { id: "less".into(), group_id: "extra".into(), name: "หวานน้อย".into(), price_delta: Satang(0) },
+            ],
+        },
+    ];
+    shop.s().set_menu_options("menu-ลาเต้เย็น", &groups).unwrap();
+    let order = shop.s().draft_for(None).unwrap();
+    let ids = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    let latte = "menu-ลาเต้เย็น";
+    assert_eq!(rejected(shop.s().add_menu_line(&order, latte, &ids(&["shot"]), 1, None)), Rejection::MissingChoice("ขนาด".into()));
+    assert_eq!(rejected(shop.s().add_menu_line(&order, latte, &ids(&["s16", "s22"]), 1, None)), Rejection::TooManyChoices("ขนาด".into()));
+    assert_eq!(rejected(shop.s().add_menu_line(&order, latte, &ids(&["s22", "fake"]), 1, None)), Rejection::UnknownOption);
+    shop.s().add_menu_line(&order, latte, &ids(&["s22", "shot", "less"]), 2, Some(" แยกน้ำแข็ง ")).unwrap();
+    let line = &shop.s().order(&order).unwrap().unwrap().items[0];
+    assert_eq!((line.unit_price, line.item_total, line.note.as_deref()), (Satang(1_000), Satang(9_000), Some("แยกน้ำแข็ง")), "price from the menu: (10 + 15 + 20) × 2");
+    assert_eq!(line.selected_options.iter().map(|o| o.item_name.as_str()).collect::<Vec<_>>(), ["22 ออนซ์", "เพิ่มช็อต", "หวานน้อย"]);
+    shop.s().set_available(latte, false).unwrap();
+    assert_eq!(rejected(shop.s().add_menu_line(&order, latte, &ids(&["s16"]), 1, None)), Rejection::NotOnSale);
+    shop.s().add_custom_line(&order, Satang(4_000), Some("ค่าส่ง Grab")).unwrap();
+    let custom = &shop.s().order(&order).unwrap().unwrap().items[1];
+    assert_eq!((custom.menu_name.as_str(), custom.menu_id.as_deref(), custom.note.as_deref()), ("ยอดกรอกเอง", None, Some("ค่าส่ง Grab")));
 }

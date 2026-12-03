@@ -36,7 +36,7 @@ class SettingsFlowTest {
         fun type(pin: String) { pin.forEach { onNodeWithText(it.toString()).performClick() }; waitForIdle() }
         fun saved() = waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("บันทึกแล้ว").assertExists() }.isSuccess }
         type("123456"); type("123456")
-        waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("หน้านี้มาใน P7").assertExists() }.isSuccess }
+        waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ตะกร้า").assertExists() }.isSuccess }
         onAllNodesWithText("ตั้งค่า")[0].performClick()
 
         onNodeWithTag("shop-name").performTextClearance()

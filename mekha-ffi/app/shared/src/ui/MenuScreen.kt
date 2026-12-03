@@ -42,6 +42,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.Category
 import com.mekha.ffi.MekhaException
@@ -289,7 +290,7 @@ private fun GroupDialog(group: OptionGroup, onDismiss: () -> Unit, onDelete: () 
     var multiple by remember { mutableStateOf(group.multiple) }
     var items by remember { mutableStateOf(group.items.map { Triple(it.id, it.name, if (it.priceDeltaSatang == 0L) "" else (it.priceDeltaSatang / 100.0).toString().removeSuffix(".0")) }) }
     var error by remember { mutableStateOf<String?>(null) }
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier.width(520.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -332,7 +333,7 @@ private fun GroupDialog(group: OptionGroup, onDismiss: () -> Unit, onDelete: () 
 @Composable
 fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by remember { mutableStateOf("") }
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -346,7 +347,7 @@ fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (Str
 
 @Composable
 fun ConfirmDialog(title: String, body: String, action: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

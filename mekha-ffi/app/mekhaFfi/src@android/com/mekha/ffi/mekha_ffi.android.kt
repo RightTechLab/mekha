@@ -1056,6 +1056,18 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1119,7 +1131,16 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_secretstore_remove() != 39171.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_add_amount_to_cart() != 57911.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_add_menu_to_cart() != 21044.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_archive_menu() != 52097.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_cart() != 14358.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_categories() != 37806.toShort()) {
@@ -1138,6 +1159,9 @@ internal object IntegrityCheckingUniffiLib : Library {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_menus() != 61457.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_menus_on_sale() != 43787.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_pin_setup() != 46380.toShort()) {
@@ -1161,10 +1185,16 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_shop_set_available() != 48785.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity() != 44554.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_set_pin() != 14777.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_settings() != 54894.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_tables() != 63935.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_unlock() != 46404.toShort()) {
@@ -1201,7 +1231,16 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_secretstore_remove(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_add_amount_to_cart(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_add_menu_to_cart(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_archive_menu(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_cart(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_categories(
@@ -1220,6 +1259,9 @@ internal object IntegrityCheckingUniffiLib : Library {
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_menus(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_pin_setup(
@@ -1243,10 +1285,16 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_shop_set_available(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_set_pin(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_settings(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_tables(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_unlock(
@@ -1324,11 +1372,35 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): Pointer?
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_add_amount_to_cart(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `amountSatang`: Long,
+        `note`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_add_menu_to_cart(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `menuId`: RustBufferByValue,
+        `optionIds`: RustBufferByValue,
+        `quantity`: Int,
+        `note`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_archive_menu(
         `ptr`: Pointer?,
         `menuId`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_cart(
+        `ptr`: Pointer?,
+        `tableId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_categories(
         `ptr`: Pointer?,
@@ -1361,6 +1433,11 @@ internal object UniffiLib : Library {
     ): RustBufferByValue
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_menus(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_menus_on_sale(
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
@@ -1408,6 +1485,14 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): Unit
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_set_cart_quantity(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `lineId`: RustBufferByValue,
+        `quantity`: Int,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_set_pin(
         `ptr`: Pointer?,
         `role`: RustBufferByValue,
@@ -1416,6 +1501,11 @@ internal object UniffiLib : Library {
     ): Unit
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_settings(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_tables(
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
@@ -2306,6 +2396,38 @@ public actual open class Shop: Disposable, ShopInterface {
 
     
     @Throws(MekhaException::class)
+    public actual override fun `addAmountToCart`(`orderId`: kotlin.String, `amountSatang`: kotlin.Long, `note`: kotlin.String?): CartView {
+        return FfiConverterTypeCartView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_add_amount_to_cart(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterLong.lower(`amountSatang`),
+                    FfiConverterOptionalString.lower(`note`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `addMenuToCart`(`orderId`: kotlin.String, `menuId`: kotlin.String, `optionIds`: List<kotlin.String>, `quantity`: kotlin.UInt, `note`: kotlin.String?): CartView {
+        return FfiConverterTypeCartView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_add_menu_to_cart(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterString.lower(`menuId`),
+                    FfiConverterSequenceString.lower(`optionIds`),
+                    FfiConverterUInt.lower(`quantity`),
+                    FfiConverterOptionalString.lower(`note`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
     public actual override fun `archiveMenu`(`menuId`: kotlin.String) {
         callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
@@ -2316,6 +2438,22 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         }
+    }
+
+    /**
+     * The cart of a table, or of the counter when `table_id` is null. Made on first use.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `cart`(`tableId`: kotlin.String?): CartView {
+        return FfiConverterTypeCartView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_cart(
+                    it,
+                    FfiConverterOptionalString.lower(`tableId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
     }
 
     @Throws(MekhaException::class)
@@ -2391,6 +2529,21 @@ public actual open class Shop: Disposable, ShopInterface {
         return FfiConverterSequenceTypeMenuItem.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_menus(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * What the till offers.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `menusOnSale`(): List<MenuItem> {
+        return FfiConverterSequenceTypeMenuItem.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_menus_on_sale(
                     it,
                     uniffiRustCallStatus,
                 )
@@ -2499,6 +2652,24 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Zero removes the line.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `setCartQuantity`(`orderId`: kotlin.String, `lineId`: kotlin.String, `quantity`: kotlin.UInt): CartView {
+        return FfiConverterTypeCartView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_cart_quantity(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterString.lower(`lineId`),
+                    FfiConverterUInt.lower(`quantity`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * Sets a role's PIN. Exactly six digits.
      */
     @Throws(MekhaException::class)
@@ -2520,6 +2691,18 @@ public actual open class Shop: Disposable, ShopInterface {
         return FfiConverterTypeShopSettings.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_settings(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `tables`(): List<TableView> {
+        return FfiConverterSequenceTypeTableView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_tables(
                     it,
                     uniffiRustCallStatus,
                 )
@@ -2624,6 +2807,77 @@ public object FfiConverterTypeCartLine: FfiConverterRustBuffer<CartLine> {
 
 
 
+public object FfiConverterTypeCartLineView: FfiConverterRustBuffer<CartLineView> {
+    override fun read(buf: ByteBuffer): CartLineView {
+        return CartLineView(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterSequenceTypeChosenOption.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CartLineView): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`menuId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterUInt.allocationSize(value.`quantity`) +
+            FfiConverterLong.allocationSize(value.`unitSatang`) +
+            FfiConverterLong.allocationSize(value.`totalSatang`) +
+            FfiConverterSequenceTypeChosenOption.allocationSize(value.`options`) +
+            FfiConverterOptionalString.allocationSize(value.`note`)
+    )
+
+    override fun write(value: CartLineView, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterOptionalString.write(value.`menuId`, buf)
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterUInt.write(value.`quantity`, buf)
+        FfiConverterLong.write(value.`unitSatang`, buf)
+        FfiConverterLong.write(value.`totalSatang`, buf)
+        FfiConverterSequenceTypeChosenOption.write(value.`options`, buf)
+        FfiConverterOptionalString.write(value.`note`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeCartView: FfiConverterRustBuffer<CartView> {
+    override fun read(buf: ByteBuffer): CartView {
+        return CartView(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeCartLineView.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CartView): ULong = (
+            FfiConverterString.allocationSize(value.`orderId`) +
+            FfiConverterOptionalString.allocationSize(value.`tableId`) +
+            FfiConverterSequenceTypeCartLineView.allocationSize(value.`lines`) +
+            FfiConverterLong.allocationSize(value.`subtotalSatang`) +
+            FfiConverterUInt.allocationSize(value.`units`)
+    )
+
+    override fun write(value: CartView, buf: ByteBuffer) {
+        FfiConverterString.write(value.`orderId`, buf)
+        FfiConverterOptionalString.write(value.`tableId`, buf)
+        FfiConverterSequenceTypeCartLineView.write(value.`lines`, buf)
+        FfiConverterLong.write(value.`subtotalSatang`, buf)
+        FfiConverterUInt.write(value.`units`, buf)
+    }
+}
+
+
+
+
 public object FfiConverterTypeCategory: FfiConverterRustBuffer<Category> {
     override fun read(buf: ByteBuffer): Category {
         return Category(
@@ -2646,6 +2900,28 @@ public object FfiConverterTypeCategory: FfiConverterRustBuffer<Category> {
         FfiConverterString.write(value.`name`, buf)
         FfiConverterOptionalString.write(value.`color`, buf)
         FfiConverterLong.write(value.`sortOrder`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeChosenOption: FfiConverterRustBuffer<ChosenOption> {
+    override fun read(buf: ByteBuffer): ChosenOption {
+        return ChosenOption(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChosenOption): ULong = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterLong.allocationSize(value.`priceDeltaSatang`)
+    )
+
+    override fun write(value: ChosenOption, buf: ByteBuffer) {
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterLong.write(value.`priceDeltaSatang`, buf)
     }
 }
 
@@ -2919,6 +3195,31 @@ public object FfiConverterTypeShopSettings: FfiConverterRustBuffer<ShopSettings>
         FfiConverterUInt.write(value.`tableCount`, buf)
         FfiConverterOptionalString.write(value.`promptpayId`, buf)
         FfiConverterOptionalString.write(value.`lightningAddress`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeTableView: FfiConverterRustBuffer<TableView> {
+    override fun read(buf: ByteBuffer): TableView {
+        return TableView(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TableView): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`occupied`)
+    )
+
+    override fun write(value: TableView, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterBoolean.write(value.`occupied`, buf)
     }
 }
 
@@ -3206,6 +3507,31 @@ public object FfiConverterSequenceTypeCartLine: FfiConverterRustBuffer<List<Cart
 
 
 
+public object FfiConverterSequenceTypeCartLineView: FfiConverterRustBuffer<List<CartLineView>> {
+    override fun read(buf: ByteBuffer): List<CartLineView> {
+        val len = buf.getInt()
+        return List<CartLineView>(len) {
+            FfiConverterTypeCartLineView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CartLineView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeCartLineView.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CartLineView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCartLineView.write(it, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterSequenceTypeCategory: FfiConverterRustBuffer<List<Category>> {
     override fun read(buf: ByteBuffer): List<Category> {
         val len = buf.getInt()
@@ -3224,6 +3550,31 @@ public object FfiConverterSequenceTypeCategory: FfiConverterRustBuffer<List<Cate
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCategory.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeChosenOption: FfiConverterRustBuffer<List<ChosenOption>> {
+    override fun read(buf: ByteBuffer): List<ChosenOption> {
+        val len = buf.getInt()
+        return List<ChosenOption>(len) {
+            FfiConverterTypeChosenOption.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ChosenOption>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeChosenOption.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ChosenOption>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeChosenOption.write(it, buf)
         }
     }
 }
@@ -3299,6 +3650,31 @@ public object FfiConverterSequenceTypeOptionGroup: FfiConverterRustBuffer<List<O
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeOptionGroup.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeTableView: FfiConverterRustBuffer<List<TableView>> {
+    override fun read(buf: ByteBuffer): List<TableView> {
+        val len = buf.getInt()
+        return List<TableView>(len) {
+            FfiConverterTypeTableView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<TableView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeTableView.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<TableView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeTableView.write(it, buf)
         }
     }
 }
