@@ -1,0 +1,160 @@
+//! Schema versions, kept in `PRAGMA user_version` as the old app did. Versions 1 to 6 are the old
+//! app's steps (mekha/src/db/migrations.ts), so a fresh file and an upgraded one end up the same.
+//! Version 7 is the first of this app: money moves from REAL baht to INTEGER satang.
+
+use rusqlite::{Connection, OptionalExtension, Transaction};
+
+use super::{Result, StoreError};
+
+pub const CURRENT: i64 = 7;
+
+const V1_TABLES: &str = include_str!("legacy_v1.sql");
+
+/// `(table, REAL baht column, INTEGER satang column)`.
+const MONEY_COLUMNS: [(&str, &str, &str); 8] = [
+    ("menus", "price", "price_satang"),
+    ("option_items", "price_delta", "price_delta_satang"),
+    ("order_items", "unit_price", "unit_price_satang"),
+    ("order_items", "item_total", "item_total_satang"),
+    ("transactions", "amount_thb", "amount_satang"),
+    ("transactions", "discount_amount", "discount_satang"),
+    ("transactions", "service_charge_amount", "service_charge_satang"),
+    ("transactions", "vat_amount", "vat_satang"),
+];
+
+pub fn run(conn: &mut Connection) -> Result<()> {
+    let version: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    if version > CURRENT {
+        return Err(StoreError::TooNew(version));
+    }
+    if version == CURRENT {
+        return Ok(());
+    }
+    let tx = conn.transaction()?;
+    if version < 1 {
+        tx.execute_batch(V1_TABLES)?;
+        tx.execute_batch(
+            "INSERT OR IGNORE INTO settings (key, value) VALUES ('vat_rate', '7');
+             INSERT OR IGNORE INTO settings (key, value) VALUES ('vat_included', '1');
+             INSERT OR IGNORE INTO settings (key, value) VALUES ('shop_name', 'Mekha');",
+        )?;
+    }
+    if version < 2 {
+        add_column(&tx, "orders", "table_id TEXT")?;
+    }
+    if version < 4 {
+        add_column(&tx, "transactions", "service_charge_amount REAL DEFAULT 0")?;
+        tx.execute_batch(
+            "INSERT OR IGNORE INTO settings (key, value) VALUES ('service_charge_rate', '0');
+             INSERT OR IGNORE INTO settings (key, value) VALUES ('vat_mode', 'included');",
+        )?;
+    }
+    if version < 5 {
+        add_column(&tx, "transactions", "serial_number INTEGER")?;
+        tx.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('qr_serial_counter', '0')", [])?;
+    }
+    if version < 6 {
+        add_column(&tx, "transactions", "lightning_verify_url TEXT")?;
+    }
+    if version < 7 {
+        to_satang(&tx)?;
+    }
+    tx.pragma_update(None, "user_version", CURRENT)?;
+    tx.commit()?;
+    Ok(())
+}
+
+fn to_satang(tx: &Transaction) -> Result<()> {
+    for (table, real, satang) in MONEY_COLUMNS {
+        tx.execute_batch(&format!(
+            "ALTER TABLE {table} ADD COLUMN {satang} INTEGER NOT NULL DEFAULT 0;
+             UPDATE {table} SET {satang} = CAST(ROUND(COALESCE({real}, 0) * 100) AS INTEGER);
+             ALTER TABLE {table} DROP COLUMN {real};"
+        ))?;
+    }
+    // `vat_mode` is what checkout reads; the old `vat_included` key only shadowed it.
+    tx.execute("DELETE FROM settings WHERE key = 'vat_included'", [])?;
+    // The old app copied menu categories into `categories` on every read; do it once, here.
+    tx.execute_batch(
+        "INSERT INTO categories (id, name, color, sort_order)
+         SELECT lower(hex(randomblob(16))), m.name, NULL,
+                (SELECT COALESCE(MAX(sort_order), -1) FROM categories) + ROW_NUMBER() OVER (ORDER BY m.name)
+         FROM (SELECT DISTINCT TRIM(category) AS name FROM menus
+               WHERE is_active = 1 AND category IS NOT NULL AND TRIM(category) != '') m
+         WHERE NOT EXISTS (SELECT 1 FROM categories c WHERE lower(c.name) = lower(m.name));",
+    )?;
+    Ok(())
+}
+
+/// The old app ran `ALTER TABLE ... ADD COLUMN` and ignored the error when the column existed.
+fn add_column(tx: &Transaction, table: &str, definition: &str) -> Result<()> {
+    let column = definition.split_whitespace().next().unwrap_or_default();
+    let exists = tx
+        .query_row(
+            &format!("SELECT 1 FROM pragma_table_info('{table}') WHERE name = ?1"),
+            [column],
+            |_| Ok(()),
+        )
+        .optional()?
+        .is_some();
+    if !exists {
+        tx.execute_batch(&format!("ALTER TABLE {table} ADD COLUMN {definition};"))?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A file from an early build of the old app: version 1, before `orders.table_id` and the
+    /// later transaction columns existed.
+    #[test]
+    fn upgrades_a_version_1_file() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(V1_TABLES).unwrap();
+        conn.execute_batch(
+            "ALTER TABLE orders DROP COLUMN table_id;
+             ALTER TABLE transactions DROP COLUMN service_charge_amount;
+             ALTER TABLE transactions DROP COLUMN serial_number;
+             ALTER TABLE transactions DROP COLUMN lightning_verify_url;
+             INSERT INTO settings (key, value) VALUES ('vat_rate', '7'), ('vat_included', '1');
+             INSERT INTO orders (id) VALUES ('o1');
+             INSERT INTO transactions (id, order_id, payment_method, amount_thb) VALUES ('t1', 'o1', 'cash', 97.125);
+             PRAGMA user_version = 1;",
+        )
+        .unwrap();
+        run(&mut conn).unwrap();
+        let cols: Vec<String> = conn
+            .prepare("SELECT name FROM pragma_table_info('transactions')")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        for c in ["service_charge_satang", "serial_number", "lightning_verify_url", "amount_satang"] {
+            assert!(cols.iter().any(|x| x == c), "transactions.{c} missing after upgrade: {cols:?}");
+        }
+        let (amount, table): (i64, Option<String>) = conn
+            .query_row("SELECT t.amount_satang, o.table_id FROM transactions t JOIN orders o ON o.id = t.order_id", [], |r| {
+                Ok((r.get(0)?, r.get(1)?))
+            })
+            .unwrap();
+        assert_eq!((amount, table), (9_713, None));
+        let keys: Vec<String> = conn
+            .prepare("SELECT key FROM settings ORDER BY key")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(keys, ["qr_serial_counter", "service_charge_rate", "vat_mode", "vat_rate"]);
+    }
+
+    #[test]
+    fn refuses_a_newer_file() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "user_version", CURRENT + 1).unwrap();
+        assert!(matches!(run(&mut conn), Err(StoreError::TooNew(v)) if v == CURRENT + 1));
+    }
+}

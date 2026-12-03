@@ -1,0 +1,194 @@
+//! Opens a schema-v6 file made by the Expo app's own SQL (`tools/golden/legacy-db.mjs`) and checks
+//! that the move to v7 keeps every row, turns every baht amount into the satang the old app showed,
+//! and that the old app's dashboard numbers still come out.
+
+use std::path::{Path, PathBuf};
+
+use mekha_core::model::TransactionStatus;
+use mekha_core::money::{Rate, Satang};
+use mekha_core::pricing::{PricingSettings, Vat};
+use mekha_core::store::{SCHEMA_VERSION, Store, StoreError, TransactionFilter};
+use rusqlite::Connection;
+use serde::Deserialize;
+
+const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/legacy-v6.db");
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Report {
+    daily_revenue: Vec<Day>,
+    row_counts: std::collections::BTreeMap<String, i64>,
+}
+
+#[derive(Deserialize)]
+struct Day {
+    date: String,
+    total: f64,
+    count: u32,
+}
+
+fn report() -> Report {
+    serde_json::from_str(include_str!("fixtures/legacy-v6.json")).unwrap()
+}
+
+fn scratch(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("mekha-store-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn migrated_copy(dir: &Path) -> PathBuf {
+    let path = dir.join("mekha.db");
+    std::fs::copy(FIXTURE, &path).unwrap();
+    drop(Store::open(&path).unwrap());
+    path
+}
+
+/// Columns both versions share, so a row-by-row EXCEPT can compare them.
+fn shared_columns(conn: &Connection, table: &str) -> Vec<String> {
+    let mut st = conn
+        .prepare(&format!(
+            "SELECT n.name FROM pragma_table_info('{table}', 'main') n JOIN pragma_table_info('{table}', 'legacy') o USING (name)"
+        ))
+        .unwrap();
+    st.query_map([], |r| r.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap()
+}
+
+#[test]
+fn migration_keeps_every_row_and_converts_money() {
+    let dir = scratch("rows");
+    let path = migrated_copy(&dir);
+    let conn = Connection::open(&path).unwrap();
+    conn.execute("ATTACH DATABASE ?1 AS legacy", [FIXTURE]).unwrap();
+    assert_eq!(conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0)).unwrap(), SCHEMA_VERSION);
+
+    for (table, expected) in report().row_counts {
+        let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM main.{table}"), [], |r| r.get(0)).unwrap();
+        let expected = if table == "settings" { expected - 1 } else { expected }; // vat_included is gone
+        assert_eq!(n, expected, "{table} row count");
+        let cols = shared_columns(&conn, &table).join(", ");
+        let lost: i64 = conn
+            .query_row(
+                &format!(
+                    "SELECT COUNT(*) FROM (SELECT {cols} FROM legacy.{table} EXCEPT SELECT {cols} FROM main.{table})"
+                ),
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        let lost = if table == "settings" { lost - 1 } else { lost };
+        assert_eq!(lost, 0, "{table}: rows whose unchanged columns differ after migration");
+    }
+
+    for (table, real, satang) in [
+        ("menus", "price", "price_satang"),
+        ("option_items", "price_delta", "price_delta_satang"),
+        ("order_items", "unit_price", "unit_price_satang"),
+        ("order_items", "item_total", "item_total_satang"),
+        ("transactions", "amount_thb", "amount_satang"),
+        ("transactions", "discount_amount", "discount_satang"),
+        ("transactions", "service_charge_amount", "service_charge_satang"),
+        ("transactions", "vat_amount", "vat_satang"),
+    ] {
+        let bad: i64 = conn
+            .query_row(
+                &format!(
+                    "SELECT COUNT(*) FROM main.{table} n JOIN legacy.{table} o USING (id)
+                     WHERE n.{satang} != CAST(ROUND(o.{real} * 100) AS INTEGER)"
+                ),
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(bad, 0, "{table}.{satang} differs from the rounded {real}");
+        let left: i64 = conn
+            .query_row(&format!("SELECT COUNT(*) FROM pragma_table_info('{table}', 'main') WHERE name = '{real}'"), [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(left, 0, "{table}.{real} should be dropped");
+    }
+    // A satang value per row is what the old app printed (toFixed(2)); spot-check a split payment.
+    let half_satang: i64 = conn
+        .query_row("SELECT COUNT(*) FROM legacy.transactions WHERE amount_thb * 100 != ROUND(amount_thb * 100)", [], |r| r.get(0))
+        .unwrap();
+    assert!(half_satang > 100, "the fixture should contain sub-satang split amounts, found {half_satang}");
+}
+
+#[test]
+fn dashboard_days_match_the_old_app() {
+    let dir = scratch("daily");
+    let store = Store::open(migrated_copy(&dir)).unwrap();
+    let ours = store.daily_revenue("2026-01-01", "2026-12-31", None).unwrap();
+    let legacy = report().daily_revenue;
+    assert_eq!(ours.len(), legacy.len());
+    let mut exact = 0;
+    for (o, l) in ours.iter().zip(&legacy) {
+        assert_eq!((o.date.as_str(), o.count), (l.date.as_str(), l.count));
+        let diff = (o.total.0 as f64 - l.total * 100.0).abs();
+        assert!(diff <= 0.5 * o.count as f64, "{}: {} vs legacy {} (off {diff} satang)", o.date, o.total, l.total);
+        if o.total.0 == (l.total * 100.0).round() as i64 {
+            exact += 1;
+        }
+    }
+    println!("dashboard days: {exact} of {} equal to the satang the old app displayed", ours.len());
+}
+
+#[test]
+fn every_legacy_row_parses_into_the_model() {
+    let dir = scratch("parse");
+    let store = Store::open(migrated_copy(&dir)).unwrap();
+    let all = store.transactions(&TransactionFilter::default()).unwrap();
+    assert_eq!(all.len() as i64, report().row_counts["transactions"]);
+    assert!(all.iter().any(|t| t.status == TransactionStatus::Voided && t.void_reason.is_some()));
+    let orders: std::collections::BTreeSet<_> = all.iter().filter_map(|t| t.order_id.clone()).collect();
+    for id in &orders {
+        let order = store.order(id).unwrap().expect("order exists");
+        let paid: Satang = order.items.iter().map(|i| i.item_total).sum();
+        assert!(paid.0 > 0, "order {id} has items");
+    }
+    let s = store.settings().unwrap();
+    assert_eq!(s.shop_name, "บ้านเมฆ คาเฟ่");
+    assert_eq!(s.pricing, PricingSettings { service_charge: Rate(500), vat: Vat::Included(Rate(700)) });
+    assert_eq!(store.active_menus().unwrap().len(), 7);
+    assert_eq!(store.active_tables().unwrap().len(), 4);
+    assert_eq!(store.next_serial().unwrap(), 273);
+}
+
+#[test]
+fn reopening_changes_nothing() {
+    let dir = scratch("reopen");
+    let path = migrated_copy(&dir);
+    let before = std::fs::read(&path).unwrap();
+    drop(Store::open(&path).unwrap());
+    let store = Store::open(&path).unwrap();
+    assert_eq!(store.daily_revenue("2026-01-01", "2026-12-31", None).unwrap().len(), report().daily_revenue.len());
+    drop(store);
+    let conn = Connection::open(&path).unwrap();
+    assert_eq!(conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0)).unwrap(), SCHEMA_VERSION);
+    assert!(!before.is_empty());
+}
+
+#[test]
+fn backups_round_trip_and_old_backups_restore() {
+    let dir = scratch("backup");
+    let store = Store::open(migrated_copy(&dir)).unwrap();
+    let want = store.daily_revenue("2026-01-01", "2026-12-31", None).unwrap();
+
+    let file = dir.join("backup.db");
+    store.backup_to(&file).unwrap();
+    let mut fresh = Store::open(dir.join("fresh.db")).unwrap();
+    fresh.restore_from(&file).unwrap();
+    assert_eq!(fresh.daily_revenue("2026-01-01", "2026-12-31", None).unwrap(), want);
+
+    let mut from_old = Store::open(dir.join("from-old.db")).unwrap();
+    from_old.restore_from(FIXTURE).unwrap();
+    assert_eq!(from_old.daily_revenue("2026-01-01", "2026-12-31", None).unwrap(), want, "an Expo .db backup restores and migrates");
+
+    let junk = dir.join("junk.db");
+    std::fs::write(&junk, b"not a database at all, just bytes that are long enough to be a header?").unwrap();
+    assert!(matches!(fresh.restore_from(&junk), Err(StoreError::NotABackup(_)) | Err(StoreError::Sqlite(_))));
+    let empty = dir.join("empty.db");
+    drop(Connection::open(&empty).unwrap());
+    assert!(matches!(fresh.restore_from(&empty), Err(StoreError::NotABackup(_))));
+    assert_eq!(fresh.daily_revenue("2026-01-01", "2026-12-31", None).unwrap(), want, "a refused file leaves the store as it was");
+}

@@ -1,0 +1,263 @@
+//! Menus, their options, categories and tables: what the shop sells and where.
+
+use rusqlite::{OptionalExtension, Row, params};
+
+use super::{Result, Store, StoreError, parse_enum};
+use crate::model::{Category, Menu, OptionGroup, OptionItem, Table, TableStatus};
+use crate::money::Satang;
+
+const MENU_COLUMNS: &str = "id, name, price_satang, category, image_path, is_active, sort_order, created_at";
+
+fn menu(r: &Row) -> rusqlite::Result<Menu> {
+    Ok(Menu {
+        id: r.get(0)?,
+        name: r.get(1)?,
+        price: Satang(r.get(2)?),
+        category: r.get(3)?,
+        image_path: r.get(4)?,
+        active: r.get(5)?,
+        sort_order: r.get(6)?,
+        created_at: r.get(7)?,
+    })
+}
+
+impl Store {
+    /// Menus on sale, in the old app's order: by category, then sort order, then name.
+    pub fn active_menus(&self) -> Result<Vec<Menu>> {
+        let mut st = self.conn.prepare(&format!(
+            "SELECT {MENU_COLUMNS} FROM menus WHERE is_active = 1 ORDER BY category ASC, sort_order, name"
+        ))?;
+        Ok(st.query_map([], menu)?.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn menu(&self, id: &str) -> Result<Option<Menu>> {
+        Ok(self
+            .conn
+            .query_row(&format!("SELECT {MENU_COLUMNS} FROM menus WHERE id = ?1"), [id], menu)
+            .optional()?)
+    }
+
+    /// Inserts or replaces a menu, and creates its category when the name is new.
+    pub fn save_menu(&self, m: &Menu) -> Result<()> {
+        if let Some(name) = &m.category {
+            self.ensure_category(name)?;
+        }
+        self.conn.execute(
+            "INSERT INTO menus (id, name, price_satang, category, image_path, is_active, sort_order)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+             ON CONFLICT(id) DO UPDATE SET name = ?2, price_satang = ?3, category = ?4, image_path = ?5,
+                                           is_active = ?6, sort_order = ?7",
+            params![m.id, m.name, m.price.0, m.category, m.image_path, m.active, m.sort_order],
+        )?;
+        Ok(())
+    }
+
+    /// Takes a menu off sale. Past orders keep pointing at it.
+    pub fn deactivate_menu(&self, id: &str) -> Result<()> {
+        self.conn.execute("UPDATE menus SET is_active = 0 WHERE id = ?1", [id])?;
+        Ok(())
+    }
+
+    pub fn menu_options(&self, menu_id: &str) -> Result<Vec<OptionGroup>> {
+        let mut groups = self.conn.prepare(
+            "SELECT id, menu_id, name, required, multiple FROM option_groups WHERE menu_id = ?1 ORDER BY rowid",
+        )?;
+        let mut items = self.conn.prepare(
+            "SELECT id, option_group_id, name, price_delta_satang FROM option_items
+             WHERE option_group_id = ?1 ORDER BY rowid",
+        )?;
+        let mut out = groups
+            .query_map([menu_id], |r| {
+                Ok(OptionGroup {
+                    id: r.get(0)?,
+                    menu_id: r.get(1)?,
+                    name: r.get(2)?,
+                    required: r.get(3)?,
+                    multiple: r.get(4)?,
+                    items: vec![],
+                })
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        for g in &mut out {
+            g.items = items
+                .query_map([&g.id], |r| {
+                    Ok(OptionItem { id: r.get(0)?, group_id: r.get(1)?, name: r.get(2)?, price_delta: Satang(r.get(3)?) })
+                })?
+                .collect::<rusqlite::Result<_>>()?;
+        }
+        Ok(out)
+    }
+
+    /// Replaces every option group of a menu with `groups`, items included.
+    pub fn set_menu_options(&mut self, menu_id: &str, groups: &[OptionGroup]) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        tx.execute("DELETE FROM option_groups WHERE menu_id = ?1", [menu_id])?;
+        for g in groups {
+            tx.execute(
+                "INSERT INTO option_groups (id, menu_id, name, required, multiple) VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![g.id, menu_id, g.name, g.required, g.multiple],
+            )?;
+            for i in &g.items {
+                tx.execute(
+                    "INSERT INTO option_items (id, option_group_id, name, price_delta_satang) VALUES (?1, ?2, ?3, ?4)",
+                    params![i.id, g.id, i.name, i.price_delta.0],
+                )?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn categories(&self) -> Result<Vec<Category>> {
+        let mut st = self.conn.prepare("SELECT id, name, color, sort_order FROM categories ORDER BY sort_order, name")?;
+        Ok(st
+            .query_map([], |r| Ok(Category { id: r.get(0)?, name: r.get(1)?, color: r.get(2)?, sort_order: r.get(3)? }))?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Inserts or updates a category. A second category with the same name, any case, is refused.
+    pub fn save_category(&self, c: &Category) -> Result<()> {
+        let name = c.name.trim();
+        if name.is_empty() {
+            return Err(StoreError::Invalid("a category needs a name".into()));
+        }
+        let clash: Option<String> = self
+            .conn
+            .query_row("SELECT id FROM categories WHERE lower(name) = lower(?1) AND id != ?2", params![name, c.id], |r| r.get(0))
+            .optional()?;
+        if clash.is_some() {
+            return Err(StoreError::Invalid(format!("a category named {name:?} already exists")));
+        }
+        self.conn.execute(
+            "INSERT INTO categories (id, name, color, sort_order) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(id) DO UPDATE SET name = ?2, color = ?3, sort_order = ?4",
+            params![c.id, name, c.color, c.sort_order],
+        )?;
+        Ok(())
+    }
+
+    /// Deletes a category that no menu on sale uses.
+    pub fn delete_category(&self, id: &str) -> Result<()> {
+        let in_use: i64 = self.conn.query_row(
+            "SELECT COUNT(*) FROM menus m JOIN categories c ON lower(TRIM(m.category)) = lower(c.name)
+             WHERE c.id = ?1 AND m.is_active = 1",
+            [id],
+            |r| r.get(0),
+        )?;
+        if in_use > 0 {
+            return Err(StoreError::Invalid(format!("{in_use} menus still use this category")));
+        }
+        self.conn.execute("DELETE FROM categories WHERE id = ?1", [id])?;
+        Ok(())
+    }
+
+    fn ensure_category(&self, name: &str) -> Result<()> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Ok(());
+        }
+        self.conn.execute(
+            "INSERT INTO categories (id, name, color, sort_order)
+             SELECT lower(hex(randomblob(16))), ?1, NULL, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM categories)
+             WHERE NOT EXISTS (SELECT 1 FROM categories WHERE lower(name) = lower(?1))",
+            [name],
+        )?;
+        Ok(())
+    }
+
+    pub fn active_tables(&self) -> Result<Vec<Table>> {
+        let mut st = self.conn.prepare(
+            "SELECT id, name, sort_order, status, current_order_id FROM tables
+             WHERE is_active = 1 ORDER BY sort_order ASC, name ASC",
+        )?;
+        let rows = st
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get::<_, String>(3)?, r.get(4)?)))?
+            .collect::<rusqlite::Result<Vec<(String, String, i64, String, Option<String>)>>>()?;
+        rows.into_iter()
+            .map(|(id, name, sort_order, status, current_order_id)| {
+                Ok(Table {
+                    id,
+                    name,
+                    sort_order,
+                    status: parse_enum("tables", "status", status, TableStatus::parse)?,
+                    current_order_id,
+                })
+            })
+            .collect()
+    }
+
+    pub fn save_table(&self, t: &Table) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO tables (id, name, sort_order, status, current_order_id) VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(id) DO UPDATE SET name = ?2, sort_order = ?3, status = ?4, current_order_id = ?5",
+            params![t.id, t.name, t.sort_order, t.status.as_str(), t.current_order_id],
+        )?;
+        Ok(())
+    }
+
+    pub fn deactivate_table(&self, id: &str) -> Result<()> {
+        self.conn.execute("UPDATE tables SET is_active = 0 WHERE id = ?1", [id])?;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn latte() -> Menu {
+        Menu {
+            id: "m1".into(),
+            name: "ลาเต้เย็น".into(),
+            price: Satang(7_000),
+            category: Some("กาแฟ".into()),
+            image_path: None,
+            active: true,
+            sort_order: 0,
+            created_at: String::new(),
+        }
+    }
+
+    #[test]
+    fn saving_a_menu_creates_its_category_once() {
+        let store = Store::open_in_memory().unwrap();
+        store.save_menu(&latte()).unwrap();
+        store.save_menu(&Menu { id: "m2".into(), category: Some(" กาแฟ ".into()), ..latte() }).unwrap();
+        let cats = store.categories().unwrap();
+        assert_eq!(cats.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["กาแฟ"]);
+        assert!(store.delete_category(&cats[0].id).is_err(), "two menus still use it");
+        store.deactivate_menu("m1").unwrap();
+        store.deactivate_menu("m2").unwrap();
+        store.delete_category(&cats[0].id).unwrap();
+    }
+
+    #[test]
+    fn options_round_trip_in_order() {
+        let mut store = Store::open_in_memory().unwrap();
+        store.save_menu(&latte()).unwrap();
+        let groups = vec![OptionGroup {
+            id: "g1".into(),
+            menu_id: "m1".into(),
+            name: "นม".into(),
+            required: true,
+            multiple: false,
+            items: vec![
+                OptionItem { id: "i1".into(), group_id: "g1".into(), name: "นมสด".into(), price_delta: Satang(0) },
+                OptionItem { id: "i2".into(), group_id: "g1".into(), name: "นมโอ๊ต".into(), price_delta: Satang(1_500) },
+            ],
+        }];
+        store.set_menu_options("m1", &groups).unwrap();
+        assert_eq!(store.menu_options("m1").unwrap(), groups);
+        store.set_menu_options("m1", &[]).unwrap();
+        assert!(store.menu_options("m1").unwrap().is_empty());
+    }
+
+    #[test]
+    fn duplicate_category_names_are_refused() {
+        let store = Store::open_in_memory().unwrap();
+        let c = Category { id: "c1".into(), name: "Bakery".into(), color: None, sort_order: 0 };
+        store.save_category(&c).unwrap();
+        assert!(store.save_category(&Category { id: "c2".into(), name: "bakery".into(), ..c.clone() }).is_err());
+        store.save_category(&Category { color: Some("#FF5FA2".into()), ..c }).unwrap();
+    }
+}
