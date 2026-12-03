@@ -343,3 +343,15 @@ fn r3_a_renamed_menu_stays_one_best_seller() {
     assert_eq!(top.len(), 1);
     assert_eq!((top[0].name.as_str(), top[0].quantity), ("ลาเต้เย็นสูตรใหม่", 2));
 }
+
+#[test]
+fn the_receipt_html_shows_the_bill_and_this_share() {
+    let mut shop = Shop::new("receipt-html");
+    let order = shop.t07_bill(None);
+    shop.s().set_plan(&order, four()).unwrap();
+    let mine = shop.s().pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, None).unwrap();
+    let html = mekha_core::export::receipt_html(&shop.s().receipt(&mine).unwrap());
+    for expected in ["ลาเต้เย็น", "−20.00", "ค่าบริการ", "25.42", "฿388.50", "ส่วนนี้ · เงินสด", "฿97.13", "ยังไม่ได้ชำระ</td><td class=r>291.37"] {
+        assert!(html.contains(expected), "receipt lacks {expected}");
+    }
+}

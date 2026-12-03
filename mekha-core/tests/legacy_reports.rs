@@ -161,3 +161,16 @@ fn a_receipt_for_an_old_split_bill_shows_the_whole_bill() {
     assert_eq!(r.shop_name, "บ้านเมฆ คาเฟ่");
     assert_eq!(r.paid_at.0.len(), 10);
 }
+
+#[test]
+fn the_lightning_pdf_report_has_the_summary_and_escapes_text() {
+    let store = Store::open(migrated("pdf")).unwrap();
+    let range = DateRange::parse("2026-11-01", "2026-11-29").unwrap();
+    let txns = store.transactions(&TransactionFilter { range: Some(range), method: Some(PaymentMethod::Lightning), ..Default::default() }).unwrap();
+    let paid = store.sales_summary(range, Some(PaymentMethod::Lightning)).unwrap();
+    let html = mekha_core::export::lightning_report_html("<ร้าน & \"เมฆ\">", range, &txns, mekha_core::date::Day::parse("2026-11-29").unwrap());
+    assert!(html.contains(&format!("<div class=value>{}</div>", paid.count)));
+    assert!(html.contains(&format!("฿{}", mekha_core::export::money_grouped(paid.total))));
+    assert_eq!(html.matches("<tr><td>2026-11-").count() as u32, paid.count, "one row per completed Lightning payment");
+    assert!(html.contains("&lt;ร้าน &amp; &quot;เมฆ&quot;&gt;") && !html.contains("<ร้าน"));
+}
