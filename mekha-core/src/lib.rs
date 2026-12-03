@@ -2,6 +2,8 @@
 //! `money`, `pricing`, `split` and `checkout` are pure; `store` owns every SQL statement.
 
 pub mod checkout;
+pub mod date;
+pub mod export;
 pub mod model;
 pub mod lightning;
 pub mod money;

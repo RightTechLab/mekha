@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use mekha_core::model::TransactionStatus;
+use mekha_core::date::DateRange;
 use mekha_core::money::{Rate, Satang};
 use mekha_core::pricing::{PricingSettings, Vat};
 use mekha_core::store::{SCHEMA_VERSION, Store, StoreError, TransactionFilter};
@@ -118,7 +119,7 @@ fn migration_keeps_every_row_and_converts_money() {
 fn dashboard_days_match_the_old_app() {
     let dir = scratch("daily");
     let store = Store::open(migrated_copy(&dir)).unwrap();
-    let ours = store.daily_revenue("2026-01-01", "2026-12-31", None).unwrap();
+    let ours = store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), None).unwrap();
     let legacy = report().daily_revenue;
     assert_eq!(ours.len(), legacy.len());
     let mut exact = 0;
@@ -161,7 +162,7 @@ fn reopening_changes_nothing() {
     let before = std::fs::read(&path).unwrap();
     drop(Store::open(&path).unwrap());
     let store = Store::open(&path).unwrap();
-    assert_eq!(store.daily_revenue("2026-01-01", "2026-12-31", None).unwrap().len(), report().daily_revenue.len());
+    assert_eq!(store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), None).unwrap().len(), report().daily_revenue.len());
     drop(store);
     let conn = Connection::open(&path).unwrap();
     assert_eq!(conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0)).unwrap(), SCHEMA_VERSION);
@@ -172,17 +173,17 @@ fn reopening_changes_nothing() {
 fn backups_round_trip_and_old_backups_restore() {
     let dir = scratch("backup");
     let store = Store::open(migrated_copy(&dir)).unwrap();
-    let want = store.daily_revenue("2026-01-01", "2026-12-31", None).unwrap();
+    let want = store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), None).unwrap();
 
     let file = dir.join("backup.db");
     store.backup_to(&file).unwrap();
     let mut fresh = Store::open(dir.join("fresh.db")).unwrap();
     fresh.restore_from(&file).unwrap();
-    assert_eq!(fresh.daily_revenue("2026-01-01", "2026-12-31", None).unwrap(), want);
+    assert_eq!(fresh.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), None).unwrap(), want);
 
     let mut from_old = Store::open(dir.join("from-old.db")).unwrap();
     from_old.restore_from(FIXTURE).unwrap();
-    assert_eq!(from_old.daily_revenue("2026-01-01", "2026-12-31", None).unwrap(), want, "an Expo .db backup restores and migrates");
+    assert_eq!(from_old.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), None).unwrap(), want, "an Expo .db backup restores and migrates");
 
     let junk = dir.join("junk.db");
     std::fs::write(&junk, b"not a database at all, just bytes that are long enough to be a header?").unwrap();
@@ -190,5 +191,5 @@ fn backups_round_trip_and_old_backups_restore() {
     let empty = dir.join("empty.db");
     drop(Connection::open(&empty).unwrap());
     assert!(matches!(fresh.restore_from(&empty), Err(StoreError::NotABackup(_))));
-    assert_eq!(fresh.daily_revenue("2026-01-01", "2026-12-31", None).unwrap(), want, "a refused file leaves the store as it was");
+    assert_eq!(fresh.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), None).unwrap(), want, "a refused file leaves the store as it was");
 }

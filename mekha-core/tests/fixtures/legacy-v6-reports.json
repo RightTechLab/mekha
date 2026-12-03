@@ -1,0 +1,839 @@
+[
+ {
+  "days": 0,
+  "start": "2026-11-29",
+  "end": "2026-11-29",
+  "method": null,
+  "filtered": {
+   "total": 2574.1974999999998,
+   "count": 7
+  },
+  "breakdown": [
+   {
+    "method": "cash",
+    "total": 1486.2224999999999,
+    "count": 3
+   },
+   {
+    "method": "lightning",
+    "total": 793.625,
+    "count": 2
+   },
+   {
+    "method": "promptpay",
+    "total": 294.35,
+    "count": 2
+   }
+  ],
+  "top": [
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 13,
+    "revenue": 715
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 9,
+    "revenue": 711
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 8,
+    "revenue": 480
+   },
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 3,
+    "revenue": 247.5
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 3,
+    "revenue": 208.5
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 2,
+    "revenue": 170
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 1,
+    "revenue": 75
+   }
+  ]
+ },
+ {
+  "days": 0,
+  "start": "2026-11-29",
+  "end": "2026-11-29",
+  "method": "cash",
+  "filtered": {
+   "total": 1486.2224999999999,
+   "count": 3
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 9,
+    "revenue": 495
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 6,
+    "revenue": 474
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 3,
+    "revenue": 180
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 3,
+    "revenue": 208.5
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 2,
+    "revenue": 170
+   }
+  ]
+ },
+ {
+  "days": 0,
+  "start": "2026-11-29",
+  "end": "2026-11-29",
+  "method": "promptpay",
+  "filtered": {
+   "total": 294.35,
+   "count": 2
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 3,
+    "revenue": 237
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 1,
+    "revenue": 55
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 1,
+    "revenue": 75
+   }
+  ]
+ },
+ {
+  "days": 0,
+  "start": "2026-11-29",
+  "end": "2026-11-29",
+  "method": "lightning",
+  "filtered": {
+   "total": 793.625,
+   "count": 2
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 5,
+    "revenue": 300
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 4,
+    "revenue": 220
+   },
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 3,
+    "revenue": 247.5
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 1,
+    "revenue": 75
+   }
+  ]
+ },
+ {
+  "days": 7,
+  "start": "2026-11-22",
+  "end": "2026-11-29",
+  "method": null,
+  "filtered": {
+   "total": 16029.278125,
+   "count": 61
+  },
+  "breakdown": [
+   {
+    "method": "cash",
+    "total": 8305.014375,
+    "count": 31
+   },
+   {
+    "method": "lightning",
+    "total": 3953.075,
+    "count": 14
+   },
+   {
+    "method": "promptpay",
+    "total": 3771.18875,
+    "count": 16
+   }
+  ],
+  "top": [
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 42,
+    "revenue": 3387.5
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 35,
+    "revenue": 2432.5
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 32,
+    "revenue": 1760
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 31,
+    "revenue": 2449
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 28,
+    "revenue": 2100
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 26,
+    "revenue": 1560
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 25,
+    "revenue": 2125
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 2,
+    "revenue": 80
+   }
+  ]
+ },
+ {
+  "days": 7,
+  "start": "2026-11-22",
+  "end": "2026-11-29",
+  "method": "cash",
+  "filtered": {
+   "total": 8305.014375,
+   "count": 31
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 31,
+    "revenue": 2154.5
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 21,
+    "revenue": 1575
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 19,
+    "revenue": 1615
+   },
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 18,
+    "revenue": 1410
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 14,
+    "revenue": 1106
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 14,
+    "revenue": 770
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 11,
+    "revenue": 660
+   }
+  ]
+ },
+ {
+  "days": 7,
+  "start": "2026-11-22",
+  "end": "2026-11-29",
+  "method": "promptpay",
+  "filtered": {
+   "total": 3771.18875,
+   "count": 16
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 17,
+    "revenue": 1343
+   },
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 12,
+    "revenue": 972.5
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 11,
+    "revenue": 605
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 10,
+    "revenue": 695
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 9,
+    "revenue": 675
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 6,
+    "revenue": 510
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 5,
+    "revenue": 300
+   }
+  ]
+ },
+ {
+  "days": 7,
+  "start": "2026-11-22",
+  "end": "2026-11-29",
+  "method": "lightning",
+  "filtered": {
+   "total": 3953.075,
+   "count": 14
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 16,
+    "revenue": 1340
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 10,
+    "revenue": 600
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 10,
+    "revenue": 550
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 5,
+    "revenue": 425
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 4,
+    "revenue": 316
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 4,
+    "revenue": 300
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 4,
+    "revenue": 278
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 2,
+    "revenue": 80
+   }
+  ]
+ },
+ {
+  "days": 30,
+  "start": "2026-10-30",
+  "end": "2026-11-29",
+  "method": null,
+  "filtered": {
+   "total": 69844.131875,
+   "count": 235
+  },
+  "breakdown": [
+   {
+    "method": "cash",
+    "total": 38340.518125,
+    "count": 122
+   },
+   {
+    "method": "lightning",
+    "total": 15178.24,
+    "count": 55
+   },
+   {
+    "method": "promptpay",
+    "total": 16325.37375,
+    "count": 58
+   }
+  ],
+  "top": [
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 166,
+    "revenue": 13295
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 146,
+    "revenue": 12410
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 143,
+    "revenue": 10725
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 137,
+    "revenue": 9521.5
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 131,
+    "revenue": 7205
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 124,
+    "revenue": 7440
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 111,
+    "revenue": 8769
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 8,
+    "revenue": 320
+   }
+  ]
+ },
+ {
+  "days": 30,
+  "start": "2026-10-30",
+  "end": "2026-11-29",
+  "method": "cash",
+  "filtered": {
+   "total": 38340.518125,
+   "count": 122
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 94,
+    "revenue": 6533
+   },
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 93,
+    "revenue": 7385
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 92,
+    "revenue": 7820
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 82,
+    "revenue": 6150
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 74,
+    "revenue": 4070
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 73,
+    "revenue": 4380
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 59,
+    "revenue": 4661
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 4,
+    "revenue": 160
+   }
+  ]
+ },
+ {
+  "days": 30,
+  "start": "2026-10-30",
+  "end": "2026-11-29",
+  "method": "promptpay",
+  "filtered": {
+   "total": 16325.37375,
+   "count": 58
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 51,
+    "revenue": 4055
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 42,
+    "revenue": 2919
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 39,
+    "revenue": 3315
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 37,
+    "revenue": 2775
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 34,
+    "revenue": 2686
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 33,
+    "revenue": 1815
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 31,
+    "revenue": 1860
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 2,
+    "revenue": 80
+   }
+  ]
+ },
+ {
+  "days": 30,
+  "start": "2026-10-30",
+  "end": "2026-11-29",
+  "method": "lightning",
+  "filtered": {
+   "total": 15178.24,
+   "count": 55
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 41,
+    "revenue": 3265
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 38,
+    "revenue": 2090
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 37,
+    "revenue": 2775
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 32,
+    "revenue": 1920
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 32,
+    "revenue": 2720
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 29,
+    "revenue": 2015.5
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 22,
+    "revenue": 1738
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 2,
+    "revenue": 80
+   }
+  ]
+ },
+ {
+  "days": 90,
+  "start": "2026-08-31",
+  "end": "2026-11-29",
+  "method": null,
+  "filtered": {
+   "total": 130845.876875,
+   "count": 449
+  },
+  "breakdown": [
+   {
+    "method": "cash",
+    "total": 65528.509375,
+    "count": 217
+   },
+   {
+    "method": "lightning",
+    "total": 30681.90125,
+    "count": 109
+   },
+   {
+    "method": "promptpay",
+    "total": 34635.46625,
+    "count": 123
+   }
+  ],
+  "top": [
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 308,
+    "revenue": 26180
+   },
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 303,
+    "revenue": 24180
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 256,
+    "revenue": 17792
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 245,
+    "revenue": 14700
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 232,
+    "revenue": 12760
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 231,
+    "revenue": 17325
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 206,
+    "revenue": 16274
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 15,
+    "revenue": 600
+   }
+  ]
+ },
+ {
+  "days": 90,
+  "start": "2026-08-31",
+  "end": "2026-11-29",
+  "method": "cash",
+  "filtered": {
+   "total": 65528.509375,
+   "count": 217
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 171,
+    "revenue": 11884.5
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 166,
+    "revenue": 14110
+   },
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 155,
+    "revenue": 12287.5
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 128,
+    "revenue": 7680
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 113,
+    "revenue": 8475
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 108,
+    "revenue": 5940
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 102,
+    "revenue": 8058
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 10,
+    "revenue": 400
+   }
+  ]
+ },
+ {
+  "days": 90,
+  "start": "2026-08-31",
+  "end": "2026-11-29",
+  "method": "promptpay",
+  "filtered": {
+   "total": 34635.46625,
+   "count": 123
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 101,
+    "revenue": 8585
+   },
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 100,
+    "revenue": 7960
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 76,
+    "revenue": 5282
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 75,
+    "revenue": 4125
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 70,
+    "revenue": 5530
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 70,
+    "revenue": 5250
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 59,
+    "revenue": 3540
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 3,
+    "revenue": 120
+   }
+  ]
+ },
+ {
+  "days": 90,
+  "start": "2026-08-31",
+  "end": "2026-11-29",
+  "method": "lightning",
+  "filtered": {
+   "total": 30681.90125,
+   "count": 109
+  },
+  "breakdown": null,
+  "top": [
+   {
+    "menu_name": "ลาเต้เย็น",
+    "quantity": 81,
+    "revenue": 6410
+   },
+   {
+    "menu_name": "มัทฉะลาเต้",
+    "quantity": 78,
+    "revenue": 6630
+   },
+   {
+    "menu_name": "อเมริกาโน่",
+    "quantity": 74,
+    "revenue": 4440
+   },
+   {
+    "menu_name": "ครัวซองต์เนยสด",
+    "quantity": 70,
+    "revenue": 5250
+   },
+   {
+    "menu_name": "ชาไทยเย็น",
+    "quantity": 68,
+    "revenue": 3740
+   },
+   {
+    "menu_name": "ข้าวกะเพราไก่",
+    "quantity": 53,
+    "revenue": 3683.5
+   },
+   {
+    "menu_name": "โกโก้ปั่น",
+    "quantity": 40,
+    "revenue": 3160
+   },
+   {
+    "menu_name": "ค่าส่ง Grab",
+    "quantity": 2,
+    "revenue": 80
+   }
+  ]
+ }
+]

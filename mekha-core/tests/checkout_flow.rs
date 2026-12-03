@@ -7,6 +7,7 @@ use std::path::PathBuf;
 
 use mekha_core::checkout::{PayTarget, Rejection, ReservationState, SplitPlan};
 use mekha_core::model::{Menu, OrderStatus, Role, SelectedOption, Table, TableStatus, TransactionStatus};
+use mekha_core::date::DateRange;
 use mekha_core::money::{Rate, Satang};
 use mekha_core::pricing::{Discount, PricingSettings, Vat};
 use mekha_core::store::{NewLine, PaymentDetails, Store, StoreError, TransactionFilter};
@@ -305,8 +306,40 @@ fn paid_bills_show_in_the_dashboard() {
     shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, Some(Role::Cashier)).unwrap();
     let all = shop.s().transactions(&TransactionFilter::default()).unwrap();
     let day = &all[0].created_at[..10];
-    let days = shop.s().daily_revenue("2000-01-01", "2999-12-31", None).unwrap();
+    let days = shop.s().daily_revenue(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), None).unwrap();
     assert_eq!(days.len(), 1);
     assert_eq!(days[0].total, Satang(38_850));
     assert!(day.len() == 10);
+}
+
+#[test]
+fn r8_a_split_receipt_shows_the_whole_bill_and_this_share() {
+    let mut shop = Shop::new("receipt");
+    let order = shop.t07_bill(None);
+    shop.s().set_plan(&order, four()).unwrap();
+    let mine = shop.s().pay(&order, &PayTarget::Person(1), &PaymentDetails::Cash, None).unwrap();
+    shop.s().pay(&order, &PayTarget::Person(0), &lightning(None), None).unwrap();
+    let r = shop.s().receipt(&mine).unwrap();
+    assert_eq!((r.bill.total, r.bill.discount, r.bill.service_charge, r.bill.vat), (Satang(38_850), Satang(2_000), Satang(1_850), Satang(2_542)));
+    assert_eq!(r.payment.amount, Satang(9_713));
+    assert_eq!(r.other_payments.iter().map(|t| (t.status, t.amount)).collect::<Vec<_>>(), [(TransactionStatus::Pending, Satang(9_713))]);
+    assert_eq!(r.items.len(), 4);
+    assert!(r.vat_included);
+}
+
+#[test]
+fn r3_a_renamed_menu_stays_one_best_seller() {
+    let mut shop = Shop::new("rename");
+    for name in ["ลาเต้เย็น", "ลาเต้เย็นสูตรใหม่"] {
+        let order = shop.s().draft_for(None).unwrap();
+        shop.s().add_line(&order, &NewLine { menu_id: Some("menu-ลาเต้เย็น".into()), ..line(name, 7_000, 1) }).unwrap();
+        shop.s().start_checkout(&order, SETTINGS).unwrap();
+        shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, None).unwrap();
+        let mut menu = shop.s().menu("menu-ลาเต้เย็น").unwrap().unwrap();
+        menu.name = "ลาเต้เย็นสูตรใหม่".into();
+        shop.s().save_menu(&menu).unwrap();
+    }
+    let top = shop.s().top_items(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), None, 10).unwrap();
+    assert_eq!(top.len(), 1);
+    assert_eq!((top[0].name.as_str(), top[0].quantity), ("ลาเต้เย็นสูตรใหม่", 2));
 }

@@ -5,6 +5,8 @@ mod backup;
 mod bills;
 mod catalog;
 mod migrate;
+mod receipt;
+mod reports;
 mod sales;
 mod settings;
 
@@ -14,7 +16,9 @@ use rusqlite::Connection;
 
 pub use bills::{BillState, NewLine, PaymentDetails};
 pub use migrate::CURRENT as SCHEMA_VERSION;
-pub use sales::{DailyRevenue, TransactionFilter};
+pub use receipt::Receipt;
+pub use reports::{DailyRevenue, MethodTotal, Summary, TopItem};
+pub use sales::TransactionFilter;
 pub use settings::Settings;
 
 #[derive(Debug, thiserror::Error)]

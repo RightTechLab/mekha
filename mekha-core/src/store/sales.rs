@@ -4,10 +4,11 @@ use rusqlite::{OptionalExtension, ToSql};
 
 use super::{Result, Store, StoreError, parse_enum};
 use crate::model::{Order, OrderItem, OrderStatus, PaymentMethod, Role, Transaction, TransactionStatus};
+use crate::date::DateRange;
 use crate::money::Satang;
 
 /// The shop's day: the old app bucketed UTC timestamps into Bangkok dates with this expression.
-const BANGKOK_DATE: &str = "date(created_at, '+7 hours')";
+pub(super) const BANGKOK_DATE: &str = "date(created_at, '+7 hours')";
 
 const TXN_COLUMNS: &str = "id, order_id, payment_method, amount_satang, amount_sat, btc_rate_thb, discount_satang, \
      service_charge_satang, vat_satang, vat_included, serial_number, status, lightning_invoice, lightning_verify_url, \
@@ -15,19 +16,11 @@ const TXN_COLUMNS: &str = "id, order_id, payment_method, amount_satang, amount_s
 
 #[derive(Clone, Debug, Default)]
 pub struct TransactionFilter {
-    /// A Bangkok date, `YYYY-MM-DD`.
-    pub date: Option<String>,
+    /// Bangkok days, both ends included.
+    pub range: Option<DateRange>,
     pub method: Option<PaymentMethod>,
     pub status: Option<TransactionStatus>,
     pub limit: Option<u32>,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DailyRevenue {
-    /// A Bangkok date, `YYYY-MM-DD`.
-    pub date: String,
-    pub total: Satang,
-    pub count: u32,
 }
 
 impl Store {
@@ -35,9 +28,10 @@ impl Store {
     pub fn transactions(&self, f: &TransactionFilter) -> Result<Vec<Transaction>> {
         let mut sql = format!("SELECT {TXN_COLUMNS} FROM transactions WHERE 1=1");
         let mut args: Vec<Box<dyn ToSql>> = vec![];
-        if let Some(d) = &f.date {
-            sql += &format!(" AND {BANGKOK_DATE} = ?");
-            args.push(Box::new(d.clone()));
+        if let Some(r) = f.range {
+            sql += &format!(" AND {BANGKOK_DATE} BETWEEN ? AND ?");
+            args.push(Box::new(r.from.to_string()));
+            args.push(Box::new(r.to.to_string()));
         }
         if let Some(m) = f.method {
             sql += " AND payment_method = ?";
@@ -52,6 +46,11 @@ impl Store {
             sql += &format!(" LIMIT {l}");
         }
         self.query_transactions(&sql, &args)
+    }
+
+    pub fn transaction(&self, id: &str) -> Result<Option<Transaction>> {
+        let sql = format!("SELECT {TXN_COLUMNS} FROM transactions WHERE id = ?");
+        Ok(self.query_transactions(&sql, &[Box::new(id.to_string())])?.pop())
     }
 
     pub fn transactions_of_order(&self, order_id: &str) -> Result<Vec<Transaction>> {
@@ -108,25 +107,6 @@ impl Store {
             updated_at,
             items,
         }))
-    }
-
-    /// Completed payments per Bangkok day between two dates, inclusive, as the dashboard shows them.
-    pub fn daily_revenue(&self, from: &str, to: &str, method: Option<PaymentMethod>) -> Result<Vec<DailyRevenue>> {
-        let mut sql = format!(
-            "SELECT {BANGKOK_DATE}, SUM(amount_satang), COUNT(*) FROM transactions
-             WHERE status = 'completed' AND {BANGKOK_DATE} BETWEEN ?1 AND ?2"
-        );
-        if method.is_some() {
-            sql += " AND payment_method = ?3";
-        }
-        sql += &format!(" GROUP BY {BANGKOK_DATE} ORDER BY {BANGKOK_DATE}");
-        let mut st = self.conn.prepare(&sql)?;
-        let map = |r: &rusqlite::Row| Ok(DailyRevenue { date: r.get(0)?, total: Satang(r.get(1)?), count: r.get(2)? });
-        let rows = match method {
-            Some(m) => st.query_map(rusqlite::params![from, to, m.as_str()], map)?.collect::<rusqlite::Result<_>>()?,
-            None => st.query_map(rusqlite::params![from, to], map)?.collect::<rusqlite::Result<_>>()?,
-        };
-        Ok(rows)
     }
 
     fn query_transactions(&self, sql: &str, args: &[Box<dyn ToSql>]) -> Result<Vec<Transaction>> {
