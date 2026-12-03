@@ -30,7 +30,7 @@ text_enum!(TransactionStatus {
     Cancelled = "cancelled",
     Voided = "voided",
 });
-text_enum!(OrderStatus { Open = "open", Held = "held", Paid = "paid", Voided = "voided" });
+text_enum!(OrderStatus { Draft = "draft", Open = "open", Held = "held", Paid = "paid", Voided = "voided" });
 text_enum!(TableStatus { Available = "available", Occupied = "occupied", Reserved = "reserved" });
 text_enum!(Role { Owner = "owner", Cashier = "cashier" });
 
@@ -103,6 +103,7 @@ pub struct OrderItem {
     pub quantity: u32,
     pub selected_options: Vec<SelectedOption>,
     pub item_total: Satang,
+    pub note: Option<String>,
 }
 
 /// One chosen option, stored as JSON in `order_items.selected_options` (the old app's camelCase shape).

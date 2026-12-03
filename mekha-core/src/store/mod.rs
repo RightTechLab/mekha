@@ -2,6 +2,7 @@
 //! assume version `migrate::CURRENT`.
 
 mod backup;
+mod bills;
 mod catalog;
 mod migrate;
 mod sales;
@@ -11,6 +12,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
+pub use bills::{BillState, NewLine, PaymentDetails};
 pub use migrate::CURRENT as SCHEMA_VERSION;
 pub use sales::{DailyRevenue, TransactionFilter};
 pub use settings::Settings;
@@ -23,6 +25,8 @@ pub enum StoreError {
     UnknownValue { table: &'static str, column: &'static str, value: String },
     #[error("{0}")]
     Invalid(String),
+    #[error("refused: {0}")]
+    Rejected(crate::checkout::Rejection),
     #[error("the file is schema version {0}, newer than this app ({SCHEMA_VERSION})")]
     TooNew(i64),
     #[error("not a Mekha backup: {0}")]

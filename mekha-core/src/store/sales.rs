@@ -70,17 +70,17 @@ impl Store {
             .optional()?;
         let Some((id, status, table_id, note, created_at, updated_at)) = head else { return Ok(None) };
         let mut st = self.conn.prepare(
-            "SELECT id, menu_id, menu_name, unit_price_satang, quantity, selected_options, item_total_satang
+            "SELECT id, menu_id, menu_name, unit_price_satang, quantity, selected_options, item_total_satang, note
              FROM order_items WHERE order_id = ?1 ORDER BY rowid",
         )?;
         let rows = st
             .query_map([&id], |r| {
-                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get::<_, Option<String>>(5)?, r.get(6)?))
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get::<_, Option<String>>(5)?, r.get(6)?, r.get(7)?))
             })?
-            .collect::<rusqlite::Result<Vec<(String, Option<String>, String, i64, u32, Option<String>, i64)>>>()?;
+            .collect::<rusqlite::Result<Vec<(String, Option<String>, String, i64, u32, Option<String>, i64, Option<String>)>>>()?;
         let items = rows
             .into_iter()
-            .map(|(item_id, menu_id, menu_name, unit, quantity, options, total)| {
+            .map(|(item_id, menu_id, menu_name, unit, quantity, options, total, note)| {
                 let selected_options = match options.as_deref() {
                     None | Some("") => vec![],
                     Some(json) => serde_json::from_str(json).map_err(|e| {
@@ -95,6 +95,7 @@ impl Store {
                     quantity,
                     selected_options,
                     item_total: Satang(total),
+                    note,
                 })
             })
             .collect::<Result<_>>()?;

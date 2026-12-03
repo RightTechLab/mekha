@@ -1,0 +1,312 @@
+//! Each test replays one weakness of the Expo app's checkout (W1..W14 in docs/checkout-states.md)
+//! against the new store. A "restart" drops the Store and opens the same file again, which is what
+//! the app sees after it is killed.
+
+use std::num::NonZeroU32;
+use std::path::PathBuf;
+
+use mekha_core::checkout::{PayTarget, Rejection, ReservationState, SplitPlan};
+use mekha_core::model::{Menu, OrderStatus, Role, SelectedOption, Table, TableStatus, TransactionStatus};
+use mekha_core::money::{Rate, Satang};
+use mekha_core::pricing::{Discount, PricingSettings, Vat};
+use mekha_core::store::{NewLine, PaymentDetails, Store, StoreError, TransactionFilter};
+
+const SETTINGS: PricingSettings = PricingSettings { service_charge: Rate(500), vat: Vat::Included(Rate(700)) };
+
+struct Shop {
+    path: PathBuf,
+    store: Option<Store>,
+}
+
+impl Shop {
+    fn new(name: &str) -> Shop {
+        let dir = std::env::temp_dir().join(format!("mekha-checkout-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("mekha.db");
+        let store = Store::open(&path).unwrap();
+        store
+            .save_table(&Table { id: "t5".into(), name: "โต๊ะ 5".into(), sort_order: 5, status: TableStatus::Available, current_order_id: None })
+            .unwrap();
+        for (i, name) in ["ลาเต้เย็น", "ครัวซองต์เนยสด", "ข้าวกะเพราไก่", "ชาไทยเย็น", "น้ำ", "น้ำเปล่า", "ชิมฟรี"].iter().enumerate() {
+            store
+                .save_menu(&Menu {
+                    id: format!("menu-{name}"),
+                    name: name.to_string(),
+                    price: Satang(1_000),
+                    category: None,
+                    image_path: None,
+                    active: true,
+                    sort_order: i as i64,
+                    created_at: String::new(),
+                })
+                .unwrap();
+        }
+        Shop { path, store: Some(store) }
+    }
+
+    fn s(&mut self) -> &mut Store {
+        self.store.as_mut().unwrap()
+    }
+
+    fn restart(&mut self) {
+        drop(self.store.take());
+        self.store = Some(Store::open(&self.path).unwrap());
+    }
+
+    /// The bill of design T07: 2 lattes, a croissant, kaprao, Thai tea; minus 20 baht; 5% service;
+    /// VAT 7% included. Comes to 388.50.
+    fn t07_bill(&mut self, table: Option<&str>) -> String {
+        let order = self.s().draft_for(table).unwrap();
+        for (name, price, qty) in [("ลาเต้เย็น", 8_500, 2), ("ครัวซองต์เนยสด", 7_500, 1), ("ข้าวกะเพราไก่", 9_000, 1), ("ชาไทยเย็น", 5_500, 1)] {
+            self.s().add_line(&order, &line(name, price, qty)).unwrap();
+        }
+        self.s().set_discount(&order, Some(Discount::Fixed(Satang(2_000)))).unwrap();
+        let q = self.s().start_checkout(&order, SETTINGS).unwrap();
+        assert_eq!(q.total, Satang(38_850));
+        order
+    }
+
+    fn table_status(&mut self) -> TableStatus {
+        self.s().active_tables().unwrap().into_iter().find(|t| t.id == "t5").unwrap().status
+    }
+
+    fn payments(&mut self, order: &str) -> Vec<(TransactionStatus, Satang)> {
+        self.s().transactions_of_order(order).unwrap().into_iter().map(|t| (t.status, t.amount)).collect()
+    }
+}
+
+fn line(name: &str, price: i64, quantity: u32) -> NewLine {
+    NewLine { menu_id: Some(format!("menu-{name}")), name: name.into(), unit_price: Satang(price), options: vec![], quantity, note: None }
+}
+
+fn lightning(expires_at: Option<i64>) -> PaymentDetails {
+    PaymentDetails::Lightning {
+        invoice: "lnbc97130n1fixture".into(),
+        verify_url: Some("https://getalby.com/lnurlp/mekha/verify/1".into()),
+        amount_sat: 2_857,
+        btc_rate_thb: 3_400_000.0,
+        expires_at,
+        serial: 7,
+    }
+}
+
+fn four() -> SplitPlan {
+    SplitPlan::Equal { people: NonZeroU32::new(4).unwrap() }
+}
+
+fn rejected(r: Result<impl std::fmt::Debug, StoreError>) -> Rejection {
+    match r {
+        Err(StoreError::Rejected(why)) => why,
+        other => panic!("expected a rejection, got {other:?}"),
+    }
+}
+
+#[test]
+fn w1_a_cash_split_is_on_disk_before_the_bill_closes() {
+    let mut shop = Shop::new("w1");
+    let order = shop.t07_bill(None);
+    shop.s().set_plan(&order, four()).unwrap();
+    shop.s().pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, Some(Role::Cashier)).unwrap();
+    shop.restart();
+    assert_eq!(shop.payments(&order), [(TransactionStatus::Completed, Satang(9_713))]);
+    let state = shop.s().bill_state(&order).unwrap();
+    let bill = state.bill.unwrap();
+    assert_eq!((state.status, bill.remaining(), bill.plan), (OrderStatus::Open, Satang(29_137), four()));
+    assert_eq!(shop.s().open_bills().unwrap(), [order]);
+}
+
+#[test]
+fn w2_w3_the_split_and_the_cart_lock_once_someone_pays() {
+    let mut shop = Shop::new("w2");
+    let order = shop.t07_bill(None);
+    shop.s().set_plan(&order, four()).unwrap();
+    shop.s().pay(&order, &PayTarget::Person(1), &PaymentDetails::Cash, None).unwrap();
+    assert_eq!(rejected(shop.s().set_plan(&order, SplitPlan::Equal { people: NonZeroU32::new(2).unwrap() })), Rejection::PaymentsActive);
+    assert_eq!(rejected(shop.s().set_plan(&order, SplitPlan::Whole)), Rejection::PaymentsActive);
+    assert_eq!(rejected(shop.s().back_to_cart(&order)), Rejection::PaymentsActive);
+    assert_eq!(rejected(shop.s().add_line(&order, &line("น้ำ", 1_500, 1))), Rejection::NotDraft);
+    assert_eq!(shop.payments(&order).len(), 1, "the paid split is still there");
+}
+
+#[test]
+fn w4_confirming_one_invoice_twice_records_one_payment() {
+    let mut shop = Shop::new("w4");
+    let order = shop.t07_bill(Some("t5"));
+    let p = shop.s().pay(&order, &PayTarget::Remaining, &lightning(None), Some(Role::Owner)).unwrap();
+    assert_eq!(shop.s().confirm(&p, Some("preimage-hex")).unwrap(), OrderStatus::Paid);
+    assert_eq!(shop.s().confirm(&p, None).unwrap(), OrderStatus::Paid, "the second confirm is a no-op");
+    let txns = shop.s().transactions_of_order(&order).unwrap();
+    assert_eq!(txns.len(), 1);
+    assert_eq!(txns[0].lightning_preimage.as_deref(), Some("preimage-hex"));
+    assert_eq!((txns[0].amount, txns[0].vat, txns[0].amount_sat), (Satang(38_850), Satang(2_542), Some(2_857)));
+    assert_eq!(rejected(shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, None)), Rejection::NotOpen);
+}
+
+#[test]
+fn w5_lines_are_edited_by_their_own_id() {
+    let mut shop = Shop::new("w5");
+    let order = shop.s().draft_for(None).unwrap();
+    let oat = SelectedOption { group_id: "g".into(), group_name: "นม".into(), item_id: "oat".into(), item_name: "นมโอ๊ต".into(), price_delta: 15.0 };
+    let plain = shop.s().add_line(&order, &line("ลาเต้เย็น", 7_000, 1)).unwrap();
+    let with_oat = shop.s().add_line(&order, &NewLine { options: vec![oat], ..line("ลาเต้เย็น", 7_000, 2) }).unwrap();
+    assert_eq!(shop.s().add_line(&order, &line("ลาเต้เย็น", 7_000, 1)).unwrap(), plain, "same latte merges");
+    shop.s().set_quantity(&order, &with_oat, 3).unwrap();
+    let qty: Vec<u32> = shop.s().order(&order).unwrap().unwrap().items.iter().map(|i| i.quantity).collect();
+    assert_eq!(qty, [2, 3], "only the oat-milk line changed");
+    shop.s().set_quantity(&order, &plain, 0).unwrap();
+    let items = shop.s().order(&order).unwrap().unwrap().items;
+    assert_eq!(items.len(), 1);
+    assert_eq!((items[0].id.as_str(), items[0].quantity, items[0].item_total), (with_oat.as_str(), 3, Satang(25_500)));
+    assert_eq!(rejected(shop.s().set_quantity(&order, &plain, 3)), Rejection::UnknownLine);
+}
+
+#[test]
+fn w6_w7_a_bill_with_a_pending_payment_stays_open_and_can_be_finished() {
+    let mut shop = Shop::new("w6");
+    let order = shop.t07_bill(Some("t5"));
+    shop.s().set_plan(&order, SplitPlan::Equal { people: NonZeroU32::new(2).unwrap() }).unwrap();
+    shop.s().pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, None).unwrap();
+    let pending = shop.s().pay(&order, &PayTarget::Person(1), &lightning(None), None).unwrap();
+    let bill = shop.s().bill_state(&order).unwrap().bill.unwrap();
+    assert_eq!((bill.remaining(), bill.is_settled()), (Satang::ZERO, false));
+    assert_eq!(shop.table_status(), TableStatus::Occupied, "the table is not freed while money is outstanding");
+
+    shop.s().cancel(&pending, "ลูกค้าเปลี่ยนใจ").unwrap();
+    assert_eq!(shop.s().bill_state(&order).unwrap().bill.unwrap().remaining(), Satang(19_425));
+    shop.s().pay(&order, &PayTarget::Person(1), &PaymentDetails::Cash, None).unwrap();
+    assert_eq!(shop.s().bill_state(&order).unwrap().status, OrderStatus::Paid);
+    assert_eq!(shop.table_status(), TableStatus::Available);
+    assert_eq!(
+        shop.payments(&order),
+        [(TransactionStatus::Completed, Satang(19_425)), (TransactionStatus::Cancelled, Satang(19_425)), (TransactionStatus::Completed, Satang(19_425))]
+    );
+}
+
+#[test]
+fn w8_overdue_lightning_expires_and_frees_its_part() {
+    let mut shop = Shop::new("w8");
+    let order = shop.t07_bill(None);
+    shop.s().set_plan(&order, four()).unwrap();
+    let p = shop.s().pay(&order, &PayTarget::Person(2), &lightning(Some(1_000)), None).unwrap();
+    assert!(shop.s().expire_overdue(999).unwrap().is_empty());
+    assert_eq!(shop.s().expire_overdue(1_000).unwrap(), std::slice::from_ref(&p));
+    assert_eq!(rejected(shop.s().confirm(&p, None)), Rejection::NotPending, "an expired invoice cannot be confirmed");
+    shop.s().pay(&order, &PayTarget::Person(2), &PaymentDetails::Cash, None).unwrap();
+}
+
+#[test]
+fn w9_the_quote_is_frozen_when_checkout_starts() {
+    let mut shop = Shop::new("w9");
+    let order = shop.t07_bill(None);
+    let before = shop.s().bill_state(&order).unwrap().quote;
+    let mut settings = shop.s().settings().unwrap();
+    settings.pricing = PricingSettings { service_charge: Rate(1_000), vat: Vat::Excluded(Rate(700)) };
+    shop.s().save_settings(&settings).unwrap();
+    shop.restart();
+    assert_eq!(shop.s().bill_state(&order).unwrap().quote, before);
+}
+
+#[test]
+fn w10_four_way_split_adds_up_to_the_bill_exactly() {
+    let mut shop = Shop::new("w10");
+    let order = shop.t07_bill(None);
+    shop.s().set_plan(&order, four()).unwrap();
+    let methods = [PaymentDetails::Cash, PaymentDetails::PromptPay { payload: "000201...".into(), serial: 3 }, lightning(None), PaymentDetails::Cash];
+    for (i, m) in methods.iter().enumerate() {
+        let p = shop.s().pay(&order, &PayTarget::Person(i as u32), m, None).unwrap();
+        if !matches!(m, PaymentDetails::Cash) {
+            shop.s().confirm(&p, None).unwrap();
+        }
+    }
+    let amounts: Vec<i64> = shop.payments(&order).into_iter().map(|(_, a)| a.0).collect();
+    assert_eq!(amounts, [9_713, 9_713, 9_712, 9_712]);
+    assert_eq!(shop.s().bill_state(&order).unwrap().status, OrderStatus::Paid);
+    let vat: i64 = shop.s().transactions_of_order(&order).unwrap().iter().map(|t| t.vat.0).sum();
+    assert!((vat - 2_542).abs() <= 2, "VAT shares add up to the bill's VAT within rounding: {vat}");
+}
+
+#[test]
+fn w13_w14_the_cart_and_its_notes_survive_a_restart() {
+    let mut shop = Shop::new("w14");
+    let order = shop.s().draft_for(Some("t5")).unwrap();
+    shop.s().add_line(&order, &NewLine { note: Some("ไม่เผ็ด".into()), ..line("ข้าวกะเพราไก่", 9_000, 1) }).unwrap();
+    let counter = shop.s().draft_for(None).unwrap();
+    assert_ne!(order, counter, "each table and the counter have their own cart");
+    shop.restart();
+    assert_eq!(shop.s().draft_for(Some("t5")).unwrap(), order);
+    let items = shop.s().order(&order).unwrap().unwrap().items;
+    assert_eq!(items[0].note.as_deref(), Some("ไม่เผ็ด"));
+}
+
+#[test]
+fn split_by_units_pays_each_item_once() {
+    let mut shop = Shop::new("units");
+    let order = shop.t07_bill(None);
+    shop.s().set_plan(&order, SplitPlan::ByUnits).unwrap();
+    shop.s().pay(&order, &PayTarget::Units(vec![0, 1]), &PaymentDetails::Cash, None).unwrap();
+    assert_eq!(rejected(shop.s().pay(&order, &PayTarget::Units(vec![1, 2]), &PaymentDetails::Cash, None)), Rejection::AlreadyReserved);
+    assert_eq!(rejected(shop.s().pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, None)), Rejection::WrongTarget);
+    let p = shop.s().pay(&order, &PayTarget::Units(vec![2, 3, 4]), &PaymentDetails::PromptPay { payload: "0002".into(), serial: 9 }, None).unwrap();
+    shop.restart();
+    let bill = shop.s().bill_state(&order).unwrap().bill.unwrap();
+    assert_eq!(bill.reservations.iter().map(|r| r.state).collect::<Vec<_>>(), [ReservationState::Completed, ReservationState::Pending]);
+    assert_eq!(shop.s().confirm(&p, None).unwrap(), OrderStatus::Paid);
+    assert_eq!(shop.payments(&order).iter().map(|(_, a)| a.0).sum::<i64>(), 38_850);
+}
+
+#[test]
+fn a_pending_payment_can_change_method_but_not_amount() {
+    let mut shop = Shop::new("switch");
+    let order = shop.t07_bill(None);
+    let p = shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::PromptPay { payload: "0002".into(), serial: 1 }, None).unwrap();
+    shop.s().switch_method(&p, &lightning(Some(5_000))).unwrap();
+    let t = shop.s().transactions_of_order(&order).unwrap().remove(0);
+    assert_eq!((t.lightning_invoice.is_some(), t.promptpay_ref, t.serial_number, t.amount), (true, None, Some(7), Satang(38_850)));
+    shop.s().switch_method(&p, &PaymentDetails::Cash).unwrap();
+    assert_eq!(shop.s().expire_overdue(9_999).unwrap(), Vec::<String>::new(), "cash has no deadline");
+    assert_eq!(shop.s().confirm(&p, None).unwrap(), OrderStatus::Paid);
+    assert_eq!(rejected(shop.s().switch_method(&p, &PaymentDetails::Cash)), Rejection::NotPending);
+    assert_eq!(rejected(shop.s().cancel(&p, "late")), Rejection::NotPending);
+}
+
+#[test]
+fn back_to_cart_reopens_editing_and_frees_the_table() {
+    let mut shop = Shop::new("back");
+    let order = shop.t07_bill(Some("t5"));
+    assert_eq!(shop.table_status(), TableStatus::Occupied);
+    shop.s().back_to_cart(&order).unwrap();
+    assert_eq!(shop.table_status(), TableStatus::Available);
+    shop.s().add_line(&order, &line("น้ำเปล่า", 1_500, 1)).unwrap();
+    assert_eq!(shop.s().start_checkout(&order, SETTINGS).unwrap().subtotal, Satang(40_500));
+}
+
+#[test]
+fn a_free_bill_is_paid_at_checkout() {
+    let mut shop = Shop::new("free");
+    let order = shop.s().draft_for(None).unwrap();
+    shop.s().add_line(&order, &line("ชิมฟรี", 5_000, 1)).unwrap();
+    shop.s().set_discount(&order, Some(Discount::Percent(Rate(10_000)))).unwrap();
+    assert_eq!(shop.s().start_checkout(&order, SETTINGS).unwrap().total, Satang::ZERO);
+    assert_eq!(shop.s().bill_state(&order).unwrap().status, OrderStatus::Paid);
+}
+
+#[test]
+fn an_empty_cart_cannot_check_out() {
+    let mut shop = Shop::new("empty");
+    let order = shop.s().draft_for(None).unwrap();
+    assert_eq!(rejected(shop.s().start_checkout(&order, SETTINGS)), Rejection::EmptyCart);
+}
+
+#[test]
+fn paid_bills_show_in_the_dashboard() {
+    let mut shop = Shop::new("dash");
+    let order = shop.t07_bill(None);
+    shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, Some(Role::Cashier)).unwrap();
+    let all = shop.s().transactions(&TransactionFilter::default()).unwrap();
+    let day = &all[0].created_at[..10];
+    let days = shop.s().daily_revenue("2000-01-01", "2999-12-31", None).unwrap();
+    assert_eq!(days.len(), 1);
+    assert_eq!(days[0].total, Satang(38_850));
+    assert!(day.len() == 10);
+}

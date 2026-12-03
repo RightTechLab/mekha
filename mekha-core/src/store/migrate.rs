@@ -1,12 +1,14 @@
 //! Schema versions, kept in `PRAGMA user_version` as the old app did. Versions 1 to 6 are the old
 //! app's steps (mekha/src/db/migrations.ts), so a fresh file and an upgraded one end up the same.
 //! Version 7 is the first of this app: money moves from REAL baht to INTEGER satang.
+//! Version 8 makes SQLite the only home of a bill: carts become draft orders, an open order keeps
+//! its quote and split plan, and each payment records which person or units it pays for.
 
 use rusqlite::{Connection, OptionalExtension, Transaction};
 
 use super::{Result, StoreError};
 
-pub const CURRENT: i64 = 7;
+pub const CURRENT: i64 = 8;
 
 const V1_TABLES: &str = include_str!("legacy_v1.sql");
 
@@ -59,10 +61,32 @@ pub fn run(conn: &mut Connection) -> Result<()> {
     if version < 7 {
         to_satang(&tx)?;
     }
+    if version < 8 {
+        tx.execute_batch(V8)?;
+    }
     tx.pragma_update(None, "user_version", CURRENT)?;
     tx.commit()?;
     Ok(())
 }
+
+const V8: &str = "
+    ALTER TABLE orders ADD COLUMN discount_kind TEXT;
+    ALTER TABLE orders ADD COLUMN discount_value INTEGER;
+    ALTER TABLE orders ADD COLUMN subtotal_satang INTEGER;
+    ALTER TABLE orders ADD COLUMN discount_satang INTEGER;
+    ALTER TABLE orders ADD COLUMN service_charge_satang INTEGER;
+    ALTER TABLE orders ADD COLUMN vat_satang INTEGER;
+    ALTER TABLE orders ADD COLUMN total_satang INTEGER;
+    ALTER TABLE orders ADD COLUMN vat_included INTEGER;
+    ALTER TABLE orders ADD COLUMN split_people INTEGER;
+    ALTER TABLE orders ADD COLUMN split_by_units INTEGER NOT NULL DEFAULT 0;
+    ALTER TABLE order_items ADD COLUMN note TEXT;
+    ALTER TABLE transactions ADD COLUMN split_person INTEGER;
+    ALTER TABLE transactions ADD COLUMN split_units TEXT;
+    ALTER TABLE transactions ADD COLUMN expires_at INTEGER;
+    CREATE UNIQUE INDEX one_draft_per_table ON orders (COALESCE(table_id, '')) WHERE status = 'draft';
+    CREATE INDEX transactions_by_order ON transactions (order_id);
+";
 
 fn to_satang(tx: &Transaction) -> Result<()> {
     for (table, real, satang) in MONEY_COLUMNS {
