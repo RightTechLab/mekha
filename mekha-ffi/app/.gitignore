@@ -1,0 +1,13 @@
+/build/
+.idea/
+**/module.xcodeproj/*
+!**/module.xcodeproj/project.pbxproj
+!**/module.xcodeproj/xcshareddata/
+!**/module.xcodeproj/project.xcworkspace/
+**/xcshareddata/WorkspaceSettings.xcsettings
+xcuserdata
+
+/mekhaFfi/cinterop@ios/*_link.def
+/mekhaFfi/testResources@android/
+/shared/testResources@android/
+/androidApp/jniLibs/

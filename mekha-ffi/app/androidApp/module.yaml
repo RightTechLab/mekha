@@ -1,0 +1,13 @@
+product: android/app
+
+dependencies:
+  - //shared
+  - $libs.androidx.activity.compose
+
+settings:
+  compose: enabled
+  android:
+    namespace: com.mekha.pos
+    applicationId: com.mekha.pos
+    minSdk: 26
+    abiFilters: [ arm64-v8a, x86_64 ]

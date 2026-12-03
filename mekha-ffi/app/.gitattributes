@@ -1,0 +1,11 @@
+* text=auto
+
+*.sh text eol=lf
+*.bat text eol=crlf
+
+*.png binary
+
+kotlin text eol=lf
+
+mekhaFfi/src*/com/mekha/ffi/mekha_ffi.*.kt linguist-generated=true
+mekhaFfi/cinterop@ios/include/mekha_ffi.h linguist-generated=true

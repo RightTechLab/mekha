@@ -1,0 +1,3 @@
+package = mekha_ffi.cinterop
+headers = mekha_ffi.h
+headerFilter = mekha_ffi.h

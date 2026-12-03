@@ -1,0 +1,5 @@
+# Every key sits at the TOML root: Gobley ignores a [bindings.kotlin] table silently.
+package_name = "com.mekha.ffi"
+kotlin_multiplatform = true
+kotlin_targets = ["android", "native"]
+cdylib_name = "mekha_ffi"

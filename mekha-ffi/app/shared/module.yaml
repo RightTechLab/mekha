@@ -1,0 +1,21 @@
+product:
+  type: kmp/lib
+  platforms: [android, iosArm64, iosSimulatorArm64]
+
+dependencies:
+  - //mekhaFfi
+  - org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
+  - $compose.runtime
+  - $compose.foundation
+  - $compose.material3
+  - $compose.ui
+
+test-dependencies@android:
+  # The plain JAR, as in mekhaFfi: its test dependencies do not reach this module, and the AAR lacks desktop natives.
+  - net.java.dev.jna:jna:5.18.1
+
+settings:
+  android:
+    minSdk: 26
+  compose:
+    enabled: true
