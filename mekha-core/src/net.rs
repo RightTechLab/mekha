@@ -108,6 +108,14 @@ pub struct ZapCharge {
     pub service_pubkey: String,
 }
 
+/// What a Lightning Address accepts. `zaps`: its payments can be seen on Nostr relays.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AddressCheck {
+    pub min_sats: u64,
+    pub max_sats: u64,
+    pub zaps: bool,
+}
+
 /// An invoice ready to show, with what is needed to record and later verify the payment.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LightningCharge {
@@ -136,6 +144,12 @@ impl LnurlClient {
     /// For a server whose pay endpoint is `url` directly.
     pub fn for_url(url: impl Into<String>) -> LnurlClient {
         LnurlClient { http: Http::new(), url: url.into(), params: Mutex::new(None) }
+    }
+
+    /// What the address accepts, fetched fresh: for the settings screen's live check.
+    pub fn check(&self) -> Result<AddressCheck> {
+        let p = self.params(true)?;
+        Ok(AddressCheck { min_sats: p.min_msat.div_ceil(1_000), max_sats: p.max_msat / 1_000, zaps: p.nostr_pubkey.is_some() })
     }
 
     /// Fetches the pay parameters ahead of the first payment.

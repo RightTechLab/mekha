@@ -32,4 +32,5 @@ impl From<mekha_core::store::StoreError> for MekhaError {
 pub trait SecretStore: Send + Sync {
     fn put(&self, key: String, value: String);
     fn get(&self, key: String) -> Option<String>;
+    fn remove(&self, key: String);
 }

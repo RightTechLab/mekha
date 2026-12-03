@@ -154,9 +154,14 @@ typedef void (*UniffiCallbackInterfaceSecretStoreMethod1)(int64_t, RustBuffer, R
         UniffiRustCallStatus *_Nonnull uniffiCallStatus
     );
 
+typedef void (*UniffiCallbackInterfaceSecretStoreMethod2)(int64_t, RustBuffer, void *, 
+        UniffiRustCallStatus *_Nonnull uniffiCallStatus
+    );
+
 typedef struct UniffiVTableCallbackInterfaceSecretStore {
     UniffiCallbackInterfaceSecretStoreMethod0 put;
     UniffiCallbackInterfaceSecretStoreMethod1 get;
+    UniffiCallbackInterfaceSecretStoreMethod2 remove;
     UniffiCallbackInterfaceFree uniffiFree;
 } UniffiVTableCallbackInterfaceSecretStore;
 
@@ -169,6 +174,8 @@ void uniffi_mekha_ffi_fn_init_callback_vtable_secretstore(UniffiVTableCallbackIn
 void uniffi_mekha_ffi_fn_method_secretstore_put(void * ptr, RustBuffer key, RustBuffer value, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_secretstore_get(void * ptr, RustBuffer key, UniffiRustCallStatus *_Nonnull out_status
+);
+void uniffi_mekha_ffi_fn_method_secretstore_remove(void * ptr, RustBuffer key, UniffiRustCallStatus *_Nonnull out_status
 );
 void * uniffi_mekha_ffi_fn_clone_shop(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -192,11 +199,15 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_menus(void * ptr, UniffiRustCallStatu
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_pin_setup(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
+void uniffi_mekha_ffi_fn_method_shop_remove_pin(void * ptr, RustBuffer role, UniffiRustCallStatus *_Nonnull out_status
+);
 void uniffi_mekha_ffi_fn_method_shop_reorder_categories(void * ptr, RustBuffer ids, UniffiRustCallStatus *_Nonnull out_status
 );
 void uniffi_mekha_ffi_fn_method_shop_save_category(void * ptr, RustBuffer category, UniffiRustCallStatus *_Nonnull out_status
 );
 void uniffi_mekha_ffi_fn_method_shop_save_menu(void * ptr, RustBuffer menu, RustBuffer groups, UniffiRustCallStatus *_Nonnull out_status
+);
+void uniffi_mekha_ffi_fn_method_shop_save_settings(void * ptr, RustBuffer s, UniffiRustCallStatus *_Nonnull out_status
 );
 void uniffi_mekha_ffi_fn_method_shop_set_available(void * ptr, RustBuffer menuId, int8_t available, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -205,6 +216,8 @@ void uniffi_mekha_ffi_fn_method_shop_set_pin(void * ptr, RustBuffer role, RustBu
 RustBuffer uniffi_mekha_ffi_fn_method_shop_settings(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
 int8_t uniffi_mekha_ffi_fn_method_shop_unlock(void * ptr, RustBuffer role, RustBuffer pin, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_func_check_lightning_address(RustBuffer address, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_func_parse_baht(RustBuffer text, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -326,6 +339,9 @@ void ffi_mekha_ffi_rust_future_free_void(int64_t handle
 );
 void ffi_mekha_ffi_rust_future_complete_void(int64_t handle, UniffiRustCallStatus *_Nonnull out_status
 );
+int16_t uniffi_mekha_ffi_checksum_func_check_lightning_address(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_func_parse_baht(void
     
 );
@@ -342,6 +358,9 @@ int16_t uniffi_mekha_ffi_checksum_method_secretstore_put(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_secretstore_get(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_secretstore_remove(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_archive_menu(void
@@ -368,6 +387,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_menus(void
 int16_t uniffi_mekha_ffi_checksum_method_shop_pin_setup(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_method_shop_remove_pin(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_method_shop_reorder_categories(void
     
 );
@@ -375,6 +397,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_save_category(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_save_menu(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_save_settings(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_set_available(void

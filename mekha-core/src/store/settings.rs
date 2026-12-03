@@ -12,6 +12,12 @@ pub struct Settings {
     pub tables_enabled: bool,
     pub pin_enabled: bool,
     pub last_backup_at: Option<String>,
+    /// Printed on receipts when set.
+    pub tax_id: Option<String>,
+    /// As `PromptPayId::parse` accepts it. Not secret: it is in every QR code the shop shows.
+    pub promptpay_id: Option<String>,
+    /// `name@domain`. Not secret either.
+    pub lightning_address: Option<String>,
 }
 
 impl Store {
@@ -29,6 +35,9 @@ impl Store {
             tables_enabled: self.setting("tables_enabled")?.as_deref() == Some("1"),
             pin_enabled: self.setting("pin_enabled")?.as_deref() == Some("1"),
             last_backup_at: self.setting("last_backup_at")?,
+            tax_id: self.setting("tax_id")?,
+            promptpay_id: self.setting("promptpay_id")?,
+            lightning_address: self.setting("ln_address")?,
         })
     }
 
@@ -43,10 +52,18 @@ impl Store {
         self.set_setting("service_charge_rate", &percent(s.pricing.service_charge))?;
         self.set_setting("tables_enabled", if s.tables_enabled { "1" } else { "0" })?;
         self.set_setting("pin_enabled", if s.pin_enabled { "1" } else { "0" })?;
-        match &s.last_backup_at {
-            Some(at) => self.set_setting("last_backup_at", at),
-            None => Ok(()),
+        if let Some(at) = &s.last_backup_at {
+            self.set_setting("last_backup_at", at)?;
         }
+        for (key, value) in [("tax_id", &s.tax_id), ("promptpay_id", &s.promptpay_id), ("ln_address", &s.lightning_address)] {
+            match value.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+                Some(v) => self.set_setting(key, v)?,
+                None => {
+                    self.conn.execute("DELETE FROM settings WHERE key = ?1", [key])?;
+                }
+            }
+        }
+        Ok(())
     }
 
     /// The next number printed under a QR code. Counts up across restarts.
@@ -105,6 +122,9 @@ mod tests {
             tables_enabled: true,
             pin_enabled: false,
             last_backup_at: Some("2026-12-03T05:00:00Z".into()),
+            tax_id: Some("0105561234567".into()),
+            promptpay_id: Some("0812345678".into()),
+            lightning_address: Some("kritta@walletofsatoshi.com".into()),
         };
         store.save_settings(&s).unwrap();
         assert_eq!(store.settings().unwrap(), s);

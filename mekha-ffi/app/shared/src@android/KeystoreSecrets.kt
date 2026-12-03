@@ -37,6 +37,10 @@ class KeystoreSecrets(context: Context) : SecretStore {
         prefs.edit().putString(key, b64(cipher.iv) + ":" + b64(sealed)).apply()
     }
 
+    override fun remove(key: String) {
+        prefs.edit().remove(key).apply()
+    }
+
     override fun get(key: String): String? {
         val (iv, sealed) = prefs.getString(key, null)?.split(':')?.takeIf { it.size == 2 } ?: return null
         val cipher = Cipher.getInstance(TRANSFORM).apply {

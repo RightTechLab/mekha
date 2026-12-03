@@ -1150,6 +1150,7 @@ internal val UniffiForeignFutureStructVoidUniffiByValue.`callStatus`: UniffiRust
 internal typealias UniffiForeignFutureCompleteVoid = mekha_ffi.cinterop.UniffiForeignFutureCompleteVoid
 internal typealias UniffiCallbackInterfaceSecretStoreMethod0 = mekha_ffi.cinterop.UniffiCallbackInterfaceSecretStoreMethod0
 internal typealias UniffiCallbackInterfaceSecretStoreMethod1 = mekha_ffi.cinterop.UniffiCallbackInterfaceSecretStoreMethod1
+internal typealias UniffiCallbackInterfaceSecretStoreMethod2 = mekha_ffi.cinterop.UniffiCallbackInterfaceSecretStoreMethod2
 internal typealias UniffiVTableCallbackInterfaceSecretStore = CPointer<mekha_ffi.cinterop.UniffiVTableCallbackInterfaceSecretStore>
 
 internal var UniffiVTableCallbackInterfaceSecretStore.`put`: UniffiCallbackInterfaceSecretStoreMethod0?
@@ -1164,6 +1165,12 @@ internal var UniffiVTableCallbackInterfaceSecretStore.`get`: UniffiCallbackInter
         pointed.`get` = value
     }
 
+internal var UniffiVTableCallbackInterfaceSecretStore.`remove`: UniffiCallbackInterfaceSecretStoreMethod2?
+    get() = pointed.`remove`
+    set(value) {
+        pointed.`remove` = value
+    }
+
 internal var UniffiVTableCallbackInterfaceSecretStore.`uniffiFree`: UniffiCallbackInterfaceFree?
     get() = pointed.`uniffiFree`
     set(value) {
@@ -1174,11 +1181,13 @@ internal var UniffiVTableCallbackInterfaceSecretStore.`uniffiFree`: UniffiCallba
 internal fun UniffiVTableCallbackInterfaceSecretStore.uniffiSetValue(other: UniffiVTableCallbackInterfaceSecretStore) {
     `put` = other.`put`
     `get` = other.`get`
+    `remove` = other.`remove`
     `uniffiFree` = other.`uniffiFree`
 }
 internal fun UniffiVTableCallbackInterfaceSecretStore.uniffiSetValue(other: UniffiVTableCallbackInterfaceSecretStoreUniffiByValue) {
     `put` = other.`put`
     `get` = other.`get`
+    `remove` = other.`remove`
     `uniffiFree` = other.`uniffiFree`
 }
 
@@ -1186,11 +1195,13 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = CValu
 internal fun UniffiVTableCallbackInterfaceSecretStoreUniffiByValue(
     `put`: UniffiCallbackInterfaceSecretStoreMethod0?,
     `get`: UniffiCallbackInterfaceSecretStoreMethod1?,
+    `remove`: UniffiCallbackInterfaceSecretStoreMethod2?,
     `uniffiFree`: UniffiCallbackInterfaceFree?,
 ): UniffiVTableCallbackInterfaceSecretStoreUniffiByValue {
     return cValue<mekha_ffi.cinterop.UniffiVTableCallbackInterfaceSecretStore> {
         this.`put` = `put`
         this.`get` = `get`
+        this.`remove` = `remove`
         this.`uniffiFree` = `uniffiFree`
     }
 }
@@ -1202,8 +1213,19 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`put`: Uniffi
 internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`get`: UniffiCallbackInterfaceSecretStoreMethod1?
     get() = useContents { `get` }
 
+internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`remove`: UniffiCallbackInterfaceSecretStoreMethod2?
+    get() = useContents { `remove` }
+
 internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`: UniffiCallbackInterfaceFree?
     get() = useContents { `uniffiFree` }
+
+
+
+
+
+
+
+
 
 
 
@@ -1360,6 +1382,15 @@ internal object UniffiLib {
         `key`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_secretstore_remove(
+        `ptr`: Pointer?,
+        `key`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_secretstore_remove(
+        `ptr`,
+        `key`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_clone_shop(
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
@@ -1451,6 +1482,15 @@ internal object UniffiLib {
         `ptr`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_shop_remove_pin(
+        `ptr`: Pointer?,
+        `role`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_remove_pin(
+        `ptr`,
+        `role`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_method_shop_reorder_categories(
         `ptr`: Pointer?,
         `ids`: RustBufferByValue,
@@ -1478,6 +1518,15 @@ internal object UniffiLib {
         `ptr`,
         `menu`,
         `groups`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_save_settings(
+        `ptr`: Pointer?,
+        `s`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_save_settings(
+        `ptr`,
+        `s`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_set_available(
@@ -1518,6 +1567,13 @@ internal object UniffiLib {
         `ptr`,
         `role`,
         `pin`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_func_check_lightning_address(
+        `address`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_func_check_lightning_address(
+        `address`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_func_parse_baht(
@@ -1924,6 +1980,9 @@ internal object UniffiLib {
         `handle`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_checksum_func_check_lightning_address(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_func_check_lightning_address(
+    )
     fun uniffi_mekha_ffi_checksum_func_parse_baht(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_func_parse_baht(
     )
@@ -1941,6 +2000,9 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_secretstore_get(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_secretstore_get(
+    )
+    fun uniffi_mekha_ffi_checksum_method_secretstore_remove(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_secretstore_remove(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_archive_menu(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_archive_menu(
@@ -1966,6 +2028,9 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_pin_setup(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_pin_setup(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_remove_pin(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_remove_pin(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_reorder_categories(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_reorder_categories(
     )
@@ -1974,6 +2039,9 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_save_menu(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_save_menu(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_save_settings(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_save_settings(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_set_available(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_available(
@@ -2098,6 +2166,27 @@ public object FfiConverterUInt: FfiConverter<UInt, Int> {
 
     override fun write(value: UInt, buf: ByteBuffer) {
         buf.putInt(value.toInt())
+    }
+}
+
+
+public object FfiConverterULong: FfiConverter<ULong, Long> {
+    override fun lift(value: Long): ULong {
+        return value.toULong()
+    }
+
+    override fun read(buf: ByteBuffer): ULong {
+        return lift(buf.getLong())
+    }
+
+    override fun lower(value: ULong): Long {
+        return value.toLong()
+    }
+
+    override fun allocationSize(value: ULong): ULong = 8UL
+
+    override fun write(value: ULong, buf: ByteBuffer) {
+        buf.putLong(value.toLong())
     }
 }
 
@@ -2313,6 +2402,18 @@ public actual open class SecretStoreImpl: Disposable, SecretStore {
         })
     }
 
+    public actual override fun `remove`(`key`: kotlin.String) {
+        callWithPointer {
+            uniffiRustCall { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_secretstore_remove(
+                    it,
+                    FfiConverterString.lower(`key`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
 
     
     
@@ -2393,6 +2494,26 @@ internal object uniffiCallbackInterfaceSecretStore {
         uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
     }
     
+    internal fun `remove`(
+        `uniffiHandle`: Long,
+        `key`: RustBufferByValue,
+        `uniffiOutReturn`: Pointer,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ) {
+        val uniffiObj = FfiConverterTypeSecretStore.handleMap.get(uniffiHandle)
+        val makeCall = { ->
+            uniffiObj.`remove`(
+                FfiConverterString.lift(`key`),
+            )
+        }
+        val writeReturn = { _: Unit ->
+            @Suppress("UNUSED_EXPRESSION")
+            uniffiOutReturn
+            Unit
+        }
+        uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+    }
+    
     internal fun uniffiFree(handle: Long) {
         FfiConverterTypeSecretStore.handleMap.remove(handle)
     }
@@ -2428,6 +2549,20 @@ internal object uniffiCallbackInterfaceSecretStore {
                 uniffiCallStatus,
             )
         } as mekha_ffi.cinterop.UniffiCallbackInterfaceSecretStoreMethod1
+        @Suppress("UNCHECKED_CAST")
+        this.`remove` = staticCFunction {
+            `uniffiHandle`: Long,
+            `key`: RustBufferByValue,
+            `uniffiOutReturn`: Pointer,
+            uniffiCallStatus: UniffiRustCallStatus,
+            ->
+            uniffiCallbackInterfaceSecretStore.`remove`(
+                `uniffiHandle`,
+                `key`,
+                `uniffiOutReturn`,
+                uniffiCallStatus,
+            )
+        } as mekha_ffi.cinterop.UniffiCallbackInterfaceSecretStoreMethod2
         this.uniffiFree = staticCFunction { handle: Long ->
             uniffiCallbackInterfaceSecretStore.uniffiFree(handle)
         }
@@ -2638,6 +2773,22 @@ public actual open class Shop: Disposable, ShopInterface {
         })
     }
 
+    /**
+     * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `removePin`(`role`: Role) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_remove_pin(
+                    it,
+                    FfiConverterTypeRole.lower(`role`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
     @Throws(MekhaException::class)
     public actual override fun `reorderCategories`(`ids`: List<kotlin.String>) {
         callWithPointer {
@@ -2675,6 +2826,22 @@ public actual open class Shop: Disposable, ShopInterface {
                     it,
                     FfiConverterTypeMenuItem.lower(`menu`),
                     FfiConverterSequenceTypeOptionGroup.lower(`groups`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    /**
+     * Saves every setting at once, after checking the PromptPay ID and Lightning Address.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `saveSettings`(`s`: ShopSettings) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_save_settings(
+                    it,
+                    FfiConverterTypeShopSettings.lower(`s`),
                     uniffiRustCallStatus,
                 )
             }
@@ -2883,6 +3050,31 @@ public object FfiConverterTypeImportReport: FfiConverterRustBuffer<ImportReport>
 
 
 
+public object FfiConverterTypeLightningCheck: FfiConverterRustBuffer<LightningCheck> {
+    override fun read(buf: ByteBuffer): LightningCheck {
+        return LightningCheck(
+            FfiConverterULong.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LightningCheck): ULong = (
+            FfiConverterULong.allocationSize(value.`minSats`) +
+            FfiConverterULong.allocationSize(value.`maxSats`) +
+            FfiConverterBoolean.allocationSize(value.`zaps`)
+    )
+
+    override fun write(value: LightningCheck, buf: ByteBuffer) {
+        FfiConverterULong.write(value.`minSats`, buf)
+        FfiConverterULong.write(value.`maxSats`, buf)
+        FfiConverterBoolean.write(value.`zaps`, buf)
+    }
+}
+
+
+
+
 public object FfiConverterTypeMenuItem: FfiConverterRustBuffer<MenuItem> {
     override fun read(buf: ByteBuffer): MenuItem {
         return MenuItem(
@@ -3058,27 +3250,39 @@ public object FfiConverterTypeShopSettings: FfiConverterRustBuffer<ShopSettings>
     override fun read(buf: ByteBuffer): ShopSettings {
         return ShopSettings(
             FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
     override fun allocationSize(value: ShopSettings): ULong = (
             FfiConverterString.allocationSize(value.`shopName`) +
+            FfiConverterOptionalString.allocationSize(value.`taxId`) +
             FfiConverterUInt.allocationSize(value.`vatBp`) +
             FfiConverterBoolean.allocationSize(value.`vatIncluded`) +
             FfiConverterUInt.allocationSize(value.`serviceChargeBp`) +
-            FfiConverterBoolean.allocationSize(value.`tablesEnabled`)
+            FfiConverterBoolean.allocationSize(value.`tablesEnabled`) +
+            FfiConverterUInt.allocationSize(value.`tableCount`) +
+            FfiConverterOptionalString.allocationSize(value.`promptpayId`) +
+            FfiConverterOptionalString.allocationSize(value.`lightningAddress`)
     )
 
     override fun write(value: ShopSettings, buf: ByteBuffer) {
         FfiConverterString.write(value.`shopName`, buf)
+        FfiConverterOptionalString.write(value.`taxId`, buf)
         FfiConverterUInt.write(value.`vatBp`, buf)
         FfiConverterBoolean.write(value.`vatIncluded`, buf)
         FfiConverterUInt.write(value.`serviceChargeBp`, buf)
         FfiConverterBoolean.write(value.`tablesEnabled`, buf)
+        FfiConverterUInt.write(value.`tableCount`, buf)
+        FfiConverterOptionalString.write(value.`promptpayId`, buf)
+        FfiConverterOptionalString.write(value.`lightningAddress`, buf)
     }
 }
 
@@ -3463,6 +3667,20 @@ public object FfiConverterSequenceTypeOptionGroup: FfiConverterRustBuffer<List<O
     }
 }
 
+
+/**
+ * Fetches what `address` accepts. Blocks on the network for up to about 15 seconds; call it off
+ * the main thread.
+ */
+@Throws(MekhaException::class)
+public actual fun `checkLightningAddress`(`address`: kotlin.String): LightningCheck {
+    return FfiConverterTypeLightningCheck.lift(uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_check_lightning_address(
+            FfiConverterString.lower(`address`),
+            uniffiRustCallStatus,
+        )
+    })
+}
 
 /**
  * "70", "69.5", "1,290.00", "฿ 45" as satang. `None` for anything that is not a non-negative amount

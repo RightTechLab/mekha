@@ -66,6 +66,12 @@ class KeychainSecrets(private val service: String = "com.pos.mekha") : SecretSto
         check(status == errSecSuccess) { "Keychain refused to store $key (OSStatus $status)" }
     }
 
+    override fun remove(key: String) {
+        val q = query(key) { _, _ -> }
+        SecItemDelete(q)
+        CFRelease(q)
+    }
+
     override fun get(key: String): String? = memScoped {
         val q = query(key) { d, _ ->
             CFDictionaryAddValue(d, kSecReturnData, kCFBooleanTrue)

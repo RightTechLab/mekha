@@ -1,0 +1,263 @@
+package com.mekha.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import com.mekha.app.ui.theme.Mekha
+import com.mekha.ffi.MekhaException
+import com.mekha.ffi.Role
+import com.mekha.ffi.Shop
+import com.mekha.ffi.ShopSettings
+import com.mekha.ffi.checkLightningAddress
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+/** Percent text ("7", "7.5") as basis points, or null. */
+fun percentToBp(text: String): UInt? {
+    val t = text.trim()
+    if (t.isEmpty() || t.count { it == '.' } > 1 || t.any { !it.isDigit() && it != '.' }) return null
+    val (whole, frac) = t.split('.').let { it[0] to it.getOrElse(1) { "" } }
+    if (frac.length > 2) return null
+    return ((whole.ifEmpty { "0" }.toUInt()) * 100u + frac.padEnd(2, '0').toUInt()).takeIf { it <= 10_000u }
+}
+
+fun bpToPercent(bp: UInt): String = if (bp % 100u == 0u) "${bp / 100u}" else "${bp / 100u}.${(bp % 100u).toString().padStart(2, '0').trimEnd('0')}"
+
+/** The settings screen's form. Text stays as typed; a valid form saves itself shortly after the last change. */
+data class SettingsForm(
+    val shopName: String,
+    val taxId: String,
+    val vatOn: Boolean,
+    val vatPercent: String,
+    val vatIncluded: Boolean,
+    val serviceOn: Boolean,
+    val servicePercent: String,
+    val tablesOn: Boolean,
+    val tableCount: Int,
+    val promptPay: String,
+    val lightning: String,
+) {
+    fun toSettings(): ShopSettings? {
+        val vat = if (vatOn) percentToBp(vatPercent) ?: return null else 0u
+        val service = if (serviceOn) percentToBp(servicePercent) ?: return null else 0u
+        return ShopSettings(shopName, taxId.ifBlank { null }, vat, vatIncluded, service, tablesOn, tableCount.toUInt(), promptPay.ifBlank { null }, lightning.ifBlank { null })
+    }
+
+    companion object {
+        fun of(s: ShopSettings) = SettingsForm(
+            s.shopName, s.taxId ?: "", s.vatBp > 0u, if (s.vatBp > 0u) bpToPercent(s.vatBp) else "7", s.vatIncluded,
+            s.serviceChargeBp > 0u, if (s.serviceChargeBp > 0u) bpToPercent(s.serviceChargeBp) else "10",
+            s.tablesEnabled, s.tableCount.toInt(), s.promptpayId ?: "", s.lightningAddress ?: "",
+        )
+    }
+}
+
+@Composable
+fun SettingsScreen(shop: Shop) {
+    var form by remember { mutableStateOf(SettingsForm.of(shop.settings())) }
+    var saved by remember { mutableStateOf(form) }
+    var status by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+    var lightningCheck by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+    var pins by remember { mutableStateOf(shop.pinSetup()) }
+    var pinFor by remember { mutableStateOf<Role?>(null) }
+
+    LaunchedEffect(form) {
+        if (form == saved) return@LaunchedEffect
+        delay(600)
+        val settings = form.toSettings() ?: return@LaunchedEffect run { status = false to "ตัวเลขเปอร์เซ็นต์ไม่ถูกต้อง" }
+        status = try {
+            shop.saveSettings(settings)
+            saved = form
+            true to "บันทึกแล้ว"
+        } catch (e: MekhaException) {
+            false to e.text
+        }
+    }
+    LaunchedEffect(saved.lightning) {
+        val address = saved.lightning
+        if (address.isBlank()) return@LaunchedEffect run { lightningCheck = null }
+        lightningCheck = true to "กำลังตรวจ…"
+        lightningCheck = try {
+            val c = withContext(Dispatchers.Default) { checkLightningAddress(address) }
+            true to "ตรวจแล้ว · รับได้ ${c.minSats}–${c.maxSats} sats" + if (c.zaps) " · ยืนยันการจ่ายอัตโนมัติผ่าน Nostr" else ""
+        } catch (e: MekhaException) {
+            false to "ตรวจไม่ผ่าน: ${e.text}"
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("ตั้งค่า", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.width(12.dp))
+            Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(MekhaIcons.lock, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurface)
+                Text(" เจ้าของร้าน", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+            }
+            Spacer(Modifier.weight(1f))
+            status?.let { (ok, text) -> Text(text, style = MaterialTheme.typography.bodyMedium, color = if (ok) Mekha.colors.success else Mekha.colors.error, modifier = Modifier.testTag("settings-status")) }
+        }
+        Row(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Group("ข้อมูลร้าน") {
+                    Field("ชื่อร้าน", form.shopName, Modifier.fillMaxWidth(), tag = "shop-name") { form = form.copy(shopName = it) }
+                    Field("เลขผู้เสียภาษี", form.taxId, Modifier.fillMaxWidth(), numeric = true, tag = "tax-id") { form = form.copy(taxId = it) }
+                }
+                Group("ภาษีและค่าบริการ") {
+                    ToggleRow("VAT", form.vatOn, "vat-on") { form = form.copy(vatOn = it) }
+                    if (form.vatOn) {
+                        Field("อัตรา VAT (%)", form.vatPercent, Modifier.width(140.dp), numeric = true, tag = "vat-percent") { form = form.copy(vatPercent = it) }
+                        Label("วิธีคิด VAT")
+                        Row {
+                            Pill("รวมในราคา", form.vatIncluded) { form = form.copy(vatIncluded = true) }
+                            Spacer(Modifier.width(8.dp))
+                            Pill("แยก", !form.vatIncluded) { form = form.copy(vatIncluded = false) }
+                        }
+                    }
+                    ToggleRow("ค่าบริการ", form.serviceOn, "service-on") { form = form.copy(serviceOn = it) }
+                    if (form.serviceOn) Field("อัตราค่าบริการ (%)", form.servicePercent, Modifier.width(140.dp), numeric = true, tag = "service-percent") { form = form.copy(servicePercent = it) }
+                }
+            }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Group("การชำระเงิน") {
+                    Field("PromptPay ID", form.promptPay, Modifier.fillMaxWidth(), numeric = true, tag = "promptpay") { form = form.copy(promptPay = it) }
+                    Field("Lightning Address", form.lightning, Modifier.fillMaxWidth(), tag = "lightning") { form = form.copy(lightning = it) }
+                    lightningCheck?.let { (ok, text) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(if (ok) MekhaIcons.check else MekhaIcons.alert, null, Modifier.size(18.dp), tint = if (ok) Mekha.colors.success else Mekha.colors.error)
+                            Text(" $text", style = MaterialTheme.typography.bodySmall, color = if (ok) Mekha.colors.success else Mekha.colors.error)
+                        }
+                    }
+                }
+                Group("ผู้ใช้และ PIN") {
+                    ActionRow("PIN เจ้าของร้าน", "ใช้เข้าตั้งค่า เมนู และยกเลิกบิล", "เปลี่ยน") { pinFor = Role.OWNER }
+                    ActionRow("PIN แคชเชียร์", if (pins.cashier) "ตั้งแล้ว · ใช้เปิดหน้าขาย" else "ยังไม่ได้ตั้ง", if (pins.cashier) "เปลี่ยน" else "ตั้ง PIN") { pinFor = Role.CASHIER }
+                    if (pins.cashier) TextAction(MekhaIcons.trash, "ลบ PIN แคชเชียร์", tint = Mekha.colors.error) {
+                        shop.removePin(Role.CASHIER); pins = shop.pinSetup(); status = true to "ลบ PIN แคชเชียร์แล้ว"
+                    }
+                }
+            }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Group("ระบบโต๊ะ") {
+                    ToggleRow("เปิดระบบโต๊ะ", form.tablesOn, "tables-on") { form = form.copy(tablesOn = it, tableCount = if (it && form.tableCount == 0) 6 else form.tableCount) }
+                    if (form.tablesOn) Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("จำนวนโต๊ะ", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+                        Stepper(form.tableCount, { form = form.copy(tableCount = (form.tableCount - 1).coerceAtLeast(0)) }, { form = form.copy(tableCount = form.tableCount + 1) })
+                    }
+                }
+            }
+        }
+    }
+    pinFor?.let { role ->
+        PinDialog(if (role == Role.OWNER) "PIN เจ้าของร้านใหม่" else "PIN แคชเชียร์", onDismiss = { pinFor = null }) { pin ->
+            shop.setPin(role, pin); pins = shop.pinSetup(); pinFor = null; status = true to "ตั้ง PIN แล้ว"
+        }
+    }
+}
+
+@Composable
+private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Label(title)
+        content()
+    }
+}
+
+@Composable
+private fun ToggleRow(label: String, on: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Switch(
+            on,
+            onChange,
+            Modifier.testTag(tag),
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                uncheckedThumbColor = Mekha.colors.inkFaint,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun ActionRow(title: String, detail: String, action: String, onClick: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        OutlineButton(MekhaIcons.key, action, onClick = onClick)
+    }
+}
+
+@Composable
+private fun Stepper(value: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        StepButton(MekhaIcons.minus, "ลดโต๊ะ", onMinus)
+        Text("$value", Modifier.width(56.dp).testTag("table-count"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        StepButton(MekhaIcons.plus, "เพิ่มโต๊ะ", onPlus)
+    }
+}
+
+@Composable
+private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+    Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, description, tint = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun PinDialog(title: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var first by remember { mutableStateOf("") }
+    var second by remember { mutableStateOf("") }
+    val valid = first.length == 6 && first.all { it.isDigit() }
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Field("PIN 6 หลัก", first, Modifier.fillMaxWidth(), numeric = true, tag = "pin-first") { first = it.filter(Char::isDigit).take(6) }
+            Field("ใส่อีกครั้ง", second, Modifier.fillMaxWidth(), numeric = true, tag = "pin-second") { second = it.filter(Char::isDigit).take(6) }
+            if (second.length == 6 && second != first) Text("PIN ไม่ตรงกัน", color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium)
+            PrimaryButton("บันทึก PIN", Modifier.fillMaxWidth(), enabled = valid && first == second) { onSave(first) }
+        }
+    }
+}

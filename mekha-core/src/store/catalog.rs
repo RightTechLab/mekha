@@ -221,6 +221,33 @@ impl Store {
         Ok(())
     }
 
+    /// Makes exactly `count` tables active, named "โต๊ะ 1" up: new ones are added (or brought
+    /// back) at the end, and the last ones are retired. Refused while a table to retire has a bill.
+    pub fn set_table_count(&mut self, count: u32) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        let active: Vec<(String, String)> = {
+            let mut st = tx.prepare("SELECT id, status FROM tables WHERE is_active = 1 ORDER BY sort_order, name")?;
+            st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?
+        };
+        let count = count as usize;
+        if let Some((_, busy)) = active.iter().skip(count).find(|(_, status)| status != "available") {
+            return Err(StoreError::Invalid(format!("a table that would be removed is {busy}")));
+        }
+        for (id, _) in active.iter().skip(count) {
+            tx.execute("UPDATE tables SET is_active = 0 WHERE id = ?1", [id])?;
+        }
+        for n in active.len()..count {
+            let id = format!("table-{}", n + 1);
+            tx.execute(
+                "INSERT INTO tables (id, name, sort_order) VALUES (?1, ?2, ?3)
+                 ON CONFLICT(id) DO UPDATE SET is_active = 1, status = 'available', current_order_id = NULL, sort_order = ?3",
+                params![id, format!("โต๊ะ {}", n + 1), n as i64],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn deactivate_table(&self, id: &str) -> Result<()> {
         self.conn.execute("UPDATE tables SET is_active = 0 WHERE id = ?1", [id])?;
         Ok(())
@@ -281,6 +308,23 @@ mod tests {
         assert_eq!(store.menu_options("m1").unwrap(), groups);
         store.set_menu_options("m1", &[]).unwrap();
         assert!(store.menu_options("m1").unwrap().is_empty());
+    }
+
+    #[test]
+    fn table_count_grows_and_shrinks_but_not_under_a_bill() {
+        let mut store = Store::open_in_memory().unwrap();
+        store.set_table_count(3).unwrap();
+        let names: Vec<String> = store.active_tables().unwrap().into_iter().map(|t| t.name).collect();
+        assert_eq!(names, ["โต๊ะ 1", "โต๊ะ 2", "โต๊ะ 3"]);
+        let mut t3 = store.active_tables().unwrap().pop().unwrap();
+        t3.status = TableStatus::Occupied;
+        store.save_table(&t3).unwrap();
+        assert!(store.set_table_count(2).is_err(), "table 3 has a bill");
+        t3.status = TableStatus::Available;
+        store.save_table(&t3).unwrap();
+        store.set_table_count(1).unwrap();
+        store.set_table_count(2).unwrap();
+        assert_eq!(store.active_tables().unwrap().len(), 2);
     }
 
     #[test]

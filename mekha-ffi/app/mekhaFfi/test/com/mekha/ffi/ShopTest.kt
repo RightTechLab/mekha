@@ -12,6 +12,7 @@ class ShopTest {
         val map = mutableMapOf<String, String>()
         override fun put(key: String, value: String) { map[key] = value }
         override fun get(key: String): String? = map[key]
+        override fun remove(key: String) { map.remove(key) }
     }
 
     private fun open(secrets: SecretStore = MemorySecrets()) = Shop.open("${tempDir()}/shop-${Random.nextLong()}.db", secrets)
@@ -19,7 +20,7 @@ class ShopTest {
     @Test
     fun aNewShopHasTheOldDefaults() {
         val s = open().settings()
-        assertEquals(ShopSettings("Mekha", 700u, true, 0u, false), s)
+        assertEquals(ShopSettings("Mekha", null, 700u, true, 0u, false, 0u, null, null), s)
     }
 
     @Test

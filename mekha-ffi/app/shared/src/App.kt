@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.mekha.app.ui.MainShell
 import com.mekha.app.ui.MenuScreen
 import com.mekha.app.ui.OwnerOnly
+import com.mekha.app.ui.SettingsScreen
 import com.mekha.app.ui.PinScreen
 import com.mekha.app.ui.Placeholder
 import com.mekha.app.ui.Tab
@@ -81,6 +82,8 @@ fun App(secrets: SecretStore) {
                 when {
                     tab == Tab.Menu && g.role == Role.OWNER -> MenuScreen(shop)
                     tab == Tab.Menu -> OwnerOnly()
+                    tab == Tab.Settings && g.role == Role.OWNER -> SettingsScreen(shop)
+                    tab == Tab.Settings -> OwnerOnly()
                     else -> Placeholder(tab)
                 }
             }

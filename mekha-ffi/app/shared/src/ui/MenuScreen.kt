@@ -110,7 +110,7 @@ class MenuManager(private val shop: Shop) {
             open(menus.first { it.id == d.id })
             message = "บันทึกแล้ว"
         } catch (e: MekhaException) {
-            message = e.message
+            message = e.text
         }
     }
 
@@ -134,7 +134,7 @@ class MenuManager(private val shop: Shop) {
             selected = name.trim()
             message = null
         } catch (e: MekhaException) {
-            message = e.message
+            message = e.text
         }
     }
 }

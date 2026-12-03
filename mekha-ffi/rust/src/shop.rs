@@ -2,7 +2,10 @@ use std::sync::{Arc, Mutex};
 
 use mekha_core::model;
 use mekha_core::pin::{PinCheck, check_pin, hash_pin};
-use mekha_core::pricing::Vat;
+use mekha_core::money::Rate;
+use mekha_core::net::{LightningAddress, LnurlClient};
+use mekha_core::pricing::{PricingSettings, Vat};
+use mekha_core::promptpay::PromptPayId;
 use mekha_core::store::Store;
 
 use crate::{MekhaError, SecretStore};
@@ -26,13 +29,37 @@ fn pin_key(role: Role) -> String {
     format!("pin.{}", model::Role::from(role).as_str())
 }
 
-#[derive(uniffi::Record)]
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
 pub struct ShopSettings {
     pub shop_name: String,
+    pub tax_id: Option<String>,
+    /// Zero turns VAT off.
     pub vat_bp: u32,
     pub vat_included: bool,
+    /// Zero turns the service charge off.
     pub service_charge_bp: u32,
     pub tables_enabled: bool,
+    pub table_count: u32,
+    pub promptpay_id: Option<String>,
+    pub lightning_address: Option<String>,
+}
+
+/// What a Lightning Address accepts, from the live check on the settings screen.
+#[derive(uniffi::Record)]
+pub struct LightningCheck {
+    pub min_sats: u64,
+    pub max_sats: u64,
+    /// Payments can be confirmed from Nostr relays (NIP-57).
+    pub zaps: bool,
+}
+
+/// Fetches what `address` accepts. Blocks on the network for up to about 15 seconds; call it off
+/// the main thread.
+#[uniffi::export]
+pub fn check_lightning_address(address: String) -> Result<LightningCheck, MekhaError> {
+    let parsed = LightningAddress::parse(&address).map_err(|e| MekhaError::Invalid { reason: e.to_string() })?;
+    let c = LnurlClient::new(&parsed).check().map_err(|e| MekhaError::Invalid { reason: e.to_string() })?;
+    Ok(LightningCheck { min_sats: c.min_sats, max_sats: c.max_sats, zaps: c.zaps })
 }
 
 /// Which PINs exist. With no owner PIN the app asks for one before anything else.
@@ -58,18 +85,64 @@ impl Shop {
     }
 
     pub fn settings(&self) -> Result<ShopSettings, MekhaError> {
-        let s = self.store.lock().unwrap().settings()?;
+        let store = self.store.lock().unwrap();
+        let s = store.settings()?;
+        let table_count = store.active_tables()?.len() as u32;
         let (vat_bp, vat_included) = match s.pricing.vat {
             Vat::Included(r) => (r.0, true),
             Vat::Excluded(r) => (r.0, false),
         };
         Ok(ShopSettings {
             shop_name: s.shop_name,
+            tax_id: s.tax_id,
             vat_bp,
             vat_included,
             service_charge_bp: s.pricing.service_charge.0,
             tables_enabled: s.tables_enabled,
+            table_count,
+            promptpay_id: s.promptpay_id,
+            lightning_address: s.lightning_address,
         })
+    }
+
+    /// Saves every setting at once, after checking the PromptPay ID and Lightning Address.
+    pub fn save_settings(&self, s: ShopSettings) -> Result<(), MekhaError> {
+        let invalid = |reason: String| MekhaError::Invalid { reason };
+        let blank = |v: &Option<String>| v.as_deref().map(str::trim).filter(|t| !t.is_empty()).map(str::to_string);
+        if s.shop_name.trim().is_empty() {
+            return Err(invalid("ใส่ชื่อร้าน".into()));
+        }
+        let promptpay_id = match blank(&s.promptpay_id) {
+            Some(text) => Some(PromptPayId::parse(&text).map(|_| text).map_err(|_| invalid("PromptPay ID ต้องเป็นเบอร์มือถือ เลข 13 หลัก หรือ e-wallet 15 หลัก".into()))?),
+            None => None,
+        };
+        let lightning_address = match blank(&s.lightning_address) {
+            Some(text) => Some(LightningAddress::parse(&text).map(|a| format!("{}@{}", a.name, a.domain)).map_err(|_| invalid("Lightning Address ต้องเป็นรูปแบบ name@domain".into()))?),
+            None => None,
+        };
+        let mut store = self.store.lock().unwrap();
+        let mut current = store.settings()?;
+        current.shop_name = s.shop_name.trim().to_string();
+        current.tax_id = blank(&s.tax_id);
+        current.pricing = PricingSettings {
+            service_charge: Rate(s.service_charge_bp),
+            vat: if s.vat_included { Vat::Included(Rate(s.vat_bp)) } else { Vat::Excluded(Rate(s.vat_bp)) },
+        };
+        current.tables_enabled = s.tables_enabled;
+        current.promptpay_id = promptpay_id;
+        current.lightning_address = lightning_address;
+        store.save_settings(&current)?;
+        store.set_table_count(s.table_count)?;
+        Ok(())
+    }
+
+    /// Removes a role's PIN. The owner's PIN cannot be removed, only changed.
+    pub fn remove_pin(&self, role: Role) -> Result<(), MekhaError> {
+        if role == Role::Owner {
+            return Err(MekhaError::Invalid { reason: "PIN เจ้าของร้านลบไม่ได้ เปลี่ยนได้อย่างเดียว".into() });
+        }
+        self.secrets.remove(pin_key(role));
+        Ok(())
     }
 
     pub fn pin_setup(&self) -> PinSetup {

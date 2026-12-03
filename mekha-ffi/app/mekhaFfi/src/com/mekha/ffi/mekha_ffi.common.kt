@@ -103,6 +103,8 @@ public object NoPointer
 
 
 
+
+
 /**
  * Implemented on the platform side with the Keychain or the Keystore.
  */
@@ -111,6 +113,8 @@ public interface SecretStore {
     public fun `put`(`key`: kotlin.String, `value`: kotlin.String)
     
     public fun `get`(`key`: kotlin.String): kotlin.String?
+    
+    public fun `remove`(`key`: kotlin.String)
     
     public companion object
 }
@@ -137,6 +141,8 @@ public expect open class SecretStoreImpl: Disposable, SecretStore {
     public override fun `put`(`key`: kotlin.String, `value`: kotlin.String)
     
     public override fun `get`(`key`: kotlin.String): kotlin.String?
+    
+    public override fun `remove`(`key`: kotlin.String)
     
 
     
@@ -177,6 +183,12 @@ public interface ShopInterface {
     
     public fun `pinSetup`(): PinSetup
     
+    /**
+     * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
+     */
+    @Throws(MekhaException::class)
+    public fun `removePin`(`role`: Role)
+    
     @Throws(MekhaException::class)
     public fun `reorderCategories`(`ids`: List<kotlin.String>)
     
@@ -188,6 +200,12 @@ public interface ShopInterface {
      */
     @Throws(MekhaException::class)
     public fun `saveMenu`(`menu`: MenuItem, `groups`: List<OptionGroup>)
+    
+    /**
+     * Saves every setting at once, after checking the PromptPay ID and Lightning Address.
+     */
+    @Throws(MekhaException::class)
+    public fun `saveSettings`(`s`: ShopSettings)
     
     @Throws(MekhaException::class)
     public fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean)
@@ -255,6 +273,12 @@ public expect open class Shop: Disposable, ShopInterface {
     
     public override fun `pinSetup`(): PinSetup
     
+    /**
+     * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
+     */
+    @Throws(MekhaException::class)
+    public override fun `removePin`(`role`: Role)
+    
     @Throws(MekhaException::class)
     public override fun `reorderCategories`(`ids`: List<kotlin.String>)
     
@@ -266,6 +290,12 @@ public expect open class Shop: Disposable, ShopInterface {
      */
     @Throws(MekhaException::class)
     public override fun `saveMenu`(`menu`: MenuItem, `groups`: List<OptionGroup>)
+    
+    /**
+     * Saves every setting at once, after checking the PromptPay ID and Lightning Address.
+     */
+    @Throws(MekhaException::class)
+    public override fun `saveSettings`(`s`: ShopSettings)
     
     @Throws(MekhaException::class)
     public override fun `setAvailable`(`menuId`: kotlin.String, `available`: kotlin.Boolean)
@@ -332,6 +362,23 @@ public data class ImportReport (
     var `optionGroups`: kotlin.UInt, 
     var `optionItems`: kotlin.UInt, 
     var `tables`: kotlin.UInt
+) {
+    public companion object
+}
+
+
+
+/**
+ * What a Lightning Address accepts, from the live check on the settings screen.
+ */
+
+public data class LightningCheck (
+    var `minSats`: kotlin.ULong, 
+    var `maxSats`: kotlin.ULong, 
+    /**
+     * Payments can be confirmed from Nostr relays (NIP-57).
+     */
+    var `zaps`: kotlin.Boolean
 ) {
     public companion object
 }
@@ -420,10 +467,20 @@ public data class Quote (
 
 public data class ShopSettings (
     var `shopName`: kotlin.String, 
+    var `taxId`: kotlin.String?, 
+    /**
+     * Zero turns VAT off.
+     */
     var `vatBp`: kotlin.UInt, 
     var `vatIncluded`: kotlin.Boolean, 
+    /**
+     * Zero turns the service charge off.
+     */
     var `serviceChargeBp`: kotlin.UInt, 
-    var `tablesEnabled`: kotlin.Boolean
+    var `tablesEnabled`: kotlin.Boolean, 
+    var `tableCount`: kotlin.UInt, 
+    var `promptpayId`: kotlin.String?, 
+    var `lightningAddress`: kotlin.String?
 ) {
     public companion object
 }
@@ -503,6 +560,13 @@ public enum class Role {
 
 
 
+
+/**
+ * Fetches what `address` accepts. Blocks on the network for up to about 15 seconds; call it off
+ * the main thread.
+ */
+@Throws(MekhaException::class)
+public expect fun `checkLightningAddress`(`address`: kotlin.String): LightningCheck
 
 /**
  * "70", "69.5", "1,290.00", "฿ 45" as satang. `None` for anything that is not a non-negative amount
