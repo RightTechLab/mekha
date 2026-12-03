@@ -1,0 +1,266 @@
+//! The only code that talks to the network: LNURL-pay (LUD-06, LUD-16, LUD-21) and the BTC/THB
+//! rate. Every request has a deadline, so a server that hangs ends in an error the cashier sees
+//! instead of a spinner that never stops (W12). Calls block; the FFI layer runs them off the UI thread.
+
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use serde_json::Value;
+
+use crate::lightning::{InvoiceProblem, IssuedInvoice, Verified, check_invoice, read_verify, sats_for};
+use crate::money::Satang;
+
+const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+/// How long the LNURL pay parameters are reused, as in the Expo app.
+const PARAMS_TTL: Duration = Duration::from_secs(60 * 60);
+const RATE_TTL: Duration = Duration::from_secs(30);
+const COINGECKO: &str = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=thb";
+
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+pub enum NetError {
+    #[error("{0:?} is not a Lightning Address (name@domain)")]
+    BadAddress(String),
+    #[error("no answer from {0} in time")]
+    Timeout(String),
+    #[error("cannot reach {url}: {reason}")]
+    Unreachable { url: String, reason: String },
+    #[error("{url} answered HTTP {status}")]
+    Status { url: String, status: u16 },
+    #[error("unexpected answer from {url}: {reason}")]
+    BadResponse { url: String, reason: String },
+    #[error("the Lightning service refused: {0}")]
+    Refused(String),
+    #[error("{asked} sats is outside what this address accepts ({min}-{max} sats)")]
+    OutOfRange { asked: i64, min: i64, max: i64 },
+    #[error(transparent)]
+    Invoice(#[from] InvoiceProblem),
+}
+
+pub type Result<T> = std::result::Result<T, NetError>;
+
+struct Http {
+    agent: ureq::Agent,
+}
+
+impl Http {
+    fn new() -> Http {
+        Http { agent: ureq::AgentBuilder::new().timeout_connect(CONNECT_TIMEOUT).timeout(REQUEST_TIMEOUT).build() }
+    }
+
+    fn get_json(&self, url: &str) -> Result<Value> {
+        let response = self.agent.get(url).set("Accept", "application/json").call().map_err(|e| match e {
+            ureq::Error::Status(status, _) => NetError::Status { url: url.to_string(), status },
+            ureq::Error::Transport(t) if t.to_string().contains("timed out") => NetError::Timeout(url.to_string()),
+            ureq::Error::Transport(t) => NetError::Unreachable { url: url.to_string(), reason: t.to_string() },
+        })?;
+        response.into_json().map_err(|e| NetError::BadResponse { url: url.to_string(), reason: e.to_string() })
+    }
+}
+
+/// `name@domain`, as typed in settings.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LightningAddress {
+    pub name: String,
+    pub domain: String,
+}
+
+impl LightningAddress {
+    pub fn parse(text: &str) -> Result<LightningAddress> {
+        let text = text.trim().to_lowercase();
+        let bad = || NetError::BadAddress(text.clone());
+        let (name, domain) = text.split_once('@').ok_or_else(bad)?;
+        let name_ok = !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || "-_.+".contains(c));
+        let domain_ok = domain.contains('.')
+            && domain.split('.').all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'));
+        if !name_ok || !domain_ok {
+            return Err(bad());
+        }
+        Ok(LightningAddress { name: name.to_string(), domain: domain.to_string() })
+    }
+
+    pub fn lnurlp_url(&self) -> String {
+        format!("https://{}/.well-known/lnurlp/{}", self.domain, self.name)
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct PayParams {
+    callback: String,
+    min_msat: u64,
+    max_msat: u64,
+    metadata: String,
+}
+
+/// An invoice ready to show, with what is needed to record and later verify the payment.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LightningCharge {
+    pub invoice: IssuedInvoice,
+    pub verify_url: Option<String>,
+    pub amount_sat: i64,
+    pub btc_rate_thb: f64,
+}
+
+/// Asks one Lightning Address for invoices. Keeps its pay parameters for an hour, so an invoice
+/// costs one request instead of two.
+pub struct LnurlClient {
+    http: Http,
+    url: String,
+    params: Mutex<Option<(PayParams, Instant)>>,
+}
+
+impl LnurlClient {
+    pub fn new(address: &LightningAddress) -> LnurlClient {
+        LnurlClient::for_url(address.lnurlp_url())
+    }
+
+    /// For a server whose pay endpoint is `url` directly.
+    pub fn for_url(url: impl Into<String>) -> LnurlClient {
+        LnurlClient { http: Http::new(), url: url.into(), params: Mutex::new(None) }
+    }
+
+    /// Fetches the pay parameters ahead of the first payment.
+    pub fn prefetch(&self) -> Result<()> {
+        self.params(true).map(|_| ())
+    }
+
+    /// An invoice for `amount` at `btc_rate_thb`, checked before it is returned (`check_invoice`).
+    pub fn charge(&self, amount: Satang, btc_rate_thb: f64, now: i64) -> Result<LightningCharge> {
+        let amount_sat = sats_for(amount, btc_rate_thb);
+        let msat = amount_sat as u64 * 1_000;
+        let fetched_now = self.params.lock().unwrap().as_ref().is_none_or(|(_, at)| at.elapsed() >= PARAMS_TTL);
+        let params = self.params(false)?;
+        let (invoice, verify_url) = match self.invoice(&params, msat, now) {
+            Err(e) if !fetched_now && !matches!(e, NetError::OutOfRange { .. } | NetError::Invoice(_)) => {
+                // The kept callback may be stale: fetch the parameters again and retry once.
+                let fresh = self.params(true)?;
+                self.invoice(&fresh, msat, now)?
+            }
+            other => other?,
+        };
+        Ok(LightningCharge { invoice, verify_url, amount_sat, btc_rate_thb })
+    }
+
+    /// Asks a LUD-21 verify URL whether `invoice` is paid.
+    pub fn verify(&self, verify_url: &str, invoice: &IssuedInvoice) -> Result<Verified> {
+        require_https(verify_url)?;
+        let body = self.http.get_json(verify_url)?;
+        refused(&body)?;
+        Ok(read_verify(&body, invoice)?)
+    }
+
+    fn params(&self, fresh: bool) -> Result<PayParams> {
+        if !fresh
+            && let Some((p, at)) = self.params.lock().unwrap().as_ref()
+                && at.elapsed() < PARAMS_TTL {
+                    return Ok(p.clone());
+                }
+        let body = self.http.get_json(&self.url)?;
+        refused(&body)?;
+        let bad = |reason: &str| NetError::BadResponse { url: self.url.clone(), reason: reason.to_string() };
+        if body.get("tag").and_then(Value::as_str) != Some("payRequest") {
+            return Err(bad("not a payRequest"));
+        }
+        let p = PayParams {
+            callback: body.get("callback").and_then(Value::as_str).ok_or_else(|| bad("no callback"))?.to_string(),
+            min_msat: body.get("minSendable").and_then(Value::as_u64).ok_or_else(|| bad("no minSendable"))?,
+            max_msat: body.get("maxSendable").and_then(Value::as_u64).ok_or_else(|| bad("no maxSendable"))?,
+            metadata: body.get("metadata").and_then(Value::as_str).ok_or_else(|| bad("no metadata"))?.to_string(),
+        };
+        require_https(&p.callback)?;
+        *self.params.lock().unwrap() = Some((p.clone(), Instant::now()));
+        Ok(p)
+    }
+
+    fn invoice(&self, p: &PayParams, msat: u64, now: i64) -> Result<(IssuedInvoice, Option<String>)> {
+        if msat < p.min_msat || msat > p.max_msat {
+            return Err(NetError::OutOfRange {
+                asked: (msat / 1_000) as i64,
+                min: p.min_msat.div_ceil(1_000) as i64,
+                max: (p.max_msat / 1_000) as i64,
+            });
+        }
+        let sep = if p.callback.contains('?') { '&' } else { '?' };
+        let url = format!("{}{sep}amount={msat}", p.callback);
+        let body = self.http.get_json(&url)?;
+        refused(&body)?;
+        let pr = body
+            .get("pr")
+            .and_then(Value::as_str)
+            .ok_or_else(|| NetError::BadResponse { url: url.clone(), reason: "no pr".into() })?;
+        let invoice = check_invoice(pr, msat, &p.metadata, now)?;
+        let verify = body.get("verify").and_then(Value::as_str).map(str::to_string);
+        if let Some(v) = &verify {
+            require_https(v)?;
+        }
+        Ok((invoice, verify))
+    }
+}
+
+/// The BTC/THB rate from CoinGecko, reused for 30 seconds.
+pub struct RateSource {
+    http: Http,
+    url: String,
+    last: Mutex<Option<(f64, Instant)>>,
+}
+
+impl Default for RateSource {
+    fn default() -> RateSource {
+        RateSource::for_url(COINGECKO)
+    }
+}
+
+impl RateSource {
+    pub fn for_url(url: impl Into<String>) -> RateSource {
+        RateSource { http: Http::new(), url: url.into(), last: Mutex::new(None) }
+    }
+
+    /// Baht per bitcoin.
+    pub fn btc_thb(&self) -> Result<f64> {
+        if let Some((rate, at)) = *self.last.lock().unwrap()
+            && at.elapsed() < RATE_TTL {
+                return Ok(rate);
+            }
+        let body = self.http.get_json(&self.url)?;
+        let rate = body
+            .pointer("/bitcoin/thb")
+            .and_then(Value::as_f64)
+            .filter(|r| r.is_finite() && *r > 0.0)
+            .ok_or_else(|| NetError::BadResponse { url: self.url.clone(), reason: format!("no bitcoin.thb in {body}") })?;
+        *self.last.lock().unwrap() = Some((rate, Instant::now()));
+        Ok(rate)
+    }
+}
+
+/// LNURL services answer `{"status":"ERROR","reason":"..."}` with HTTP 200.
+fn refused(body: &Value) -> Result<()> {
+    if body.get("status").and_then(Value::as_str).is_some_and(|s| s.eq_ignore_ascii_case("ERROR")) {
+        let reason = body.get("reason").and_then(Value::as_str).unwrap_or("no reason given");
+        return Err(NetError::Refused(reason.to_string()));
+    }
+    Ok(())
+}
+
+/// LUD-06 callbacks must be HTTPS. Plain HTTP is allowed only to this machine, for tests.
+fn require_https(url: &str) -> Result<()> {
+    let local = url.starts_with("http://127.0.0.1") || url.starts_with("http://localhost");
+    if url.starts_with("https://") || local {
+        Ok(())
+    } else {
+        Err(NetError::BadResponse { url: url.to_string(), reason: "not https".into() })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_addresses() {
+        let a = LightningAddress::parse(" Mekha@GetAlby.com ").unwrap();
+        assert_eq!(a.lnurlp_url(), "https://getalby.com/.well-known/lnurlp/mekha");
+        for bad in ["mekha", "@getalby.com", "mekha@", "mekha@localhost", "me kha@getalby.com", "a@b..com"] {
+            assert!(LightningAddress::parse(bad).is_err(), "{bad}");
+        }
+    }
+}
