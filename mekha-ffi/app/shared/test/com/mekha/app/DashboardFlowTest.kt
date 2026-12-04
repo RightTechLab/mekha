@@ -59,7 +59,7 @@ class DashboardFlowTest {
         val qr = bill("croissant", 1u)
         shop.confirmPayment(shop.openPromptpay(qr, Target.Remaining, Role.OWNER).payments.last().id)
 
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         "123456".forEach { onNodeWithText(it.toString()).performClick() }
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ภาพรวม").assertExists() }.isSuccess }
         onNodeWithText("ภาพรวม").performClick()

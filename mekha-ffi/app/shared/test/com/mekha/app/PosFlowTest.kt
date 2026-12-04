@@ -47,7 +47,7 @@ class PosFlowTest {
         shop.saveMenu(MenuItem("latte", "ลาเต้", 7000, "กาแฟ", null, true, 1), listOf(size))
         shop.saveMenu(MenuItem("off", "มอคค่า", 8000, "กาแฟ", null, false, 2), emptyList())
 
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         "222222".forEach { onNodeWithText(it.toString()).performClick() }
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("อเมริกาโน่").assertExists() }.isSuccess }
         onNodeWithText("มอคค่า").assertDoesNotExist()

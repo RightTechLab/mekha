@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.mekha.app.LocalFiles
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.MekhaException
 import com.mekha.ffi.Role
@@ -88,13 +89,16 @@ data class SettingsForm(
 }
 
 @Composable
-fun SettingsScreen(shop: Shop) {
+fun SettingsScreen(shop: Shop, onReset: () -> Unit) {
+    val files = LocalFiles.current
     var form by remember { mutableStateOf(SettingsForm.of(shop.settings())) }
     var saved by remember { mutableStateOf(form) }
     var status by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var lightningCheck by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var pins by remember { mutableStateOf(shop.pinSetup()) }
     var pinFor by remember { mutableStateOf<Role?>(null) }
+    var reporting by remember { mutableStateOf(false) }
+    val say: (Boolean, String) -> Unit = { ok, text -> status = ok to text }
 
     LaunchedEffect(form) {
         if (form == saved) return@LaunchedEffect
@@ -152,6 +156,7 @@ fun SettingsScreen(shop: Shop) {
                     Text(" $text", style = MaterialTheme.typography.bodySmall, color = if (ok) Mekha.colors.success else Mekha.colors.error)
                 }
             }
+            ActionRow("รายงาน Lightning", "sats, เรทที่ใช้, เวลาชำระ ต่อบิล", "รายงาน", MekhaIcons.download, "lightning-report") { reporting = true }
         }
     }
     val users: @Composable () -> Unit = {
@@ -187,7 +192,9 @@ fun SettingsScreen(shop: Shop) {
         }
         // Tablet: three columns of cards. Phone: the same cards in one scrolling column.
         BoxWithConstraints(Modifier.fillMaxSize().padding(start = if (phone) 16.dp else 24.dp, end = if (phone) 16.dp else 24.dp, bottom = 24.dp)) {
-            val columns = listOf(listOf(shopInfo, taxes), listOf(payments, users), listOf(tables))
+            val data: @Composable () -> Unit = { DataGroup(shop, files, say, onReset) }
+            val danger: @Composable () -> Unit = { DangerGroup(shop, say, onReset) }
+            val columns = listOf(listOf(shopInfo, taxes), listOf(payments, users), listOf(tables, data, danger))
             if (maxWidth < PhoneWidth) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 columns.flatten().forEach { it() }
             } else Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -198,6 +205,7 @@ fun SettingsScreen(shop: Shop) {
         }
     }
     }
+    if (reporting) LightningReportDialog(shop, files, say) { reporting = false }
     pinFor?.let { role ->
         PinDialog(if (role == Role.OWNER) "PIN เจ้าของร้านใหม่" else "PIN แคชเชียร์", onDismiss = { pinFor = null }) { pin ->
             shop.setPin(role, pin); pins = shop.pinSetup(); pinFor = null; status = true to "ตั้ง PIN แล้ว"
@@ -206,7 +214,7 @@ fun SettingsScreen(shop: Shop) {
 }
 
 @Composable
-private fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -235,13 +243,13 @@ private fun ToggleRow(label: String, on: Boolean, tag: String, onChange: (Boolea
 }
 
 @Composable
-private fun ActionRow(title: String, detail: String, action: String, onClick: () -> Unit) {
+internal fun ActionRow(title: String, detail: String, action: String, icon: androidx.compose.ui.graphics.vector.ImageVector = MekhaIcons.key, tag: String? = null, onClick: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        OutlineButton(MekhaIcons.key, action, onClick = onClick)
+        OutlineButton(icon, action, if (tag == null) Modifier else Modifier.testTag(tag), onClick = onClick)
     }
 }
 

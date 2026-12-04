@@ -1217,6 +1217,9 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_shop_backup_now() != 6038.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_backups() != 28679.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_bill() != 31752.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
@@ -1245,9 +1248,6 @@ internal object IntegrityCheckingUniffiLib : Library {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_import_menu_json() != 40220.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
-        if (uniffi_mekha_ffi_checksum_method_shop_last_backup() != 3493.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_lightning_report_csv() != 61877.toShort()) {
@@ -1401,6 +1401,9 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_shop_backup_now(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_backups(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_bill(
     ): Short
     @JvmStatic
@@ -1429,9 +1432,6 @@ internal object IntegrityCheckingUniffiLib : Library {
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_import_menu_json(
-    ): Short
-    @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_method_shop_last_backup(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_lightning_report_csv(
@@ -1644,6 +1644,12 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_backups(
+        `ptr`: Pointer?,
+        `dir`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_bill(
         `ptr`: Pointer?,
         `orderId`: RustBufferByValue,
@@ -1704,12 +1710,6 @@ internal object UniffiLib : Library {
     external fun uniffi_mekha_ffi_fn_method_shop_import_menu_json(
         `ptr`: Pointer?,
         `json`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): RustBufferByValue
-    @JvmStatic
-    external fun uniffi_mekha_ffi_fn_method_shop_last_backup(
-        `ptr`: Pointer?,
-        `dir`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
@@ -2929,6 +2929,21 @@ public actual open class Shop: Disposable, ShopInterface {
         })
     }
 
+    /**
+     * The backups in `dir`, newest first.
+     */
+    public actual override fun `backups`(`dir`: kotlin.String): List<BackupFile> {
+        return FfiConverterSequenceTypeBackupFile.lift(callWithPointer {
+            uniffiRustCall { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_backups(
+                    it,
+                    FfiConverterString.lower(`dir`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
     @Throws(MekhaException::class)
     public actual override fun `bill`(`orderId`: kotlin.String): BillView {
         return FfiConverterTypeBillView.lift(callWithPointer {
@@ -3069,21 +3084,6 @@ public actual open class Shop: Disposable, ShopInterface {
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_import_menu_json(
                     it,
                     FfiConverterString.lower(`json`),
-                    uniffiRustCallStatus,
-                )
-            }
-        })
-    }
-
-    /**
-     * Bangkok "YYYY-MM-DD HH:MM" of the newest backup in `dir`.
-     */
-    public actual override fun `lastBackup`(`dir`: kotlin.String): kotlin.String? {
-        return FfiConverterOptionalString.lift(callWithPointer {
-            uniffiRustCall { uniffiRustCallStatus ->
-                UniffiLib.uniffi_mekha_ffi_fn_method_shop_last_backup(
-                    it,
-                    FfiConverterString.lower(`dir`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3644,6 +3644,28 @@ public object FfiConverterTypeAuditView: FfiConverterRustBuffer<AuditView> {
         FfiConverterString.write(value.`action`, buf)
         FfiConverterOptionalTypeRole.write(value.`by`, buf)
         FfiConverterOptionalString.write(value.`reason`, buf)
+        FfiConverterString.write(value.`at`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeBackupFile: FfiConverterRustBuffer<BackupFile> {
+    override fun read(buf: ByteBuffer): BackupFile {
+        return BackupFile(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BackupFile): ULong = (
+            FfiConverterString.allocationSize(value.`path`) +
+            FfiConverterString.allocationSize(value.`at`)
+    )
+
+    override fun write(value: BackupFile, buf: ByteBuffer) {
+        FfiConverterString.write(value.`path`, buf)
         FfiConverterString.write(value.`at`, buf)
     }
 }
@@ -5197,6 +5219,31 @@ public object FfiConverterSequenceTypeAuditView: FfiConverterRustBuffer<List<Aud
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAuditView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeBackupFile: FfiConverterRustBuffer<List<BackupFile>> {
+    override fun read(buf: ByteBuffer): List<BackupFile> {
+        val len = buf.getInt()
+        return List<BackupFile>(len) {
+            FfiConverterTypeBackupFile.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BackupFile>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeBackupFile.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BackupFile>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBackupFile.write(it, buf)
         }
     }
 }

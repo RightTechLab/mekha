@@ -12,6 +12,13 @@ use mekha_core::store::TransactionFilter;
 use crate::history::{Period, range, today};
 use crate::{MekhaError, Role, Shop};
 
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct BackupFile {
+    pub path: String,
+    /// Bangkok `YYYY-MM-DD HH:MM`.
+    pub at: String,
+}
+
 /// Backups kept in the app's own folder; older ones are deleted.
 const KEEP: usize = 7;
 
@@ -143,9 +150,13 @@ impl Shop {
         self.auto_backup_at(&dir, now_ms())
     }
 
-    /// Bangkok "YYYY-MM-DD HH:MM" of the newest backup in `dir`.
-    pub fn last_backup(&self, dir: String) -> Option<String> {
-        backups(Path::new(&dir)).last().and_then(|p| when(p))
+    /// The backups in `dir`, newest first.
+    pub fn backups(&self, dir: String) -> Vec<BackupFile> {
+        backups(Path::new(&dir))
+            .into_iter()
+            .rev()
+            .filter_map(|p| Some(BackupFile { at: when(&p)?, path: p.to_string_lossy().into() }))
+            .collect()
     }
 
     /// Replaces the shop with the backup at `path`, after backing up what is here now into
@@ -233,7 +244,8 @@ mod tests {
         }
         let kept = backups(Path::new(&bdir));
         assert_eq!(kept.len(), KEEP);
-        assert_eq!(shop.last_backup(bdir.clone()).as_deref(), Some("2025-12-13 09:00"));
+        let listed = shop.backups(bdir.clone());
+        assert_eq!((listed.len(), listed[0].at.as_str()), (KEEP, "2025-12-13 09:00"), "newest first");
         assert!(kept[0].to_string_lossy().contains("2025-12-07"), "the oldest went first: {kept:?}");
     }
 

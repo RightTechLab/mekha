@@ -27,7 +27,7 @@ class PinFlowTest {
     fun firstRunSetsTheOwnerPinThenLocksAndUnlocks() = runComposeUiTest {
         AppDirs.data = "${AppDirs.data}/pinflow-${Random.nextLong()}".also { makeDir(it) }
         val secrets = MemorySecrets()
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         fun type(pin: String) { pin.forEach { onNodeWithText(it.toString()).performClick() }; waitForIdle() }
 
         onNodeWithText("ตั้ง PIN เจ้าของร้าน").assertExists()

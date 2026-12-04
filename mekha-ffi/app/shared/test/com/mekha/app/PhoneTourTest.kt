@@ -47,7 +47,7 @@ class PhoneTourTest {
         shop.saveMenu(MenuItem("croissant", "ครัวซองต์เนยสด", 6000, null, null, true, 1), emptyList())
         shop.saveMenu(MenuItem("kaprao", "ข้าวกะเพราไก่", 7000, null, null, true, 2), emptyList())
 
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         step("1-pin") {}
         "123456".forEach { onNodeWithText(it.toString()).performClick() }
         waitForIdle()

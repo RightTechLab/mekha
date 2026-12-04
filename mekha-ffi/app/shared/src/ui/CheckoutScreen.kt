@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.mekha.app.LocalFiles
+import com.mekha.app.Paper
 import com.mekha.app.ui.theme.DisplayFamily
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.BillView
@@ -195,7 +197,8 @@ fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, 
     // Every open invoice is watched, not only the one on screen, so a share paid in the background still lands.
     c.pendings.filter { it.method == "lightning" }.forEach { p -> key(p.id) { LaunchedEffect(p.id) { c.watch(p) } } }
     if (c.bill.status == "paid") {
-        PaySuccess(c.bill, c.changeGiven, onDone)
+        val files = LocalFiles.current
+        PaySuccess(c.bill, c.changeGiven, onDone) { id -> files.sharePdf(shop.receiptHtml(id), "receipt-${c.bill.orderId.take(8)}", Paper.Receipt) }
         return
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -739,7 +742,7 @@ private fun DiscountDialog(current: DiscountInput?, onDismiss: () -> Unit, onSav
 
 /** Design T09: the paid amount large, the change for a cash bill, and a way to the next bill. */
 @Composable
-private fun PaySuccess(bill: BillView, change: Long?, onDone: () -> Unit) {
+private fun PaySuccess(bill: BillView, change: Long?, onDone: () -> Unit, onReceipt: (paymentId: String) -> Unit) {
     val paid = bill.payments.filter { it.status == "completed" }
     Box(Modifier.fillMaxSize().background(Mekha.colors.nebulaBrush)) {
         Stars(Mekha.colors.star, Modifier.fillMaxSize())
@@ -777,6 +780,7 @@ private fun PaySuccess(bill: BillView, change: Long?, onDone: () -> Unit) {
                 if (bill.vatSatang > 0) MoneyRow("VAT" + if (bill.vatIncluded) " (รวม)" else "", baht(bill.vatSatang, decimals = true))
                 Spacer(Modifier.height(16.dp))
                 PrimaryButton("เริ่มบิลใหม่", Modifier.fillMaxWidth().testTag("new-bill"), onClick = onDone)
+                paid.lastOrNull()?.let { last -> OutlineButton(MekhaIcons.receipt, "พิมพ์ใบเสร็จ", Modifier.fillMaxWidth().testTag("print-receipt")) { onReceipt(last.id) } }
             }
         }
         }

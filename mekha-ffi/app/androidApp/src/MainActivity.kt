@@ -12,6 +12,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         AppDirs.data = filesDir.absolutePath
         val secrets = KeystoreSecrets(applicationContext)
-        setContent { App(secrets) }
+        val files = AndroidFiles(this)
+        setContent { App(secrets, files) }
     }
 }

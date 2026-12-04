@@ -37,7 +37,7 @@ class CheckoutFlowTest {
         shop.saveSettings(shop.settings().copy(serviceChargeBp = 500u, promptpayId = "0812345678"))
         shop.saveMenu(MenuItem("latte", "ลาเต้", 8500, null, null, true, 0), emptyList())
 
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         "123456".forEach { onNodeWithText(it.toString()).performClick() }
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ลาเต้").assertExists() }.isSuccess }
 

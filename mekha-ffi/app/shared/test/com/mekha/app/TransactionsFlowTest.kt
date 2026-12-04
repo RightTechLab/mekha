@@ -64,7 +64,7 @@ class TransactionsFlowTest {
         val parked = bill(1u)
         shop.openPromptpay(parked, Target.Remaining, Role.CASHIER)
 
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         "111111".forEach { onNodeWithText(it.toString()).performClick() }
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ธุรกรรม").assertExists() }.isSuccess }
         onNodeWithText("ธุรกรรม").performClick()

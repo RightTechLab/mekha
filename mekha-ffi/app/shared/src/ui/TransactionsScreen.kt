@@ -41,6 +41,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.mekha.app.LocalFiles
+import com.mekha.app.Paper
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.AuditView
 import com.mekha.ffi.History
@@ -98,6 +100,8 @@ class Ledger(private val shop: Shop, private val role: Role) {
 @Composable
 fun TransactionsScreen(shop: Shop, role: Role, onOpenBill: (String) -> Unit) {
     val l = remember { Ledger(shop, role) }
+    val files = LocalFiles.current
+    val receipt: (HistoryRow) -> Unit = { r -> files.sharePdf(shop.receiptHtml(r.id), "receipt-" + (r.serial?.toString()?.padStart(4, '0') ?: r.id.take(8)), Paper.Receipt) }
     var voiding by remember { mutableStateOf<HistoryRow?>(null) }
     var phone by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -131,12 +135,12 @@ fun TransactionsScreen(shop: Shop, role: Role, onOpenBill: (String) -> Unit) {
                         items(l.history.rows, key = { it.id }) { r -> Line(r, r.id == l.selectedId, compact, phone) { l.select(r) } }
                     }
                 }
-                if (!phone) Detail(l.selected, l.audit, Modifier.width(if (compact) 300.dp else 340.dp).fillMaxHeight(), onVoid = { voiding = it }, onOpenBill = onOpenBill)
+                if (!phone) Detail(l.selected, l.audit, Modifier.width(if (compact) 300.dp else 340.dp).fillMaxHeight(), onVoid = { voiding = it }, onOpenBill = onOpenBill, onReceipt = receipt)
             }
         }
     }
     if (phone && l.selected != null) Sheet(onDismiss = { l.selectedId = null }) {
-        Detail(l.selected, l.audit, Modifier.fillMaxSize(), onVoid = { voiding = it }, onOpenBill = onOpenBill)
+        Detail(l.selected, l.audit, Modifier.fillMaxSize(), onVoid = { voiding = it }, onOpenBill = onOpenBill, onReceipt = receipt)
     }
     voiding?.let { row -> VoidDialog(row, needsPin = role == Role.CASHIER, onDismiss = { voiding = null }) { reason, pin -> l.void(row.orderId!!, reason, pin).also { if (it == null) voiding = null } } }
 }
@@ -289,7 +293,7 @@ private fun Line(r: HistoryRow, selected: Boolean, compact: Boolean, phone: Bool
 }
 
 @Composable
-private fun Detail(r: HistoryRow?, audit: List<AuditView>, modifier: Modifier, onVoid: (HistoryRow) -> Unit, onOpenBill: (String) -> Unit) {
+private fun Detail(r: HistoryRow?, audit: List<AuditView>, modifier: Modifier, onVoid: (HistoryRow) -> Unit, onOpenBill: (String) -> Unit, onReceipt: (HistoryRow) -> Unit) {
     Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (r == null) {
             Empty("แตะรายการเพื่อดูรายละเอียด")
@@ -318,6 +322,7 @@ private fun Detail(r: HistoryRow?, audit: List<AuditView>, modifier: Modifier, o
             if (qr != null) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Qr(qr, Modifier.size(180.dp).testTag("history-qr")) }
         }
         val orderId = r.orderId
+        if (r.status == "completed") OutlineButton(MekhaIcons.receipt, "ใบเสร็จ", Modifier.fillMaxWidth().testTag("receipt")) { onReceipt(r) }
         if (orderId != null && r.status == "pending") OutlineButton(MekhaIcons.right, "เปิดบิลนี้เก็บเงินต่อ", Modifier.fillMaxWidth().testTag("open-from-history")) { onOpenBill(orderId) }
         if (orderId != null && (r.status == "completed" || r.status == "pending")) {
             Row(

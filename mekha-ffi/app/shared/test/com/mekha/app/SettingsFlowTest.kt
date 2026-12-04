@@ -32,7 +32,7 @@ class SettingsFlowTest {
         val dir = "${platformDataDir()}/settingsflow-${Random.nextLong()}".also { makeDir(it) }
         AppDirs.data = dir
         val secrets = MemorySecrets()
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         fun type(pin: String) { pin.forEach { onNodeWithText(it.toString()).performClick() }; waitForIdle() }
         fun saved() = waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("บันทึกแล้ว").assertExists() }.isSuccess }
         type("123456"); type("123456")

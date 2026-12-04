@@ -36,6 +36,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.mekha.app.LocalFiles
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.Dashboard
 import com.mekha.ffi.Period
@@ -88,6 +89,15 @@ fun DashboardScreen(shop: Shop) {
     var period by remember { mutableStateOf<Period>(Period.Today) }
     var methods by remember { mutableStateOf(emptySet<String>()) }
     val d = remember(period, methods) { shop.dashboard(period, methods.toList()) }
+    val files = LocalFiles.current
+    val title: @Composable (Boolean) -> Unit = { phone ->
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("ภาพรวม", Modifier.weight(1f), style = if (phone) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            OutlineButton(MekhaIcons.download, "Export CSV", Modifier.testTag("export-csv")) {
+                files.share(exportFile("mekha-${d.from}-${d.to}.csv", shop.transactionsCsv(period, methods.toList())))
+            }
+        }
+    }
     val days = (period as? Period.LastDays)?.days?.toInt() ?: 1
     fun toggle(m: String?) {
         methods = when {
@@ -108,7 +118,7 @@ fun DashboardScreen(shop: Shop) {
         }
         if (phone) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("ภาพรวม", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                title(true)
                 filters()
                 Row(Modifier.fillMaxWidth().height(112.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Sales(d, days, Modifier.weight(1f), phone = true)
@@ -120,7 +130,7 @@ fun DashboardScreen(shop: Shop) {
             }
         } else {
             Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("ภาพรวม", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+                title(false)
                 filters()
                 Row(Modifier.fillMaxWidth().height(156.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Sales(d, days, Modifier.weight(1f), phone = false)

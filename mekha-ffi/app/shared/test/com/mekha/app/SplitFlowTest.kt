@@ -41,7 +41,7 @@ class SplitFlowTest {
         shop.saveSettings(shop.settings().copy(promptpayId = "0812345678", tablesEnabled = tables, tableCount = if (tables) 2u else 0u))
         shop.saveMenu(MenuItem("latte", "ลาเต้", 8500, null, null, true, 0), emptyList())
         shop.saveMenu(MenuItem("croissant", "ครัวซองต์", 6000, null, null, true, 1), emptyList())
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         "123456".forEach { onNodeWithText(it.toString()).performClick() }
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag("menu-ลาเต้").assertExists() }.isSuccess }
         return shop to secrets

@@ -2,6 +2,8 @@ package com.mekha.app
 
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,11 +43,12 @@ private fun lockedGate(shop: Shop): Gate {
 }
 
 @Composable
-fun App(secrets: SecretStore) {
+fun App(secrets: SecretStore, files: Files) {
     val shop = remember { Shop.open("${AppDirs.data}/mekha.db", secrets) }
-    val shopName = remember { shop.settings().shopName }
     var gate by remember { mutableStateOf(lockedGate(shop)) }
-    MekhaTheme {
+    val shopName = remember(gate) { shop.settings().shopName }
+    LaunchedEffect(Unit) { runCatching { shop.autoBackup(AppDirs.backups) } }
+    CompositionLocalProvider(LocalFiles provides files) { MekhaTheme {
         when (val g = gate) {
             is Gate.CreateOwnerPin -> PinScreen(
                 shopName = shopName,
@@ -94,9 +97,10 @@ fun App(secrets: SecretStore) {
                     Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
                     Tab.Menu -> if (owner) MenuScreen(shop) else OwnerOnly()
                     Tab.Overview -> if (owner) DashboardScreen(shop) else OwnerOnly()
-                    Tab.Settings -> if (owner) SettingsScreen(shop) else OwnerOnly()
+                    Tab.Settings -> if (owner) SettingsScreen(shop, onReset = { gate = lockedGate(shop) }) else OwnerOnly()
                 }
             }
         }
+    }
     }
 }

@@ -189,6 +189,11 @@ public interface ShopInterface {
     @Throws(MekhaException::class)
     public fun `backupNow`(`dir`: kotlin.String): kotlin.String
     
+    /**
+     * The backups in `dir`, newest first.
+     */
+    public fun `backups`(`dir`: kotlin.String): List<BackupFile>
+    
     @Throws(MekhaException::class)
     public fun `bill`(`orderId`: kotlin.String): BillView
     
@@ -231,11 +236,6 @@ public interface ShopInterface {
     
     @Throws(MekhaException::class)
     public fun `importMenuJson`(`json`: kotlin.String): ImportReport
-    
-    /**
-     * Bangkok "YYYY-MM-DD HH:MM" of the newest backup in `dir`.
-     */
-    public fun `lastBackup`(`dir`: kotlin.String): kotlin.String?
     
     /**
      * Completed Lightning payments of the period, as CSV.
@@ -452,6 +452,11 @@ public expect open class Shop: Disposable, ShopInterface {
     @Throws(MekhaException::class)
     public override fun `backupNow`(`dir`: kotlin.String): kotlin.String
     
+    /**
+     * The backups in `dir`, newest first.
+     */
+    public override fun `backups`(`dir`: kotlin.String): List<BackupFile>
+    
     @Throws(MekhaException::class)
     public override fun `bill`(`orderId`: kotlin.String): BillView
     
@@ -494,11 +499,6 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `importMenuJson`(`json`: kotlin.String): ImportReport
-    
-    /**
-     * Bangkok "YYYY-MM-DD HH:MM" of the newest backup in `dir`.
-     */
-    public override fun `lastBackup`(`dir`: kotlin.String): kotlin.String?
     
     /**
      * Completed Lightning payments of the period, as CSV.
@@ -684,6 +684,19 @@ public data class AuditView (
     var `action`: kotlin.String, 
     var `by`: Role?, 
     var `reason`: kotlin.String?, 
+    /**
+     * Bangkok `YYYY-MM-DD HH:MM`.
+     */
+    var `at`: kotlin.String
+) {
+    public companion object
+}
+
+
+
+
+public data class BackupFile (
+    var `path`: kotlin.String, 
     /**
      * Bangkok `YYYY-MM-DD HH:MM`.
      */
@@ -1307,6 +1320,8 @@ public sealed class Target {
     }
     
 }
+
+
 
 
 

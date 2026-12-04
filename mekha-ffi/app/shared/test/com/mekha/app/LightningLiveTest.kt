@@ -39,7 +39,7 @@ class LightningLiveTest {
         shop.saveSettings(shop.settings().copy(vatBp = 0u, lightningAddress = address))
         shop.saveMenu(MenuItem("water", "น้ำเปล่า", 100, null, null, true, 0), emptyList())
 
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         "123456".forEach { onNodeWithText(it.toString()).performClick() }
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag("menu-น้ำเปล่า").assertExists() }.isSuccess }
         val order = shop.cart(null).orderId

@@ -197,6 +197,8 @@ void uniffi_mekha_ffi_fn_method_shop_back_to_cart(void * ptr, RustBuffer orderId
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_backup_now(void * ptr, RustBuffer dir, UniffiRustCallStatus *_Nonnull out_status
 );
+RustBuffer uniffi_mekha_ffi_fn_method_shop_backups(void * ptr, RustBuffer dir, UniffiRustCallStatus *_Nonnull out_status
+);
 RustBuffer uniffi_mekha_ffi_fn_method_shop_bill(void * ptr, RustBuffer orderId, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_cancel_payment(void * ptr, RustBuffer paymentId, UniffiRustCallStatus *_Nonnull out_status
@@ -216,8 +218,6 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_export_menu_json(void * ptr, int8_t w
 RustBuffer uniffi_mekha_ffi_fn_method_shop_history(void * ptr, RustBuffer period, RustBuffer methods, int8_t includeVoided, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_import_menu_json(void * ptr, RustBuffer json, UniffiRustCallStatus *_Nonnull out_status
-);
-RustBuffer uniffi_mekha_ffi_fn_method_shop_last_backup(void * ptr, RustBuffer dir, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_lightning_report_csv(void * ptr, RustBuffer period, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -461,6 +461,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_back_to_cart(void
 int16_t uniffi_mekha_ffi_checksum_method_shop_backup_now(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_method_shop_backups(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_method_shop_bill(void
     
 );
@@ -489,9 +492,6 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_history(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_import_menu_json(void
-    
-);
-int16_t uniffi_mekha_ffi_checksum_method_shop_last_backup(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_lightning_report_csv(void

@@ -31,7 +31,7 @@ class MenuFlowTest {
         val dir = "${platformDataDir()}/menuflow-${Random.nextLong()}".also { makeDir(it) }
         AppDirs.data = dir
         val secrets = MemorySecrets()
-        setContent { App(secrets) }
+        setContent { App(secrets, FakeFiles()) }
         fun type(pin: String) { pin.forEach { onNodeWithText(it.toString()).performClick() }; waitForIdle() }
         type("123456"); type("123456")
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ตะกร้า").assertExists() }.isSuccess }
