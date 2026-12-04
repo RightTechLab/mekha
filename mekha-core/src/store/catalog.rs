@@ -35,6 +35,7 @@ fn menu(r: &Row) -> rusqlite::Result<Menu> {
 
 impl Store {
     /// What the till offers: menus on sale, by category, then sort order, then name.
+    /// In the owner's category order, then each category's own order. Menus without a category come last.
     pub fn menus_on_sale(&self) -> Result<Vec<Menu>> {
         self.menus_where("is_active = 1 AND archived = 0")
     }
@@ -46,7 +47,10 @@ impl Store {
 
     fn menus_where(&self, condition: &str) -> Result<Vec<Menu>> {
         let mut st = self.conn.prepare(&format!(
-            "SELECT {MENU_COLUMNS} FROM menus WHERE {condition} ORDER BY category ASC, sort_order, name"
+            "SELECT {MENU_COLUMNS} FROM menus WHERE {condition}
+             ORDER BY (SELECT c.sort_order FROM categories c WHERE lower(c.name) = lower(TRIM(menus.category))) IS NULL,
+                      (SELECT c.sort_order FROM categories c WHERE lower(c.name) = lower(TRIM(menus.category))),
+                      category, sort_order, name"
         ))?;
         Ok(st.query_map([], menu)?.collect::<rusqlite::Result<_>>()?)
     }
@@ -289,6 +293,20 @@ mod tests {
             sort_order: 0,
             created_at: String::new(),
         }
+    }
+
+    #[test]
+    fn the_till_follows_the_owners_category_order() {
+        let mut store = Store::open_in_memory().unwrap();
+        for (id, name, cat) in [("m1", "ลาเต้", Some("กาแฟ")), ("m2", "ครัวซองต์", Some("ขนม")), ("m3", "น้ำเปล่า", None), ("m4", "อเมริกาโน่", Some("กาแฟ"))] {
+            store.save_menu(&Menu { id: id.into(), name: name.into(), category: cat.map(Into::into), ..latte() }).unwrap();
+        }
+        let names = |s: &Store| s.menus_on_sale().unwrap().into_iter().map(|m| m.name).collect::<Vec<_>>();
+        assert_eq!(names(&store), ["ลาเต้", "อเมริกาโน่", "ครัวซองต์", "น้ำเปล่า"], "กาแฟ was made first; no category goes last");
+        let ids: Vec<String> = store.categories().unwrap().into_iter().rev().map(|c| c.id).collect();
+        store.reorder_categories(&ids).unwrap();
+        assert_eq!(store.categories().unwrap().iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["ขนม", "กาแฟ"]);
+        assert_eq!(names(&store), ["ครัวซองต์", "ลาเต้", "อเมริกาโน่", "น้ำเปล่า"]);
     }
 
     #[test]

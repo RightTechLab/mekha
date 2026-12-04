@@ -35,6 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.key
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.platform.LocalDensity
 import com.mekha.app.shrinkPhoto
 import com.mekha.app.photoUrl
 import com.mekha.app.LocalFiles
@@ -121,6 +127,11 @@ class MenuManager(private val shop: Shop) {
         }
     }
 
+    fun reorder(order: List<Category>) {
+        try { shop.reorderCategories(order.map { it.id }) } catch (e: MekhaException) { message = e.text }
+        reload()
+    }
+
     fun setAvailable(m: MenuItem, on: Boolean) {
         shop.setAvailable(m.id, on)
         reload()
@@ -182,14 +193,7 @@ fun MenuScreen(shop: Shop) {
         Row(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Panel(Modifier.width(if (compact) 180.dp else 220.dp)) {
                 PanelHeader("หมวดหมู่", null)
-                m.categories.forEach { c ->
-                    val count = m.menus.count { it.category == c.name }
-                    ListRow(selected = c.name == m.selected, onClick = { m.selected = c.name; m.draft = null }) {
-                        Icon(MekhaIcons.grip, null, Modifier.size(18.dp), tint = Mekha.colors.inkFaint)
-                        Text(c.name, Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-                        Text("$count", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
-                    }
-                }
+                CategoryRows(m)
                 TextAction(MekhaIcons.plus, "เพิ่มหมวด") { addingCategory = true }
             }
             Panel(Modifier.weight(1f)) {
@@ -227,6 +231,47 @@ fun MenuScreen(shop: Shop) {
     if (confirmDelete) ConfirmDialog("ลบเมนู ${m.draft?.name}?", "บิลเก่ายังเห็นเมนูนี้ตามเดิม", "ลบเมนู", onDismiss = { confirmDelete = false }) {
         m.delete(); confirmDelete = false
     }
+}
+
+/** Design T13: drag a category by its grip to reorder; the till follows the new order. */
+@Composable
+private fun CategoryRows(m: MenuManager) {
+    var order by remember(m.categories) { mutableStateOf(m.categories) }
+    var dragging by remember { mutableStateOf<String?>(null) }
+    var offset by remember { mutableStateOf(0f) }
+    // ListRow's height plus Panel's spacing.
+    val step = with(LocalDensity.current) { 84.dp.toPx() }
+    // Keyed, so the row being dragged keeps its gesture when it changes place.
+    order.forEach { c -> key(c.id) {
+        val lifted = c.id == dragging
+        Box(Modifier.zIndex(if (lifted) 1f else 0f).graphicsLayer { translationY = if (lifted) offset else 0f }) {
+            ListRow(selected = c.name == m.selected, onClick = { m.selected = c.name; m.draft = null }) {
+                Box(
+                    Modifier.size(40.dp).testTag("grip-${c.name}").pointerInput(c.id) {
+                        detectDragGestures(
+                            onDragStart = { dragging = c.id; offset = 0f },
+                            onDragEnd = { dragging = null; offset = 0f; if (order != m.categories) m.reorder(order) },
+                            onDragCancel = { dragging = null; offset = 0f; order = m.categories },
+                        ) { change, drag ->
+                            change.consume()
+                            offset += drag.y
+                            val i = order.indexOfFirst { it.id == c.id }
+                            val j = when {
+                                offset > step / 2 && i < order.lastIndex -> i + 1
+                                offset < -step / 2 && i > 0 -> i - 1
+                                else -> return@detectDragGestures
+                            }
+                            order = order.toMutableList().apply { add(j, removeAt(i)) }
+                            offset -= (j - i) * step
+                        }
+                    },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(MekhaIcons.grip, "ลากเพื่อเรียงหมวด ${c.name}", Modifier.size(18.dp), tint = Mekha.colors.inkFaint) }
+                Text(c.name, Modifier.weight(1f).padding(start = 4.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text("${m.menus.count { it.category == c.name }}", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+            }
+        }
+    } }
 }
 
 @Composable

@@ -7,6 +7,8 @@ set -euo pipefail
 APP=$(cd "$(dirname "$0")/../app" && pwd)
 OUT=${1:-}
 RES=$APP/build/tasks/_shared_linkIosSimulatorArm64TestDebug/compose-resources/composeResources/com.mekha.app.resources
+# The tests link the Rust library ffi.sh builds; a stale one tests old Rust without any warning.
+"$(dirname "$0")/ffi.sh" build >/dev/null
 cd "$APP"
 stage() { mkdir -p "$RES" && cp -R "$APP/shared/composeResources/." "$RES/"; }
 stage

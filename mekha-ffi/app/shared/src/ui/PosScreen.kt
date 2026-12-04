@@ -57,7 +57,6 @@ import com.mekha.ffi.CartView
 import com.mekha.ffi.MekhaException
 import com.mekha.ffi.MenuItem
 import com.mekha.ffi.OptionGroup
-import com.mekha.ffi.Role
 import com.mekha.ffi.Shop
 import com.mekha.ffi.parseBaht
 
@@ -79,7 +78,10 @@ class Till(private val shop: Shop) {
 
     val tableName: String get() = tables.firstOrNull { it.id == tableId }?.name ?: "ไม่มีโต๊ะ"
     val categories: List<String> get() = menus.mapNotNull { it.category }.distinct()
-    val shown: List<MenuItem> get() = menus.filter { category == null || it.category == category }
+    /** Typed into the search field; a search looks through every category. */
+    var query by mutableStateOf<String?>(null)
+    val shown: List<MenuItem> get() = query?.trim()?.takeIf { it.isNotEmpty() }?.let { q -> menus.filter { it.name.contains(q, ignoreCase = true) } }
+        ?: menus.filter { category == null || it.category == category }
 
     private fun run(block: () -> CartView) {
         error = try { cart = block(); null } catch (e: MekhaException) { e.text }
@@ -126,7 +128,7 @@ class Till(private val shop: Shop) {
 }
 
 @Composable
-fun PosScreen(shop: Shop, role: Role, onLock: () -> Unit, onPay: (orderId: String) -> Unit) {
+fun PosScreen(shop: Shop, onPay: (orderId: String) -> Unit) {
     val t = remember { Till(shop) }
     var picking by remember { mutableStateOf(false) }
     var listing by remember { mutableStateOf(false) }
@@ -139,8 +141,6 @@ fun PosScreen(shop: Shop, role: Role, onLock: () -> Unit, onPay: (orderId: Strin
                     MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(32.dp))
                     Text("  ขาย", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                     if (t.tablesOn) OutlineButton(MekhaIcons.table, t.tableName, Modifier.height(48.dp).testTag("table-chip")) { picking = true }
-                    Spacer(Modifier.width(8.dp))
-                    Avatar(role, onLock)
                 }
                 Segmented(listOf(MekhaIcons.pos to "กรอกยอด", MekhaIcons.menu to "เลือกเมนู"), if (t.keypad) 0 else 1, Modifier.fillMaxWidth()) { t.keypad = it == 0 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { if (t.keypad) Keypad(t, compact = true) else MenuGrid(t, columns = GridCells.Fixed(2)) }
@@ -277,14 +277,26 @@ private fun Key(key: String, modifier: Modifier, onClick: () -> Unit) {
 
 @Composable
 private fun MenuGrid(t: Till, columns: GridCells) {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Pill("ทั้งหมด", t.category == null) { t.category = null }
-        t.categories.forEach { c -> Pill(c, t.category == c) { t.category = c } }
+    val q = t.query
+    if (q != null) Row(verticalAlignment = Alignment.CenterVertically) {
+        Field("ค้นหาเมนู", q, Modifier.weight(1f), tag = "search-field") { t.query = it }
+        Box(Modifier.padding(start = 8.dp).size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable { t.query = null }.testTag("search-close"), contentAlignment = Alignment.Center) {
+            Icon(MekhaIcons.x, "ปิดการค้นหา", tint = MaterialTheme.colorScheme.onSurface)
+        }
+    } else Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill("ทั้งหมด", t.category == null) { t.category = null }
+            t.categories.forEach { c -> Pill(c, t.category == c) { t.category = c } }
+        }
+        Box(Modifier.padding(start = 8.dp).size(44.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape).clickable { t.query = "" }.testTag("search"), contentAlignment = Alignment.Center) {
+            Icon(MekhaIcons.search, "ค้นหาเมนู", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
     if (t.menus.isEmpty()) {
         Empty("ยังไม่มีเมนูที่เปิดขาย เพิ่มเมนูได้ที่แท็บ เมนู หรือใช้ กรอกยอด")
         return
     }
+    if (t.shown.isEmpty()) Empty("ไม่พบเมนูที่มีคำว่า \"${t.query?.trim()}\"")
     LazyVerticalGrid(columns, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         items(t.shown, key = { it.id }) { menu ->
             val count = t.units(menu.id)

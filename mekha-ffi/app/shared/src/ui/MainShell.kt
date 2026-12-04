@@ -63,7 +63,12 @@ fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, co
                 Row(
                     Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
-                ) { Tab.entries.forEach { NavItem(it, it == tab, Modifier.weight(1f)) { onTab(it) } } }
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Tab.entries.forEach { NavItem(it, it == tab, Modifier.weight(1f)) { onTab(it) } }
+                    // Every screen, not only the till: a phone left on Settings must still lock in one tap.
+                    Box(Modifier.padding(horizontal = 8.dp)) { Avatar(role, onLock) }
+                }
             }
         }
     }

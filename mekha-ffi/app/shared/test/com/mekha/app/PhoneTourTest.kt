@@ -72,5 +72,8 @@ class PhoneTourTest {
         step("7b-edit") { onNodeWithText("ลาเต้เย็น").performClick() }
         step("8-settings") { onNodeWithTag("close-sheet").performClick(); onNodeWithText("ตั้งค่า").performClick() }
         step("9-overview") { onNodeWithText("ภาพรวม").performClick() }
+        onNodeWithText("ตั้งค่า").performClick()
+        onNodeWithText("จ").performClick()
+        onNodeWithText("ใส่ PIN เพื่อเริ่มขาย").assertExists()
     }
 }

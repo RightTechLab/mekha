@@ -96,7 +96,7 @@ fun App(secrets: SecretStore, files: Files) {
             ) { tab ->
                 val owner = g.role == Role.OWNER
                 when (tab) {
-                    Tab.Sell -> PosScreen(shop, g.role, onLock = { gate = lockedGate(shop) }) { orderId -> gate = g.copy(paying = orderId) }
+                    Tab.Sell -> PosScreen(shop) { orderId -> gate = g.copy(paying = orderId) }
                     Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
                     Tab.Menu -> if (owner) MenuScreen(shop) else OwnerOnly()
                     Tab.Overview -> if (owner) DashboardScreen(shop) else OwnerOnly()
