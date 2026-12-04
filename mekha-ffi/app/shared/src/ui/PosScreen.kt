@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.graphicsLayer
 import com.mekha.ffi.BillView
 import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.ui.theme.DisplayFamily
@@ -54,6 +55,7 @@ import com.mekha.ffi.CartView
 import com.mekha.ffi.MekhaException
 import com.mekha.ffi.MenuItem
 import com.mekha.ffi.OptionGroup
+import com.mekha.ffi.Role
 import com.mekha.ffi.Shop
 import com.mekha.ffi.parseBaht
 
@@ -73,6 +75,7 @@ class Till(private val shop: Shop) {
     var expanded by mutableStateOf<String?>(null)
     var error by mutableStateOf<String?>(null)
 
+    val tableName: String get() = tables.firstOrNull { it.id == tableId }?.name ?: "ไม่มีโต๊ะ"
     val categories: List<String> get() = menus.mapNotNull { it.category }.distinct()
     val shown: List<MenuItem> get() = menus.filter { category == null || it.category == category }
 
@@ -121,35 +124,96 @@ class Till(private val shop: Shop) {
 }
 
 @Composable
-fun PosScreen(shop: Shop, onPay: (orderId: String) -> Unit) {
+fun PosScreen(shop: Shop, role: Role, onLock: () -> Unit, onPay: (orderId: String) -> Unit) {
     val t = remember { Till(shop) }
+    var picking by remember { mutableStateOf(false) }
+    var listing by remember { mutableStateOf(false) }
+    var cartOpen by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val cartWidth = if (maxWidth < 1000.dp) 360.dp else 440.dp
-        Row(Modifier.fillMaxSize()) {
-            Column(Modifier.weight(1f).fillMaxHeight().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Segmented(listOf(MekhaIcons.pos to "กรอกยอด", MekhaIcons.menu to "เลือกเมนู"), if (t.keypad) 0 else 1) { t.keypad = it == 0 }
-                    Spacer(Modifier.weight(1f))
-                    Box(Modifier.size(8.dp).background(Mekha.colors.success, CircleShape))
-                    Text("  บันทึกในเครื่อง", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+        if (maxWidth < PhoneWidth) {
+            // Design M01: one column, the cart folded into a bar above the nav.
+            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(32.dp))
+                    Text("  ขาย", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                    if (t.tablesOn) OutlineButton(MekhaIcons.table, t.tableName, Modifier.height(48.dp).testTag("table-chip")) { picking = true }
+                    Spacer(Modifier.width(8.dp))
+                    Avatar(role, onLock)
                 }
-                if (t.keypad) Keypad(t) else MenuGrid(t)
+                Segmented(listOf(MekhaIcons.pos to "กรอกยอด", MekhaIcons.menu to "เลือกเมนู"), if (t.keypad) 0 else 1, Modifier.fillMaxWidth()) { t.keypad = it == 0 }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { if (t.keypad) Keypad(t, compact = true) else MenuGrid(t, columns = GridCells.Fixed(2)) }
+                CartBar(t, onOpen = { cartOpen = true }, onListBills = { listing = true }, onPay = onPay)
             }
-            CartPanel(t, Modifier.width(cartWidth).fillMaxHeight(), onPay)
+        } else {
+            val cartWidth = if (maxWidth < 1000.dp) 360.dp else 440.dp
+            Row(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1f).fillMaxHeight().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Segmented(listOf(MekhaIcons.pos to "กรอกยอด", MekhaIcons.menu to "เลือกเมนู"), if (t.keypad) 0 else 1) { t.keypad = it == 0 }
+                        Spacer(Modifier.weight(1f))
+                        Box(Modifier.size(8.dp).background(Mekha.colors.success, CircleShape))
+                        Text("  บันทึกในเครื่อง", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+                    }
+                    if (t.keypad) Keypad(t, compact = false) else MenuGrid(t, columns = GridCells.Adaptive(150.dp))
+                }
+                CartPanel(t, Modifier.width(cartWidth).fillMaxHeight(), onPickTable = { picking = true }, onListBills = { listing = true }, onPay = onPay)
+            }
         }
     }
+    if (cartOpen) Sheet(onDismiss = { cartOpen = false }) {
+        CartPanel(t, Modifier.fillMaxSize(), onPickTable = { picking = true }, onListBills = { listing = true }, onPay = { cartOpen = false; onPay(it) })
+    }
+    if (picking) TablePicker(t, onDismiss = { picking = false }, onResume = onPay)
+    if (listing) OpenBills(t.openBills, onDismiss = { listing = false }, onResume = onPay)
     t.choosing?.let { (menu, groups) -> AddToCart(menu, groups, t.error, onDismiss = { t.choosing = null; t.error = null }) { ids, qty, note -> t.add(menu, ids, qty, note) } }
 }
 
+/** Phone: what is in the cart, a way to open it, and the pay button, always above the nav. */
 @Composable
-internal fun Segmented(items: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, String>>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp)) {
+private fun CartBar(t: Till, onOpen: () -> Unit, onListBills: () -> Unit, onPay: (String) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).padding(horizontal = 4.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (t.openBills.isNotEmpty()) OpenBillsBanner(t, Modifier, onListBills)
+        Row(Modifier.fillMaxWidth().height(48.dp).clickable(onClick = onOpen).padding(horizontal = 12.dp).testTag("cart-bar"), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(28.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                Text("${t.cart.units}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+            }
+            Text("  ตะกร้า · ดูรายการ", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(MekhaIcons.down, null, Modifier.graphicsLayer(rotationZ = 180f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        t.error?.let { if (t.choosing == null) Text(it, Modifier.padding(horizontal = 12.dp), color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
+        PayButton(t, 64.dp, onPay)
+    }
+}
+
+/** A sheet that rises from the bottom and covers most of a phone screen. */
+@Composable
+internal fun Sheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().height(56.dp).clickable(onClick = onDismiss).testTag("close-sheet"))
+            Column(Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))) {
+                Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.width(40.dp).height(4.dp).background(MaterialTheme.colorScheme.outline, CircleShape))
+                }
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Segmented(items: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, String>>, selected: Int, modifier: Modifier = Modifier, onSelect: (Int) -> Unit) {
+    val fill = modifier != Modifier
+    Row(modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp)) {
         items.forEachIndexed { i, (icon, label) ->
             val on = i == selected
             Row(
-                Modifier.height(48.dp).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, CircleShape).clickable { onSelect(i) }.padding(horizontal = 24.dp),
+                (if (fill) Modifier.weight(1f) else Modifier).height(48.dp).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, CircleShape).clickable { onSelect(i) }.padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
                 Icon(icon, null, tint = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -159,14 +223,15 @@ internal fun Segmented(items: List<Pair<androidx.compose.ui.graphics.vector.Imag
 }
 
 @Composable
-private fun Keypad(t: Till) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+private fun Keypad(t: Till, compact: Boolean) {
+    val keyHeight = if (compact) 60.dp else 88.dp
+    Column(verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
         Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(16.dp)).padding(horizontal = 24.dp, vertical = 16.dp)) {
             Row { Label("ยอดที่กรอก"); Spacer(Modifier.weight(1f)); Label("THB") }
             Text(
                 "฿" + (t.amount.ifEmpty { "0" }),
                 Modifier.fillMaxWidth().testTag("keypad-amount"),
-                style = MaterialTheme.typography.displayMedium,
+                style = if (compact) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.End,
             )
@@ -176,19 +241,19 @@ private fun Keypad(t: Till) {
             Column(Modifier.weight(3f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 listOf(listOf("7", "8", "9"), listOf("4", "5", "6"), listOf("1", "2", "3"), listOf("00", "0", ".")).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { key -> Key(key, Modifier.weight(1f)) { if (key == "00") { t.press("0"); t.press("0") } else t.press(key) } }
+                        row.forEach { key -> Key(key, Modifier.weight(1f).height(keyHeight)) { if (key == "00") { t.press("0"); t.press("0") } else t.press(key) } }
                     }
                 }
             }
             Column(Modifier.weight(1.3f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.fillMaxWidth().height(88.dp).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.press("⌫") }, contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(keyHeight).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.press("⌫") }, contentAlignment = Alignment.Center) {
                     Icon(MekhaIcons.backspace, "ลบตัวเลข", tint = MaterialTheme.colorScheme.onSurface)
                 }
-                Box(Modifier.fillMaxWidth().height(88.dp).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.amount = "" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().height(keyHeight).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.amount = "" }, contentAlignment = Alignment.Center) {
                     Text("ล้าง", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Column(
-                    Modifier.fillMaxWidth().height(188.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().height(keyHeight * 2 + if (compact) 8.dp else 12.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp))
                         .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.addAmount() },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
@@ -203,13 +268,13 @@ private fun Keypad(t: Till) {
 
 @Composable
 private fun Key(key: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.height(88.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Text(key, fontFamily = DisplayFamily(), fontWeight = FontWeight.Medium, fontSize = 36.sp, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
 @Composable
-private fun MenuGrid(t: Till) {
+private fun MenuGrid(t: Till, columns: GridCells) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Pill("ทั้งหมด", t.category == null) { t.category = null }
         t.categories.forEach { c -> Pill(c, t.category == c) { t.category = c } }
@@ -218,7 +283,7 @@ private fun MenuGrid(t: Till) {
         Empty("ยังไม่มีเมนูที่เปิดขาย เพิ่มเมนูได้ที่แท็บ เมนู หรือใช้ กรอกยอด")
         return
     }
-    LazyVerticalGrid(GridCells.Adaptive(150.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyVerticalGrid(columns, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         items(t.shown, key = { it.id }) { menu ->
             val count = t.units(menu.id)
             Box {
@@ -240,31 +305,43 @@ private fun MenuGrid(t: Till) {
 }
 
 @Composable
-private fun CartPanel(t: Till, modifier: Modifier, onPay: (String) -> Unit) {
-    var picking by remember { mutableStateOf(false) }
-    var listing by remember { mutableStateOf(false) }
+private fun OpenBillsBanner(t: Till, modifier: Modifier, onListBills: () -> Unit) {
+    Row(
+        modifier.fillMaxWidth().background(Mekha.colors.pendingSoft, RoundedCornerShape(12.dp))
+            .clickable(onClick = onListBills).padding(horizontal = 16.dp, vertical = 12.dp).testTag("open-bills"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(MekhaIcons.clock, null, Modifier.size(18.dp), tint = Mekha.colors.pending)
+        Text("  ค้างจ่าย ${t.openBills.size} บิล", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
+        Text("เก็บต่อ", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
+        Icon(MekhaIcons.right, null, Modifier.size(18.dp), tint = Mekha.colors.pending)
+    }
+}
+
+@Composable
+private fun PayButton(t: Till, height: androidx.compose.ui.unit.Dp, onPay: (String) -> Unit) {
+    val enabled = t.cart.lines.isNotEmpty()
+    Row(
+        Modifier.fillMaxWidth().height(height).background(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
+            .clickable(enabled = enabled) { onPay(t.cart.orderId) }.padding(horizontal = 24.dp).testTag("pay"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val ink = if (enabled) MaterialTheme.colorScheme.onPrimary else Mekha.colors.inkDisabled
+        Text("ชำระเงิน", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = ink)
+        Text(baht(t.cart.subtotalSatang, decimals = true), style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp), color = ink, maxLines = 1, softWrap = false)
+    }
+}
+
+@Composable
+private fun CartPanel(t: Till, modifier: Modifier, onPickTable: () -> Unit, onListBills: () -> Unit, onPay: (String) -> Unit) {
     Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
         Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("ตะกร้า", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Text("  ${t.cart.units} รายการ", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
             Spacer(Modifier.weight(1f))
-            if (t.tablesOn) {
-                val name = t.tables.firstOrNull { it.id == t.tableId }?.name ?: "ไม่มีโต๊ะ"
-                OutlineButton(MekhaIcons.table, name, Modifier.testTag("table-chip")) { picking = true }
-            }
+            if (t.tablesOn) OutlineButton(MekhaIcons.table, t.tableName, Modifier.testTag("table-chip")) { onPickTable() }
         }
-        if (t.openBills.isNotEmpty()) {
-            Row(
-                Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp).fillMaxWidth().background(Mekha.colors.pendingSoft, RoundedCornerShape(12.dp))
-                    .clickable { listing = true }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("open-bills"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(MekhaIcons.clock, null, Modifier.size(18.dp), tint = Mekha.colors.pending)
-                Text("  ค้างจ่าย ${t.openBills.size} บิล", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
-                Text("เก็บต่อ", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
-                Icon(MekhaIcons.right, null, Modifier.size(18.dp), tint = Mekha.colors.pending)
-            }
-        }
+        if (t.openBills.isNotEmpty()) OpenBillsBanner(t, Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp), onListBills)
         LazyColumn(Modifier.weight(1f).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (t.cart.lines.isEmpty()) item { Empty("ยังไม่มีรายการ แตะเมนูหรือกรอกยอดเพื่อเริ่มบิล") }
             items(t.cart.lines, key = { it.id }) { line -> CartRow(line, expanded = t.expanded == line.id, onTap = { t.expanded = if (t.expanded == line.id) null else line.id }) { t.setQuantity(line, it) } }
@@ -273,27 +350,16 @@ private fun CartPanel(t: Till, modifier: Modifier, onPay: (String) -> Unit) {
             t.error?.let { if (t.choosing == null) Text(it, color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
             Row { Text("ยอดรวม", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant); Text(baht(t.cart.subtotalSatang, decimals = true), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface) }
             Row { Text("ส่วนลด · ค่าบริการ · VAT", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant); Text("คิดตอนชำระ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            val enabled = t.cart.lines.isNotEmpty()
-            Row(
-                Modifier.fillMaxWidth().height(80.dp).background(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
-                    .clickable(enabled = enabled) { onPay(t.cart.orderId) }.padding(horizontal = 32.dp).testTag("pay"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val ink = if (enabled) MaterialTheme.colorScheme.onPrimary else Mekha.colors.inkDisabled
-                Text("ชำระเงิน", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = ink)
-                Text(baht(t.cart.subtotalSatang, decimals = true), style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp), color = ink)
-            }
+            PayButton(t, 80.dp, onPay)
         }
     }
-    if (picking) TablePicker(t, onDismiss = { picking = false }, onResume = onPay)
-    if (listing) OpenBills(t.openBills, onDismiss = { listing = false }, onResume = onPay)
 }
 
 /** Bills whose payment started and did not finish, so the cashier can collect the rest. */
 @Composable
 private fun OpenBills(bills: List<BillView>, onDismiss: () -> Unit, onResume: (String) -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.width(480.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.dialog(480.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("บิลค้างจ่าย", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 bills.forEach { b ->
@@ -346,7 +412,7 @@ internal fun StepCircle(icon: androidx.compose.ui.graphics.vector.ImageVector, d
 @Composable
 private fun TablePicker(t: Till, onDismiss: () -> Unit, onResume: (String) -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("เลือกโต๊ะ", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ListRow(selected = t.tableId == null, onClick = { t.switchTable(null); onDismiss() }) {
@@ -373,7 +439,7 @@ private fun AddToCart(menu: MenuItem, groups: List<OptionGroup>, error: String?,
     val delta = groups.flatMap { g -> g.items.filter { it.id in chosen.getValue(g.id) } }.sumOf { it.priceDeltaSatang }
     val ready = groups.none { it.required && chosen.getValue(it.id).isEmpty() }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.width(720.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.dialog(720.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Thumb(MekhaIcons.cup)
                 Column(Modifier.weight(1f).padding(start = 16.dp)) {

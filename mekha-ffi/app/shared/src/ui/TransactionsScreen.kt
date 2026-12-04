@@ -3,6 +3,7 @@ package com.mekha.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -98,20 +99,27 @@ class Ledger(private val shop: Shop, private val role: Role) {
 fun TransactionsScreen(shop: Shop, role: Role, onOpenBill: (String) -> Unit) {
     val l = remember { Ledger(shop, role) }
     var voiding by remember { mutableStateOf<HistoryRow?>(null) }
+    var phone by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxWidth < 1100.dp
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        phone = maxWidth < PhoneWidth
+        Column(Modifier.fillMaxSize().padding(if (phone) 16.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(if (phone) 12.dp else 16.dp)) {
+            if (phone) {
+                Text("ธุรกรรม", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    periods.forEach { (label, p) -> Pill(label, l.period == p) { l.period = p; l.refresh() } }
+                }
+            } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("ธุรกรรม", Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
                 periods.forEach { (label, p) -> Pill(label, l.period == p) { l.period = p; l.refresh() } }
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill("ทุกวิธี", l.methods.isEmpty()) { l.toggle(null) }
                 methodsShown.forEach { m -> DotPill(methodName(m), methodTint(m), m in l.methods, "filter-$m") { l.toggle(m) } }
                 Spacer(Modifier.width(8.dp))
                 DotPill("แสดงที่ยกเลิก", null, l.showVoided, "show-voided") { l.showVoided = !l.showVoided; l.refresh() }
             }
-            Summary(l.history, compact)
+            Summary(l.history, compact, phone)
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Box(Modifier.weight(1f).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(8.dp)) {
                     if (l.history.rows.isEmpty()) {
@@ -120,12 +128,15 @@ fun TransactionsScreen(shop: Shop, role: Role, onOpenBill: (String) -> Unit) {
                             if (l.methods.isNotEmpty() || l.showVoided) TextAction(MekhaIcons.x, "ล้างตัวกรอง") { l.methods = emptySet(); l.showVoided = false; l.refresh() }
                         }
                     } else LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        items(l.history.rows, key = { it.id }) { r -> Line(r, r.id == l.selectedId, compact) { l.select(r) } }
+                        items(l.history.rows, key = { it.id }) { r -> Line(r, r.id == l.selectedId, compact, phone) { l.select(r) } }
                     }
                 }
-                Detail(l.selected, l.audit, Modifier.width(if (compact) 300.dp else 340.dp).fillMaxHeight(), onVoid = { voiding = it }, onOpenBill = onOpenBill)
+                if (!phone) Detail(l.selected, l.audit, Modifier.width(if (compact) 300.dp else 340.dp).fillMaxHeight(), onVoid = { voiding = it }, onOpenBill = onOpenBill)
             }
         }
+    }
+    if (phone && l.selected != null) Sheet(onDismiss = { l.selectedId = null }) {
+        Detail(l.selected, l.audit, Modifier.fillMaxSize(), onVoid = { voiding = it }, onOpenBill = onOpenBill)
     }
     voiding?.let { row -> VoidDialog(row, needsPin = role == Role.CASHIER, onDismiss = { voiding = null }) { reason, pin -> l.void(row.orderId!!, reason, pin).also { if (it == null) voiding = null } } }
 }
@@ -146,7 +157,21 @@ private fun DotPill(text: String, dot: Color?, selected: Boolean, tag: String, o
 }
 
 @Composable
-private fun Summary(h: History, compact: Boolean) {
+private fun Summary(h: History, compact: Boolean, phone: Boolean) {
+    if (phone) {
+        // Phone: net and bills on one line, voids and the method bar on the next.
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Tile("ยอดสุทธิ", Modifier.weight(2f)) { Text(baht(h.netSatang, decimals = true), Modifier.testTag("net"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false) }
+                Tile("บิล", Modifier.weight(1f)) { Text("${h.billCount}", Modifier.testTag("bill-count"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface) }
+            }
+            Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Tile("ยกเลิก", Modifier.weight(1f)) { Text("${h.voidCount} · " + baht(h.voidSatang, decimals = true), Modifier.testTag("void-count"), style = MaterialTheme.typography.titleMedium, color = Mekha.colors.voided, maxLines = 1) }
+                MethodShares(h, Modifier.weight(2f))
+            }
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth().height(if (compact) 104.dp else 120.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Tile("ยอดสุทธิ", Modifier.weight(1.4f)) { Text(baht(h.netSatang, decimals = true), Modifier.testTag("net"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false) }
         Tile("บิล", Modifier.weight(0.7f)) { Text("${h.billCount}", Modifier.testTag("bill-count"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface) }
@@ -156,8 +181,15 @@ private fun Summary(h: History, compact: Boolean) {
                 Text("  · " + baht(h.voidSatang, decimals = true), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.voided, maxLines = 1)
             }
         }
+        MethodShares(h, Modifier.weight(1.6f))
+    }
+}
+
+@Composable
+private fun MethodShares(h: History, modifier: Modifier) {
+    run {
         val total = h.byMethod.sumOf { it.satang }.coerceAtLeast(1)
-        Column(Modifier.weight(1.6f).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier.fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth().height(12.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(6.dp))) {
                 h.byMethod.forEach { m -> Box(Modifier.weight(m.satang.coerceAtLeast(1).toFloat()).fillMaxHeight().background(methodTint(m.method))) }
             }
@@ -202,7 +234,32 @@ private fun StatusBadge(status: String) {
 private fun struck(status: String) = status != "completed" && status != "pending"
 
 @Composable
-private fun Line(r: HistoryRow, selected: Boolean, compact: Boolean, onClick: () -> Unit) {
+private fun Line(r: HistoryRow, selected: Boolean, compact: Boolean, phone: Boolean, onClick: () -> Unit) {
+    if (phone) {
+        Row(
+            Modifier.fillMaxWidth().height(72.dp).background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent, RoundedCornerShape(12.dp))
+                .clickable(onClick = onClick).padding(horizontal = 12.dp).testTag("row-${r.id}"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(32.dp).background(methodTint(r.method), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                Icon(methodIcon(r.method), methodName(r.method), Modifier.size(18.dp), tint = Mekha.colors.onPay)
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(listOfNotNull(r.person?.let { "คนที่ ${it + 1u}" }, r.items.ifEmpty { null }).joinToString(" · "), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(r.time + (r.serial?.let { " · #" + it.toString().padStart(4, '0') } ?: ""), style = MaterialTheme.typography.labelSmall, color = Mekha.colors.inkFaint)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    baht(r.amountSatang, decimals = true),
+                    style = MaterialTheme.typography.titleMedium.copy(textDecoration = if (struck(r.status)) TextDecoration.LineThrough else null),
+                    color = if (struck(r.status)) Mekha.colors.voided else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                )
+                if (r.status != "completed") Text(statusText(r.status), style = MaterialTheme.typography.labelSmall, color = if (r.status == "pending") Mekha.colors.pending else Mekha.colors.voided)
+            }
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().height(72.dp).background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick).padding(horizontal = 16.dp).testTag("row-${r.id}"),
@@ -286,7 +343,7 @@ private fun VoidDialog(r: HistoryRow, needsPin: Boolean, onDismiss: () -> Unit, 
     var error by remember { mutableStateOf<String?>(null) }
     val ready = reason != null && (reason != "อื่นๆ" || detail.isNotBlank()) && (!needsPin || pin.length == 6)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.width(600.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp).testTag("void-dialog"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.dialog(600.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp).testTag("void-dialog"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).background(Mekha.colors.errorSoft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icon(MekhaIcons.ban, null, tint = Mekha.colors.error) }
                 Column(Modifier.padding(start = 16.dp)) {

@@ -89,7 +89,7 @@ fun App(secrets: SecretStore) {
                 onLock = { gate = lockedGate(shop) },
             ) { tab ->
                 when {
-                    tab == Tab.Sell -> PosScreen(shop) { orderId -> gate = g.copy(paying = orderId) }
+                    tab == Tab.Sell -> PosScreen(shop, g.role, onLock = { gate = lockedGate(shop) }) { orderId -> gate = g.copy(paying = orderId) }
                     tab == Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
                     tab == Tab.Menu && g.role == Role.OWNER -> MenuScreen(shop)
                     tab == Tab.Menu -> OwnerOnly()

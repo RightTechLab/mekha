@@ -67,3 +67,7 @@ expect fun sleepMs(ms: Int)
 
 /** Writes a PNG where scripts/ui-test.sh collects it (MEKHA_SHOTS), so layouts can be looked at. */
 expect fun saveScreenshot(image: androidx.compose.ui.graphics.ImageBitmap, name: String)
+
+/** Runs `block` in a phone-sized window where the platform allows it. */
+@OptIn(ExperimentalTestApi::class)
+expect fun runPhoneUiTest(block: suspend androidx.compose.ui.test.ComposeUiTest.() -> Unit)

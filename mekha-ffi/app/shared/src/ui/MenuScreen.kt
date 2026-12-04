@@ -3,6 +3,7 @@ package com.mekha.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -146,10 +147,27 @@ fun MenuScreen(shop: Shop) {
     var addingCategory by remember { mutableStateOf(false) }
     var editingGroup by remember { mutableStateOf<OptionGroup?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var phoneLayout by remember { mutableStateOf(false) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
+    phoneLayout = maxWidth < PhoneWidth
     val compact = maxWidth < 1100.dp
-    Column(Modifier.fillMaxSize()) {
+    // Phone: categories as pills over one list; the form opens in a sheet.
+    if (maxWidth < PhoneWidth) Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("จัดการเมนู", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+            OutlineButton(MekhaIcons.plus, "เมนูใหม่", Modifier.height(48.dp), enabled = m.selected != null) { m.newMenu() }
+        }
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            m.categories.forEach { c -> Pill(c.name, c.name == m.selected) { m.selected = c.name; m.draft = null } }
+            Pill("+ เพิ่มหมวด", false) { addingCategory = true }
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            if (m.categories.isEmpty()) Empty("เพิ่มหมวดก่อน แล้วค่อยเพิ่มเมนูในหมวดนั้น")
+            else if (m.shown.isEmpty()) Empty("หมวดนี้ยังไม่มีเมนู")
+            MenuRows(m, compact = true)
+        }
+    } else Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("จัดการเมนู", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Text("  ${m.menus.size} เมนู · ${m.categories.size} หมวด", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
@@ -173,32 +191,7 @@ fun MenuScreen(shop: Shop) {
                 PanelHeader("${m.selected ?: "ยังไม่มีหมวด"} · ${m.shown.size} เมนู", "ขาย")
                 if (m.categories.isEmpty()) Empty("เพิ่มหมวดก่อน แล้วค่อยเพิ่มเมนูในหมวดนั้น")
                 else if (m.shown.isEmpty()) Empty("หมวดนี้ยังไม่มีเมนู")
-                m.shown.forEach { item ->
-                    ListRow(selected = item.id == m.draft?.id, onClick = { m.open(item) }) {
-                        if (!compact) Thumb(MekhaIcons.cup)
-                        Column(Modifier.weight(1f).padding(start = if (compact) 0.dp else 16.dp)) {
-                            Text(item.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                            Text(
-                                if (item.available) "ON · ขายอยู่" else "OFF · ซ่อนจากหน้าขาย",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Mekha.colors.inkFaint,
-                            )
-                        }
-                        Text(baht(item.priceSatang), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                        Spacer(Modifier.width(16.dp))
-                        Switch(
-                            item.available,
-                            { m.setAvailable(item, it) },
-                            Modifier.testTag("available-${item.name}"),
-                            colors = SwitchDefaults.colors(
-                                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
-                                checkedThumbColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                uncheckedThumbColor = Mekha.colors.inkFaint,
-                            ),
-                        )
-                    }
-                }
+                MenuRows(m, compact)
             }
             Panel(Modifier.width(if (compact) 360.dp else 440.dp)) {
                 val d = m.draft
@@ -212,6 +205,10 @@ fun MenuScreen(shop: Shop) {
     }
     }
 
+    val phoneDraft = m.draft
+    if (phoneDraft != null && phoneLayout) Sheet(onDismiss = { m.draft = null }) {
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Form(phoneDraft, m, onEditGroup = { editingGroup = it }, onDelete = { confirmDelete = true }) }
+    }
     if (addingCategory) NameDialog("เพิ่มหมวด", "ชื่อหมวด", onDismiss = { addingCategory = false }) { m.addCategory(it); addingCategory = false }
     editingGroup?.let { g ->
         GroupDialog(g, onDismiss = { editingGroup = null }, onDelete = {
@@ -224,6 +221,36 @@ fun MenuScreen(shop: Shop) {
     }
     if (confirmDelete) ConfirmDialog("ลบเมนู ${m.draft?.name}?", "บิลเก่ายังเห็นเมนูนี้ตามเดิม", "ลบเมนู", onDismiss = { confirmDelete = false }) {
         m.delete(); confirmDelete = false
+    }
+}
+
+@Composable
+private fun MenuRows(m: MenuManager, compact: Boolean) {
+    m.shown.forEach { item ->
+        ListRow(selected = item.id == m.draft?.id, onClick = { m.open(item) }) {
+            if (!compact) Thumb(MekhaIcons.cup)
+            Column(Modifier.weight(1f).padding(start = if (compact) 0.dp else 16.dp)) {
+                Text(item.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    if (item.available) "ON · ขายอยู่" else "OFF · ซ่อนจากหน้าขาย",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Mekha.colors.inkFaint,
+                )
+            }
+            Text(baht(item.priceSatang), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.width(16.dp))
+            Switch(
+                item.available,
+                { m.setAvailable(item, it) },
+                Modifier.testTag("available-${item.name}"),
+                colors = SwitchDefaults.colors(
+                    checkedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    uncheckedThumbColor = Mekha.colors.inkFaint,
+                ),
+            )
+        }
     }
 }
 
@@ -292,7 +319,7 @@ private fun GroupDialog(group: OptionGroup, onDismiss: () -> Unit, onDelete: () 
     var error by remember { mutableStateOf<String?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier.width(520.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
+            Modifier.dialog(520.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(if (group.name.isEmpty()) "กลุ่มตัวเลือกใหม่" else "แก้กลุ่มตัวเลือก", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -335,7 +362,7 @@ fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (Str
     var name by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
+            Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -349,7 +376,7 @@ fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (Str
 fun ConfirmDialog(title: String, body: String, action: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
+            Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)

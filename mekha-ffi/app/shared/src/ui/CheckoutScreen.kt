@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -190,6 +191,7 @@ fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, 
     // Owned by the screen, not by a button, so a request outlives the button that started it.
     val scope = rememberCoroutineScope()
     var editingDiscount by remember { mutableStateOf(false) }
+    var billOpen by remember { mutableStateOf(false) }
     // Every open invoice is watched, not only the one on screen, so a share paid in the background still lands.
     c.pendings.filter { it.method == "lightning" }.forEach { p -> key(p.id) { LaunchedEffect(p.id) { c.watch(p) } } }
     if (c.bill.status == "paid") {
@@ -198,7 +200,8 @@ fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, 
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val compact = maxWidth < 1180.dp
-    Column(Modifier.fillMaxSize()) {
+    if (maxWidth < PhoneWidth) PhoneCheckout(c, onBack, onBill = { billOpen = true }) { scope.launch { c.openLightning() } }
+    else Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             // Once money is held the cart is locked; the bill is parked and found again from the till.
             Row(Modifier.clickable { if (c.locked || c.backToCart()) onBack() }.padding(8.dp).testTag("back"), verticalAlignment = Alignment.CenterVertically) {
@@ -213,15 +216,74 @@ fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, 
         }
         Row(Modifier.fillMaxSize()) {
             if (c.split) SplitPanel(c, Modifier.width(if (compact) 420.dp else 520.dp).fillMaxHeight())
-            else BillPanel(c, Modifier.width(if (compact) 320.dp else 420.dp).fillMaxHeight()) { editingDiscount = true }
+            else BillPanel(c, Modifier.width(if (compact) 320.dp else 420.dp).fillMaxHeight(), onSplit = { c.setPlan(Plan.Equal(2u)) }) { editingDiscount = true }
             Column(Modifier.weight(1f).fillMaxHeight().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (c.split) LeftToCollect(c)
-                PayArea(c, compact) { scope.launch { c.openLightning() } }
+                PayArea(c, compact, phone = false) { scope.launch { c.openLightning() } }
             }
         }
     }
     }
+    if (billOpen) Sheet(onDismiss = { billOpen = false }) {
+        BillPanel(c, Modifier.fillMaxSize(), onSplit = { c.setPlan(Plan.Equal(2u)); billOpen = false }) { editingDiscount = true }
+    }
     if (editingDiscount) DiscountDialog(c.bill.discount, onDismiss = { editingDiscount = false }) { c.discount(it); editingDiscount = false }
+}
+
+/** Designs M02 and M03: one column, the total first, the full bill in a sheet. A split shows its
+ *  shares first; picking one opens its payment, and "รายการแบ่งจ่าย" goes back to the list. */
+@Composable
+private fun PhoneCheckout(c: Checkout, onBack: () -> Unit, onBill: () -> Unit, onLightning: () -> Unit) {
+    val b = c.bill
+    val choosingShare = c.split && c.target == null && c.shown == null
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(48.dp).clickable { if (c.locked || c.backToCart()) onBack() }.testTag("back"), contentAlignment = Alignment.Center) {
+                Icon(MekhaIcons.left, if (c.locked) "พักบิลไว้" else "กลับไปตะกร้า", tint = MaterialTheme.colorScheme.onSurface)
+            }
+            Text(if (c.split) "แบ่งจ่าย" else "ชำระเงิน", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            TextAction(MekhaIcons.receipt, "ดูรายการ", onClick = onBill)
+        }
+        c.error?.let { Text(it, Modifier.testTag("checkout-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
+        if (choosingShare) {
+            LeftToCollect(c)
+            SplitPanel(c, Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp), narrow = true)
+            return@Column
+        }
+        if (c.split) TextAction(MekhaIcons.left, "รายการแบ่งจ่าย") { c.choose(null) }
+        Column {
+            Row {
+                Label("ยอดชำระ")
+                Spacer(Modifier.weight(1f))
+                Text(
+                    listOfNotNull(
+                        b.discountSatang.takeIf { it > 0 }?.let { "ส่วนลด −" + baht(it, decimals = true) },
+                        b.serviceChargeSatang.takeIf { it > 0 }?.let { "ค่าบริการ " + baht(it, decimals = true) },
+                        b.vatSatang.takeIf { it > 0 }?.let { if (b.vatIncluded) "VAT รวม" else "VAT แยก" },
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Mekha.colors.inkFaint,
+                    maxLines = 1,
+                )
+            }
+            Text(baht(c.shown?.amountSatang ?: c.due, decimals = true), Modifier.testTag("due"), fontFamily = DisplayFamily(), fontWeight = FontWeight.SemiBold, fontSize = 56.sp, lineHeight = 60.sp, maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurface)
+        }
+        Column(Modifier.fillMaxWidth().weight(1f).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PayArea(c, compact = true, phone = true, onLightning = onLightning)
+        }
+    }
+}
+
+/** Tablet: two panes side by side. Phone: the same panes stacked, scrolling if they do not fit. */
+@Composable
+private fun SideBySide(phone: Boolean, firstWidth: androidx.compose.ui.unit.Dp, first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
+    if (phone) Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        first(Modifier.fillMaxWidth())
+        second(Modifier.fillMaxWidth())
+    } else Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        first(Modifier.width(firstWidth))
+        second(Modifier.weight(1f))
+    }
 }
 
 internal fun methodName(method: String): String = when (method) { "cash" -> "เงินสด"; "promptpay" -> "พร้อมเพย์"; else -> "Lightning" }
@@ -232,24 +294,25 @@ internal fun methodTint(method: String): Color = when (method) { "cash" -> Mekha
 internal fun methodIcon(method: String): ImageVector = when (method) { "cash" -> MekhaIcons.cash; "promptpay" -> MekhaIcons.qr; else -> MekhaIcons.bolt }
 
 @Composable
-private fun PayArea(c: Checkout, compact: Boolean, onLightning: () -> Unit) {
+private fun ColumnScope.PayArea(c: Checkout, compact: Boolean, phone: Boolean, onLightning: () -> Unit) {
     val shown = c.shown
     if (shown == null && c.target == null) {
         Empty(if (c.bill.plan is Plan.ByUnits) "แตะรายการทางซ้ายที่ลูกค้าคนนี้จะจ่าย" else "เลือกคนที่จะจ่ายทางซ้าย")
         return
     }
     val free = shown == null && c.busy == null
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        MethodCard(Method.Cash, "เงินสด", "CASH", MekhaIcons.cash, Mekha.colors.payCash, c, enabled = free, Modifier.weight(1f))
-        MethodCard(Method.PromptPay, "พร้อมเพย์", if (c.promptPayId == null) "ยังไม่ได้ตั้งค่า" else "PROMPTPAY", MekhaIcons.qr, Mekha.colors.payPromptpay, c, enabled = c.promptPayId != null && free, Modifier.weight(1f))
-        MethodCard(Method.Lightning, "Lightning", if (c.lightningAddress == null) "ยังไม่ได้ตั้งค่า" else "BITCOIN · SATS", MekhaIcons.bolt, Mekha.colors.payLightning, c, enabled = c.lightningAddress != null && free, Modifier.weight(1f))
+    // Phone: an open QR takes the whole screen (design M03), so the method cards step aside.
+    if (!phone || shown == null) Row(horizontalArrangement = Arrangement.spacedBy(if (phone) 8.dp else 12.dp)) {
+        MethodCard(Method.Cash, "เงินสด", "CASH", MekhaIcons.cash, Mekha.colors.payCash, c, enabled = free, phone, Modifier.weight(1f))
+        MethodCard(Method.PromptPay, "พร้อมเพย์", if (c.promptPayId == null) "ยังไม่ได้ตั้งค่า" else "PROMPTPAY", MekhaIcons.qr, Mekha.colors.payPromptpay, c, enabled = c.promptPayId != null && free, phone, Modifier.weight(1f))
+        MethodCard(Method.Lightning, "Lightning", if (c.lightningAddress == null) "ยังไม่ได้ตั้งค่า" else "BITCOIN · SATS", MekhaIcons.bolt, Mekha.colors.payLightning, c, enabled = c.lightningAddress != null && free, phone, Modifier.weight(1f))
     }
     when {
-        shown?.method == "lightning" -> LightningPane(c, shown, compact)
-        shown != null -> PromptPayPane(c, shown, compact)
+        shown?.method == "lightning" -> LightningPane(c, shown, compact, phone)
+        shown != null -> PromptPayPane(c, shown, compact, phone)
         c.busy != null -> Text(c.busy!!, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         c.due <= 0 -> Empty("ไม่มียอดให้จ่ายในส่วนนี้")
-        c.method == Method.Cash -> CashPane(c, compact)
+        c.method == Method.Cash -> if (phone) PhoneCashPane(c) else CashPane(c, compact)
         c.method == Method.PromptPay -> PrimaryButton("สร้าง QR พร้อมเพย์ · ${baht(c.due, decimals = true)}", Modifier.fillMaxWidth().testTag("open-promptpay")) { c.openPromptPay() }
         c.method == Method.Lightning -> PrimaryButton("ขอ invoice Lightning · ${baht(c.due, decimals = true)}", Modifier.fillMaxWidth().testTag("open-lightning"), onClick = onLightning)
     }
@@ -257,9 +320,9 @@ private fun PayArea(c: Checkout, compact: Boolean, onLightning: () -> Unit) {
 
 /** Design T08: equal shares by head count, or the cart's items ticked off one customer at a time. */
 @Composable
-private fun SplitPanel(c: Checkout, modifier: Modifier) {
+private fun SplitPanel(c: Checkout, modifier: Modifier, narrow: Boolean = false) {
     val b = c.bill
-    Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(if (narrow) 16.dp else 0.dp)).padding(if (narrow) 16.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Segmented(listOf(MekhaIcons.users to "เท่ากัน", MekhaIcons.receipt to "ตามรายการ"), if (b.plan is Plan.ByUnits) 1 else 0) { i ->
                 c.setPlan(if (i == 0) Plan.Equal(2u) else Plan.ByUnits)
@@ -278,8 +341,13 @@ private fun SplitPanel(c: Checkout, modifier: Modifier) {
                     val holder = c.holder { it.person == i.toUInt() }
                     ShareRow(c, holder, selected = c.target == Target.Person(i.toUInt()), tag = "person-${i + 1}", onPick = { c.choose(Target.Person(i.toUInt())) }) {
                         Badge("${i + 1}")
-                        Text("คนที่ ${i + 1}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
-                        Text(baht(amount, decimals = true), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                        if (narrow) Column(Modifier.weight(1f)) {
+                            Text("คนที่ ${i + 1}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                            Text(baht(amount, decimals = true), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            Text("คนที่ ${i + 1}", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+                            Text(baht(amount, decimals = true), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                        }
                     }
                 }
                 else -> {
@@ -300,7 +368,7 @@ private fun SplitPanel(c: Checkout, modifier: Modifier) {
                                 Text(line.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (line.options.isNotEmpty()) Text(line.options.joinToString(" · ") { it.name }, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint, maxLines = 1)
                             }
-                            Text(baht(b.unitPrices.getOrElse(i) { 0 }, decimals = true), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                            Text(baht(b.unitPrices.getOrElse(i) { 0 }, decimals = true), Modifier.padding(horizontal = if (narrow) 6.dp else 12.dp), style = if (narrow) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                         }
                     }
                 }
@@ -377,7 +445,7 @@ private fun LeftToCollect(c: Checkout) {
 }
 
 @Composable
-private fun BillPanel(c: Checkout, modifier: Modifier, onDiscount: () -> Unit) {
+private fun BillPanel(c: Checkout, modifier: Modifier, onSplit: () -> Unit, onDiscount: () -> Unit) {
     val b = c.bill
     Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer).padding(24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Label("สรุปรายการ · ${b.lines.sumOf { it.quantity.toInt() }} ชิ้น")
@@ -396,7 +464,7 @@ private fun BillPanel(c: Checkout, modifier: Modifier, onDiscount: () -> Unit) {
         Spacer(Modifier.height(8.dp))
         Label("ยอดชำระ")
         Text(baht(b.totalSatang, decimals = true), Modifier.testTag("bill-total"), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onSurface)
-        if (!c.locked) OutlineButton(MekhaIcons.users, "แบ่งจ่าย", Modifier.fillMaxWidth().testTag("split")) { c.setPlan(Plan.Equal(2u)) }
+        if (!c.locked) OutlineButton(MekhaIcons.users, "แบ่งจ่าย", Modifier.fillMaxWidth().testTag("split"), onClick = onSplit)
     }
 }
 
@@ -409,8 +477,23 @@ internal fun MoneyRow(label: String, value: String) {
 }
 
 @Composable
-private fun MethodCard(m: Method, title: String, sub: String, icon: ImageVector, tint: Color, c: Checkout, enabled: Boolean, modifier: Modifier) {
+private fun MethodCard(m: Method, title: String, sub: String, icon: ImageVector, tint: Color, c: Checkout, enabled: Boolean, phone: Boolean, modifier: Modifier) {
     val on = c.method == m
+    if (phone) {
+        Column(
+            modifier.height(80.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
+                .border(2.dp, if (on) tint else Color.Transparent, RoundedCornerShape(16.dp))
+                .clickable(enabled = enabled) { c.method = m }.testTag("method-$title"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
+        ) {
+            Box(Modifier.size(32.dp).background(if (enabled) tint else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(18.dp), tint = Mekha.colors.onPay)
+            }
+            Text(title, style = MaterialTheme.typography.labelLarge, color = if (enabled) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkDisabled, maxLines = 1, softWrap = false)
+        }
+        return
+    }
     Row(
         modifier.height(88.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
             .border(2.dp, if (on) tint else Color.Transparent, RoundedCornerShape(16.dp))
@@ -431,6 +514,78 @@ private fun MethodCard(m: Method, title: String, sub: String, icon: ImageVector,
 fun quickAmounts(due: Long): List<Long> {
     fun up(step: Long) = ((due + step - 1) / step) * step
     return (listOf(due) + listOf(up(10_000), up(50_000), up(100_000))).distinct().take(4)
+}
+
+/** Design M02: received and change side by side, quick notes, the keys, and confirm pinned at the bottom. */
+@Composable
+private fun ColumnScope.PhoneCashPane(c: Checkout) {
+    val short = c.receivedSatang < c.due
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f).height(84.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(16.dp)).padding(12.dp)) {
+            Label("รับมา")
+            Text(baht(c.receivedSatang), Modifier.fillMaxWidth(), maxLines = 1, softWrap = false, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.End)
+        }
+        Column(Modifier.weight(1f).height(84.dp).background(if (short) Mekha.colors.errorSoft else Mekha.colors.payCashSoft, RoundedCornerShape(16.dp)).padding(12.dp)) {
+            Label(if (short) "ยังขาด" else "เงินทอน")
+            Text(baht(kotlin.math.abs(c.receivedSatang - c.due), decimals = true), Modifier.fillMaxWidth().testTag("change"), maxLines = 1, softWrap = false, style = MaterialTheme.typography.headlineMedium, color = if (short) Mekha.colors.error else MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.End)
+        }
+    }
+    QuickNotes(c, 48.dp)
+    CashKeys(c, Modifier.weight(1f))
+    ConfirmCash(c, 64.dp)
+}
+
+@Composable
+private fun QuickNotes(c: Checkout, height: androidx.compose.ui.unit.Dp) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        quickAmounts(c.due).forEach { a ->
+            Box(Modifier.weight(1f).height(height).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { c.received = (a / 100.0).toString().removeSuffix(".0") }, contentAlignment = Alignment.Center) {
+                Text(if (a == c.due) "พอดี" else baht(a).removePrefix("฿"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+/** The number keys, sharing whatever height `modifier` gives them. */
+@Composable
+private fun CashKeys(c: Checkout, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(listOf("7", "8", "9"), listOf("4", "5", "6"), listOf("1", "2", "3"), listOf("ล้าง", "0", "⌫")).forEach { row ->
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { k ->
+                    Box(
+                        Modifier.weight(1f).fillMaxHeight().background(if (k.length == 1 && k != "⌫") MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent, RoundedCornerShape(12.dp))
+                            .then(if (k.length > 1 || k == "⌫") Modifier.border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)) else Modifier)
+                            .clickable {
+                                c.received = when (k) {
+                                    "ล้าง" -> ""
+                                    "⌫" -> c.received.dropLast(1)
+                                    else -> (c.received + k).trimStart('0').take(7)
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (k == "⌫") Icon(MekhaIcons.backspace, "ลบ", tint = MaterialTheme.colorScheme.onSurface)
+                        else Text(k, fontFamily = if (k.length == 1) DisplayFamily() else null, fontWeight = FontWeight.Medium, fontSize = if (k.length == 1) 30.sp else 18.sp, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConfirmCash(c: Checkout, height: androidx.compose.ui.unit.Dp) {
+    val short = c.receivedSatang < c.due
+    Row(
+        Modifier.fillMaxWidth().height(height).background(if (!short) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
+            .clickable(enabled = !short) { c.payCash() }.padding(horizontal = 24.dp).testTag("confirm-cash"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val ink = if (!short) MaterialTheme.colorScheme.onPrimary else Mekha.colors.inkDisabled
+        Text("ยืนยันรับเงิน", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1, softWrap = false)
+        Text(baht(c.due, decimals = true), style = MaterialTheme.typography.titleLarge, color = ink)
+    }
 }
 
 @Composable
@@ -455,53 +610,19 @@ private fun CashPane(c: Checkout, compact: Boolean) {
                     textAlign = TextAlign.End,
                 )
             }
-            Row(
-                Modifier.fillMaxWidth().height(80.dp).background(if (!short) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
-                    .clickable(enabled = !short) { c.payCash() }.padding(horizontal = 28.dp).testTag("confirm-cash"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val ink = if (!short) MaterialTheme.colorScheme.onPrimary else Mekha.colors.inkDisabled
-                Text("ยืนยันรับเงิน", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1, softWrap = false)
-                Text(baht(c.due, decimals = true), style = MaterialTheme.typography.titleLarge, color = ink)
-            }
+            ConfirmCash(c, 80.dp)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                quickAmounts(c.due).forEach { a ->
-                    Box(Modifier.weight(1f).height(56.dp).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { c.received = (a / 100.0).toString().removeSuffix(".0") }, contentAlignment = Alignment.Center) {
-                        Text(if (a == c.due) "พอดี" else baht(a).removePrefix("฿"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
-            }
-            listOf(listOf("7", "8", "9"), listOf("4", "5", "6"), listOf("1", "2", "3"), listOf("ล้าง", "0", "⌫")).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { k ->
-                        Box(
-                            Modifier.weight(1f).height(72.dp).background(if (k.length == 1 && k != "⌫") MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent, RoundedCornerShape(12.dp))
-                                .then(if (k.length > 1 || k == "⌫") Modifier.border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)) else Modifier)
-                                .clickable {
-                                    c.received = when (k) {
-                                        "ล้าง" -> ""
-                                        "⌫" -> c.received.dropLast(1)
-                                        else -> (c.received + k).trimStart('0').take(7)
-                                    }
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (k == "⌫") Icon(MekhaIcons.backspace, "ลบ", tint = MaterialTheme.colorScheme.onSurface)
-                            else Text(k, fontFamily = if (k.length == 1) DisplayFamily() else null, fontWeight = FontWeight.Medium, fontSize = if (k.length == 1) 30.sp else 18.sp, color = MaterialTheme.colorScheme.onSurface)
-                        }
-                    }
-                }
-            }
+            QuickNotes(c, 56.dp)
+            CashKeys(c, Modifier.height(72.dp * 4 + 24.dp))
         }
     }
 }
 
 @Composable
-private fun PromptPayPane(c: Checkout, p: PaymentView, compact: Boolean) {
-    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column(Modifier.width(if (compact) 300.dp else 360.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))) {
+private fun PromptPayPane(c: Checkout, p: PaymentView, compact: Boolean, phone: Boolean) {
+    SideBySide(phone, if (compact) 300.dp else 360.dp, first = { m ->
+        Column(m.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))) {
             Row(Modifier.fillMaxWidth().background(Mekha.colors.payPromptpaySoft, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(MekhaIcons.qr, null, tint = Mekha.colors.payPromptpay)
                 Text("  พร้อมเพย์", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -511,7 +632,8 @@ private fun PromptPayPane(c: Checkout, p: PaymentView, compact: Boolean) {
                 Qr(p.promptpayPayload ?: "", Modifier.size(if (compact) 240.dp else 300.dp).testTag("promptpay-qr"))
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    }) { m ->
+        Column(m, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.background(Mekha.colors.pendingSoft, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Text("รอยืนยันจากแคชเชียร์", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
             }
@@ -526,13 +648,13 @@ private fun PromptPayPane(c: Checkout, p: PaymentView, compact: Boolean) {
 
 @OptIn(ExperimentalTime::class)
 @Composable
-private fun LightningPane(c: Checkout, p: PaymentView, compact: Boolean) {
+private fun LightningPane(c: Checkout, p: PaymentView, compact: Boolean, phone: Boolean) {
     var now by remember { mutableStateOf(Clock.System.now().epochSeconds) }
     LaunchedEffect(p.id) { while (true) { delay(1_000); now = Clock.System.now().epochSeconds } }
     val left = ((p.expiresAt ?: now) - now).coerceAtLeast(0)
     val total = remember(p.id) { left.coerceAtLeast(1) }
-    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        Column(Modifier.width(if (compact) 300.dp else 360.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))) {
+    SideBySide(phone, if (compact) 300.dp else 360.dp, first = { m ->
+        Column(m.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))) {
             Row(Modifier.fillMaxWidth().background(Mekha.colors.payLightningSoft, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(MekhaIcons.bolt, null, tint = Mekha.colors.payLightning)
                 Text("  Lightning", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
@@ -548,7 +670,8 @@ private fun LightningPane(c: Checkout, p: PaymentView, compact: Boolean) {
                 Text("  " + countdown(left), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    }) { m ->
+        Column(m, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.background(Mekha.colors.pendingSoft, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(MekhaIcons.clock, null, Modifier.size(16.dp), tint = Mekha.colors.pending)
                 Text(" รอชำระ", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
@@ -598,7 +721,7 @@ private fun DiscountDialog(current: DiscountInput?, onDismiss: () -> Unit, onSav
     var percent by remember { mutableStateOf(current?.percent ?: true) }
     var text by remember { mutableStateOf(current?.let { if (it.percent) bpToPercent(it.value.toUInt()) else (it.value / 100.0).toString().removeSuffix(".0") } ?: "") }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("ส่วนลด", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill("%", percent) { percent = true }
@@ -620,8 +743,14 @@ private fun PaySuccess(bill: BillView, change: Long?, onDone: () -> Unit) {
     val paid = bill.payments.filter { it.status == "completed" }
     Box(Modifier.fillMaxSize().background(Mekha.colors.nebulaBrush)) {
         Stars(Mekha.colors.star, Modifier.fillMaxSize())
-        Row(Modifier.fillMaxSize().padding(64.dp)) {
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+        val phone = maxWidth < PhoneWidth
+        val panes: @Composable (@Composable (Modifier) -> Unit, @Composable (Modifier) -> Unit) -> Unit = { a, b ->
+            if (phone) Column(Modifier.fillMaxSize().padding(24.dp)) { a(Modifier.fillMaxWidth().weight(1f)); b(Modifier.fillMaxWidth()) }
+            else Row(Modifier.fillMaxSize().padding(64.dp)) { a(Modifier.weight(1f).fillMaxHeight()); b(Modifier.width(380.dp).fillMaxHeight()) }
+        }
+        panes({ m ->
+            Column(m, verticalArrangement = Arrangement.SpaceBetween) {
                 Column {
                     Row(Modifier.background(Mekha.colors.successSoft, RoundedCornerShape(8.dp)).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(MekhaIcons.check, null, Modifier.size(18.dp), tint = Mekha.colors.success)
@@ -629,14 +758,15 @@ private fun PaySuccess(bill: BillView, change: Long?, onDone: () -> Unit) {
                     }
                     Spacer(Modifier.height(24.dp))
                     Label("ยอดชำระ")
-                    Text(baht(bill.totalSatang, decimals = true), Modifier.testTag("paid-total"), fontFamily = DisplayFamily(), fontWeight = FontWeight.SemiBold, fontSize = 104.sp, lineHeight = 104.sp, maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurface)
+                    Text(baht(bill.totalSatang, decimals = true), Modifier.testTag("paid-total"), fontFamily = DisplayFamily(), fontWeight = FontWeight.SemiBold, fontSize = if (phone) 64.sp else 104.sp, lineHeight = if (phone) 68.sp else 104.sp, maxLines = 1, softWrap = false, color = MaterialTheme.colorScheme.onSurface)
                 }
                 if (change != null && change > 0) Column {
                     Label("เงินทอน")
-                    Text(baht(change, decimals = true), Modifier.testTag("change-given"), style = MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Text(baht(change, decimals = true), Modifier.testTag("change-given"), style = if (phone) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displayLarge, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
-            Column(Modifier.width(380.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom)) {
+        }) { m ->
+            Column(m, verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Bottom)) {
                 paid.forEach { p ->
                     MoneyRow(
                         (p.person?.let { "คนที่ ${it + 1u} · " } ?: "") + methodName(p.method) + (p.amountSat?.let { " · ${it} sats" } ?: ""),
@@ -648,6 +778,7 @@ private fun PaySuccess(bill: BillView, change: Long?, onDone: () -> Unit) {
                 Spacer(Modifier.height(16.dp))
                 PrimaryButton("เริ่มบิลใหม่", Modifier.fillMaxWidth().testTag("new-bill"), onClick = onDone)
             }
+        }
         }
     }
 }

@@ -34,3 +34,8 @@ actual fun testEnv(name: String): String? =
 actual fun sleepMs(ms: Int) {
     platform.posix.usleep((ms * 1000).toUInt())
 }
+
+/** A phone-sized window (412 × 915 dp at 2×), the width the phone designs M01 to M03 are drawn at. */
+@OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+actual fun runPhoneUiTest(block: suspend androidx.compose.ui.test.ComposeUiTest.() -> Unit) =
+    androidx.compose.ui.test.runSkikoComposeUiTest(size = androidx.compose.ui.geometry.Size(824f, 1830f), density = androidx.compose.ui.unit.Density(2f)) { block() }

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -41,7 +42,7 @@ enum class Tab(val label: String, val icon: () -> ImageVector) {
 @Composable
 fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, content: @Composable (Tab) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Mekha.colors.groundBrush)) {
-        if (maxWidth >= 840.dp) {
+        if (maxWidth >= PhoneWidth) {
             Row(Modifier.fillMaxSize()) {
                 Column(
                     Modifier.width(104.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(vertical = 16.dp),
@@ -62,16 +63,16 @@ fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, co
                 Row(
                     Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
-                ) { Tab.entries.forEach { NavItem(it, it == tab) { onTab(it) } } }
+                ) { Tab.entries.forEach { NavItem(it, it == tab, Modifier.weight(1f)) { onTab(it) } } }
             }
         }
     }
 }
 
 @Composable
-private fun NavItem(tab: Tab, current: Boolean, onClick: () -> Unit) {
+private fun NavItem(tab: Tab, current: Boolean, modifier: Modifier = Modifier.width(88.dp), onClick: () -> Unit) {
     Column(
-        Modifier.width(88.dp).height(72.dp).clickable(onClick = onClick),
+        modifier.height(72.dp).clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
@@ -92,7 +93,7 @@ private fun NavItem(tab: Tab, current: Boolean, onClick: () -> Unit) {
 
 /** Who is signed in. Tapping it locks the till. */
 @Composable
-private fun Avatar(role: Role, onLock: () -> Unit) {
+internal fun Avatar(role: Role, onLock: () -> Unit) {
     Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable(onClick = onLock), contentAlignment = Alignment.Center) {
         Text(if (role == Role.OWNER) "จ" else "ค", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
     }
@@ -115,3 +116,10 @@ fun OwnerOnly() {
         Text("ล็อกเครื่องแล้วเข้าด้วย PIN เจ้าของร้านเพื่อแก้ไข", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
     }
 }
+
+/** Below this width the app uses its phone layouts: bottom bar, stacked panes, sheets. */
+val PhoneWidth = 840.dp
+
+/** A dialog as wide as `max`, or the screen less a margin when the screen is narrower. */
+fun Modifier.dialog(max: androidx.compose.ui.unit.Dp): Modifier =
+    padding(horizontal = 12.dp).widthIn(max = max).fillMaxWidth()
