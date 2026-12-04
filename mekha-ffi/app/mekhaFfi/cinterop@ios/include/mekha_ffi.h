@@ -191,7 +191,11 @@ void uniffi_mekha_ffi_fn_method_shop_archive_menu(void * ptr, RustBuffer menuId,
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_audit(void * ptr, RustBuffer orderId, UniffiRustCallStatus *_Nonnull out_status
 );
+RustBuffer uniffi_mekha_ffi_fn_method_shop_auto_backup(void * ptr, RustBuffer dir, UniffiRustCallStatus *_Nonnull out_status
+);
 void uniffi_mekha_ffi_fn_method_shop_back_to_cart(void * ptr, RustBuffer orderId, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_method_shop_backup_now(void * ptr, RustBuffer dir, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_bill(void * ptr, RustBuffer orderId, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -213,6 +217,12 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_history(void * ptr, RustBuffer period
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_import_menu_json(void * ptr, RustBuffer json, UniffiRustCallStatus *_Nonnull out_status
 );
+RustBuffer uniffi_mekha_ffi_fn_method_shop_last_backup(void * ptr, RustBuffer dir, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_method_shop_lightning_report_csv(void * ptr, RustBuffer period, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_method_shop_lightning_report_html(void * ptr, RustBuffer period, UniffiRustCallStatus *_Nonnull out_status
+);
 RustBuffer uniffi_mekha_ffi_fn_method_shop_menu_options(void * ptr, RustBuffer menuId, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_menus(void * ptr, UniffiRustCallStatus *_Nonnull out_status
@@ -229,9 +239,13 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_pay_cash(void * ptr, RustBuffer order
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_pin_setup(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
+RustBuffer uniffi_mekha_ffi_fn_method_shop_receipt_html(void * ptr, RustBuffer paymentId, UniffiRustCallStatus *_Nonnull out_status
+);
 void uniffi_mekha_ffi_fn_method_shop_remove_pin(void * ptr, RustBuffer role, UniffiRustCallStatus *_Nonnull out_status
 );
 void uniffi_mekha_ffi_fn_method_shop_reorder_categories(void * ptr, RustBuffer ids, UniffiRustCallStatus *_Nonnull out_status
+);
+void uniffi_mekha_ffi_fn_method_shop_restore(void * ptr, RustBuffer path, RustBuffer backupDir, UniffiRustCallStatus *_Nonnull out_status
 );
 void uniffi_mekha_ffi_fn_method_shop_save_category(void * ptr, RustBuffer category, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -255,11 +269,15 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_start_checkout(void * ptr, RustBuffer
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_tables(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
+RustBuffer uniffi_mekha_ffi_fn_method_shop_transactions_csv(void * ptr, RustBuffer period, RustBuffer methods, UniffiRustCallStatus *_Nonnull out_status
+);
 int8_t uniffi_mekha_ffi_fn_method_shop_unlock(void * ptr, RustBuffer role, RustBuffer pin, UniffiRustCallStatus *_Nonnull out_status
 );
 void uniffi_mekha_ffi_fn_method_shop_void_bill(void * ptr, RustBuffer orderId, RustBuffer reason, RustBuffer role, RustBuffer ownerPin, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_watch_lightning(void * ptr, RustBuffer paymentId, int32_t waitMs, UniffiRustCallStatus *_Nonnull out_status
+);
+void uniffi_mekha_ffi_fn_method_shop_wipe_all(void * ptr, RustBuffer ownerPin, RustBuffer backupDir, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_func_check_lightning_address(RustBuffer address, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -269,9 +287,13 @@ RustBuffer uniffi_mekha_ffi_fn_func_qr_code(RustBuffer text, UniffiRustCallStatu
 );
 RustBuffer uniffi_mekha_ffi_fn_func_quote(RustBuffer lines, RustBuffer discount, RustBuffer settings, UniffiRustCallStatus *_Nonnull out_status
 );
+RustBuffer uniffi_mekha_ffi_fn_func_read_text_file(RustBuffer path, UniffiRustCallStatus *_Nonnull out_status
+);
 RustBuffer uniffi_mekha_ffi_fn_func_split_by_units(int64_t totalSatang, RustBuffer lines, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_func_split_equal(int64_t totalSatang, int32_t people, UniffiRustCallStatus *_Nonnull out_status
+);
+void uniffi_mekha_ffi_fn_func_write_text_file(RustBuffer path, RustBuffer text, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer ffi_mekha_ffi_rustbuffer_alloc(int64_t size, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -397,10 +419,16 @@ int16_t uniffi_mekha_ffi_checksum_func_qr_code(void
 int16_t uniffi_mekha_ffi_checksum_func_quote(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_func_read_text_file(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_func_split_by_units(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_func_split_equal(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_func_write_text_file(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_secretstore_put(void
@@ -424,7 +452,13 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_archive_menu(void
 int16_t uniffi_mekha_ffi_checksum_method_shop_audit(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_method_shop_auto_backup(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_method_shop_back_to_cart(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_backup_now(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_bill(void
@@ -457,6 +491,15 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_history(void
 int16_t uniffi_mekha_ffi_checksum_method_shop_import_menu_json(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_method_shop_last_backup(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_lightning_report_csv(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_lightning_report_html(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_method_shop_menu_options(void
     
 );
@@ -481,10 +524,16 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_pay_cash(void
 int16_t uniffi_mekha_ffi_checksum_method_shop_pin_setup(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_method_shop_receipt_html(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_method_shop_remove_pin(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_reorder_categories(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_restore(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_save_category(void
@@ -520,6 +569,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_start_checkout(void
 int16_t uniffi_mekha_ffi_checksum_method_shop_tables(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_method_shop_transactions_csv(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_method_shop_unlock(void
     
 );
@@ -527,6 +579,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_void_bill(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_watch_lightning(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_wipe_all(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_constructor_shop_open(void

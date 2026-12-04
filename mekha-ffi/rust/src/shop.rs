@@ -25,7 +25,7 @@ impl From<Role> for model::Role {
     }
 }
 
-fn pin_key(role: Role) -> String {
+pub(crate) fn pin_key(role: Role) -> String {
     format!("pin.{}", model::Role::from(role).as_str())
 }
 

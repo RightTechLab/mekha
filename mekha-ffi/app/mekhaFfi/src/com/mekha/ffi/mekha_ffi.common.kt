@@ -172,10 +172,22 @@ public interface ShopInterface {
     public fun `audit`(`orderId`: kotlin.String): List<AuditView>
     
     /**
+     * Backs up into `dir` unless it already has a backup from today. Returns the new file, if any.
+     */
+    @Throws(MekhaException::class)
+    public fun `autoBackup`(`dir`: kotlin.String): kotlin.String?
+    
+    /**
      * Back to editing the cart. Refused once a payment is pending or completed.
      */
     @Throws(MekhaException::class)
     public fun `backToCart`(`orderId`: kotlin.String)
+    
+    /**
+     * Copies the whole shop into `dir` and returns the file. Keeps the newest seven.
+     */
+    @Throws(MekhaException::class)
+    public fun `backupNow`(`dir`: kotlin.String): kotlin.String
     
     @Throws(MekhaException::class)
     public fun `bill`(`orderId`: kotlin.String): BillView
@@ -219,6 +231,23 @@ public interface ShopInterface {
     
     @Throws(MekhaException::class)
     public fun `importMenuJson`(`json`: kotlin.String): ImportReport
+    
+    /**
+     * Bangkok "YYYY-MM-DD HH:MM" of the newest backup in `dir`.
+     */
+    public fun `lastBackup`(`dir`: kotlin.String): kotlin.String?
+    
+    /**
+     * Completed Lightning payments of the period, as CSV.
+     */
+    @Throws(MekhaException::class)
+    public fun `lightningReportCsv`(`period`: Period): kotlin.String
+    
+    /**
+     * The same report as an HTML page to print or turn into a PDF.
+     */
+    @Throws(MekhaException::class)
+    public fun `lightningReportHtml`(`period`: Period): kotlin.String
     
     @Throws(MekhaException::class)
     public fun `menuOptions`(`menuId`: kotlin.String): List<OptionGroup>
@@ -265,6 +294,12 @@ public interface ShopInterface {
     public fun `pinSetup`(): PinSetup
     
     /**
+     * The receipt of one payment, with the whole bill, as an HTML page.
+     */
+    @Throws(MekhaException::class)
+    public fun `receiptHtml`(`paymentId`: kotlin.String): kotlin.String
+    
+    /**
      * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
      */
     @Throws(MekhaException::class)
@@ -272,6 +307,14 @@ public interface ShopInterface {
     
     @Throws(MekhaException::class)
     public fun `reorderCategories`(`ids`: List<kotlin.String>)
+    
+    /**
+     * Replaces the shop with the backup at `path`, after backing up what is here now into
+     * `backup_dir`. A file that is not a Mekha backup changes nothing. Old backups are pruned
+     * only afterwards, since `path` may be one of them.
+     */
+    @Throws(MekhaException::class)
+    public fun `restore`(`path`: kotlin.String, `backupDir`: kotlin.String)
     
     @Throws(MekhaException::class)
     public fun `saveCategory`(`category`: Category)
@@ -325,6 +368,12 @@ public interface ShopInterface {
     public fun `tables`(): List<TableView>
     
     /**
+     * Every payment of the period, of the given methods (all when empty), as CSV for Excel.
+     */
+    @Throws(MekhaException::class)
+    public fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>): kotlin.String
+    
+    /**
      * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
      * Argon2 on its first use.
      */
@@ -343,6 +392,13 @@ public interface ShopInterface {
      */
     @Throws(MekhaException::class)
     public fun `watchLightning`(`paymentId`: kotlin.String, `waitMs`: kotlin.UInt): LightningStatus
+    
+    /**
+     * Deletes menus, bills, tables, settings and both PINs, after the owner's PIN and a backup
+     * into `backup_dir`. The app then starts over at creating the owner PIN.
+     */
+    @Throws(MekhaException::class)
+    public fun `wipeAll`(`ownerPin`: kotlin.String, `backupDir`: kotlin.String)
     
     public companion object
 }
@@ -379,10 +435,22 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `audit`(`orderId`: kotlin.String): List<AuditView>
     
     /**
+     * Backs up into `dir` unless it already has a backup from today. Returns the new file, if any.
+     */
+    @Throws(MekhaException::class)
+    public override fun `autoBackup`(`dir`: kotlin.String): kotlin.String?
+    
+    /**
      * Back to editing the cart. Refused once a payment is pending or completed.
      */
     @Throws(MekhaException::class)
     public override fun `backToCart`(`orderId`: kotlin.String)
+    
+    /**
+     * Copies the whole shop into `dir` and returns the file. Keeps the newest seven.
+     */
+    @Throws(MekhaException::class)
+    public override fun `backupNow`(`dir`: kotlin.String): kotlin.String
     
     @Throws(MekhaException::class)
     public override fun `bill`(`orderId`: kotlin.String): BillView
@@ -426,6 +494,23 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `importMenuJson`(`json`: kotlin.String): ImportReport
+    
+    /**
+     * Bangkok "YYYY-MM-DD HH:MM" of the newest backup in `dir`.
+     */
+    public override fun `lastBackup`(`dir`: kotlin.String): kotlin.String?
+    
+    /**
+     * Completed Lightning payments of the period, as CSV.
+     */
+    @Throws(MekhaException::class)
+    public override fun `lightningReportCsv`(`period`: Period): kotlin.String
+    
+    /**
+     * The same report as an HTML page to print or turn into a PDF.
+     */
+    @Throws(MekhaException::class)
+    public override fun `lightningReportHtml`(`period`: Period): kotlin.String
     
     @Throws(MekhaException::class)
     public override fun `menuOptions`(`menuId`: kotlin.String): List<OptionGroup>
@@ -472,6 +557,12 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `pinSetup`(): PinSetup
     
     /**
+     * The receipt of one payment, with the whole bill, as an HTML page.
+     */
+    @Throws(MekhaException::class)
+    public override fun `receiptHtml`(`paymentId`: kotlin.String): kotlin.String
+    
+    /**
      * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
      */
     @Throws(MekhaException::class)
@@ -479,6 +570,14 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `reorderCategories`(`ids`: List<kotlin.String>)
+    
+    /**
+     * Replaces the shop with the backup at `path`, after backing up what is here now into
+     * `backup_dir`. A file that is not a Mekha backup changes nothing. Old backups are pruned
+     * only afterwards, since `path` may be one of them.
+     */
+    @Throws(MekhaException::class)
+    public override fun `restore`(`path`: kotlin.String, `backupDir`: kotlin.String)
     
     @Throws(MekhaException::class)
     public override fun `saveCategory`(`category`: Category)
@@ -532,6 +631,12 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `tables`(): List<TableView>
     
     /**
+     * Every payment of the period, of the given methods (all when empty), as CSV for Excel.
+     */
+    @Throws(MekhaException::class)
+    public override fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>): kotlin.String
+    
+    /**
      * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
      * Argon2 on its first use.
      */
@@ -550,6 +655,13 @@ public expect open class Shop: Disposable, ShopInterface {
      */
     @Throws(MekhaException::class)
     public override fun `watchLightning`(`paymentId`: kotlin.String, `waitMs`: kotlin.UInt): LightningStatus
+    
+    /**
+     * Deletes menus, bills, tables, settings and both PINs, after the owner's PIN and a backup
+     * into `backup_dir`. The app then starts over at creating the owner PIN.
+     */
+    @Throws(MekhaException::class)
+    public override fun `wipeAll`(`ownerPin`: kotlin.String, `backupDir`: kotlin.String)
     
 
     public companion object {
@@ -1273,6 +1385,9 @@ public expect fun `qrCode`(`text`: kotlin.String): QrCode
 
 public expect fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote
 
+@Throws(MekhaException::class)
+public expect fun `readTextFile`(`path`: kotlin.String): kotlin.String
+
 /**
  * The price of each single unit after the bill's adjustments, in line order.
  */
@@ -1282,4 +1397,10 @@ public expect fun `splitByUnits`(`totalSatang`: kotlin.Long, `lines`: List<CartL
  * Even split; earlier people pay the leftover satang. Zero people gives an empty list.
  */
 public expect fun `splitEqual`(`totalSatang`: kotlin.Long, `people`: kotlin.UInt): List<kotlin.Long>
+
+/**
+ * Writes `text` to `path`, replacing what was there, creating the folder if needed.
+ */
+@Throws(MekhaException::class)
+public expect fun `writeTextFile`(`path`: kotlin.String, `text`: kotlin.String)
 

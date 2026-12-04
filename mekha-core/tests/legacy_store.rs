@@ -194,3 +194,28 @@ fn backups_round_trip_and_old_backups_restore() {
     assert!(matches!(fresh.restore_from(&empty), Err(StoreError::NotABackup(_))));
     assert_eq!(fresh.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &[]).unwrap(), want, "a refused file leaves the store as it was");
 }
+
+#[test]
+fn wiping_leaves_a_store_like_a_new_one() {
+    let dir = scratch("wipe");
+    let path = migrated_copy(&dir);
+    let mut store = Store::open(&path).unwrap();
+    assert!(!store.transactions(&TransactionFilter::default()).unwrap().is_empty());
+    store.wipe().unwrap();
+    drop(store);
+    let store = Store::open(&path).unwrap();
+    let conn = Connection::open(&path).unwrap();
+    let left: Vec<(String, i64)> = conn
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'settings'")
+        .unwrap()
+        .query_map([], |r| r.get::<_, String>(0))
+        .unwrap()
+        .map(|t| t.unwrap())
+        .map(|t| (t.clone(), conn.query_row(&format!("SELECT COUNT(*) FROM \"{t}\""), [], |r| r.get(0)).unwrap()))
+        .filter(|(_, n)| *n > 0)
+        .collect();
+    assert_eq!(left, vec![], "every table but settings is empty");
+    let fresh = Store::open_in_memory().unwrap();
+    assert_eq!(store.settings().unwrap(), fresh.settings().unwrap(), "settings are back to the defaults");
+    assert_eq!(conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0)).unwrap(), SCHEMA_VERSION);
+}

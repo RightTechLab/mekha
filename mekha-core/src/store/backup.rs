@@ -24,11 +24,19 @@ impl Store {
     pub fn restore_from(&mut self, path: impl AsRef<Path>) -> Result<()> {
         let src = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         check_backup(&src)?;
-        {
-            let copy = Backup::new(&src, &mut self.conn)?;
-            copy.run_to_completion(256, Duration::ZERO, None)?;
-        }
+        self.copy_from(&src)?;
         migrate::run(&mut self.conn)
+    }
+
+    /// Back to a store as first opened: no menus, bills, tables or settings of its own.
+    pub fn wipe(&mut self) -> Result<()> {
+        let fresh = Store::open_in_memory()?;
+        self.copy_from(&fresh.conn)
+    }
+
+    fn copy_from(&mut self, src: &Connection) -> Result<()> {
+        Backup::new(src, &mut self.conn)?.run_to_completion(256, Duration::ZERO, None)?;
+        Ok(())
     }
 }
 

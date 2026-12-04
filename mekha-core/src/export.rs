@@ -28,7 +28,7 @@ fn opt<T: ToString>(v: &Option<T>) -> String {
 /// Every payment given, one row each.
 pub fn transactions_csv(txns: &[Transaction]) -> String {
     let mut rows = vec![
-        ["วันที่", "เวลา", "เลขที่", "วิธีชำระ", "สถานะ", "ยอด (บาท)", "ส่วนลด", "ค่าบริการ", "VAT", "VAT รวมในราคา", "sats", "BTC/THB", "preimage", "บิล", "รายการ"]
+        ["วันที่", "เวลา", "เลขที่", "วิธีชำระ", "สถานะ", "ยอด (บาท)", "ส่วนลด", "ค่าบริการ", "VAT", "VAT รวมในราคา", "sats", "BTC/THB", "preimage", "บิล", "รายการ", "เหตุผลยกเลิก"]
             .map(String::from)
             .to_vec(),
     ];
@@ -50,6 +50,7 @@ pub fn transactions_csv(txns: &[Transaction]) -> String {
             opt(&t.lightning_preimage),
             opt(&t.order_id),
             t.id.clone(),
+            opt(&t.void_reason),
         ]);
     }
     csv(rows)

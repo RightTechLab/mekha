@@ -5,6 +5,7 @@ uniffi::setup_scaffolding!();
 mod cart;
 mod checkout;
 mod dashboard;
+mod data;
 mod history;
 mod lightning;
 mod menu;
@@ -31,6 +32,8 @@ impl From<mekha_core::store::StoreError> for MekhaError {
         match e {
             mekha_core::store::StoreError::Invalid(reason) => MekhaError::Invalid { reason },
             mekha_core::store::StoreError::Rejected(r) => MekhaError::Invalid { reason: cart::rejection_text(&r) },
+            mekha_core::store::StoreError::NotABackup(_) => MekhaError::Invalid { reason: "ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Mekha".into() },
+            mekha_core::store::StoreError::TooNew(_) => MekhaError::Invalid { reason: "ไฟล์สำรองนี้มาจากแอปรุ่นที่ใหม่กว่า อัปเดตแอปก่อนกู้คืน".into() },
             other => MekhaError::Database { reason: other.to_string() },
         }
     }

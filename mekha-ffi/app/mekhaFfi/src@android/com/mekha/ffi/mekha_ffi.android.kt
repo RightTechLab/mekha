@@ -1102,6 +1102,28 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1153,10 +1175,16 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_func_quote() != 10806.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_func_read_text_file() != 22492.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_func_split_by_units() != 63248.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_func_split_equal() != 29118.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_func_write_text_file() != 50292.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_secretstore_put() != 54392.toShort()) {
@@ -1180,7 +1208,13 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_shop_audit() != 45793.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_auto_backup() != 19053.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_back_to_cart() != 9060.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_backup_now() != 6038.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_bill() != 31752.toShort()) {
@@ -1213,6 +1247,15 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_shop_import_menu_json() != 40220.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_last_backup() != 3493.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_lightning_report_csv() != 61877.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_lightning_report_html() != 54505.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_menu_options() != 52492.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
@@ -1237,10 +1280,16 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_shop_pin_setup() != 46380.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_receipt_html() != 50437.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_remove_pin() != 16425.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_reorder_categories() != 15519.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_restore() != 61423.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_save_category() != 21402.toShort()) {
@@ -1276,6 +1325,9 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_method_shop_tables() != 63935.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_method_shop_transactions_csv() != 56864.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_method_shop_unlock() != 46404.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
@@ -1283,6 +1335,9 @@ internal object IntegrityCheckingUniffiLib : Library {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_watch_lightning() != 10803.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_wipe_all() != 23765.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_constructor_shop_open() != 4944.toShort()) {
@@ -1304,10 +1359,16 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_func_quote(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_read_text_file(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_split_by_units(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_split_equal(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_write_text_file(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_secretstore_put(
@@ -1331,7 +1392,13 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_shop_audit(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_auto_backup(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_back_to_cart(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_backup_now(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_bill(
@@ -1364,6 +1431,15 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_shop_import_menu_json(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_last_backup(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_lightning_report_csv(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_lightning_report_html(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_menu_options(
     ): Short
     @JvmStatic
@@ -1388,10 +1464,16 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_shop_pin_setup(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_receipt_html(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_remove_pin(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_reorder_categories(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_restore(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_save_category(
@@ -1427,6 +1509,9 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_method_shop_tables(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_transactions_csv(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_unlock(
     ): Short
     @JvmStatic
@@ -1434,6 +1519,9 @@ internal object IntegrityCheckingUniffiLib : Library {
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_watch_lightning(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_wipe_all(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_constructor_shop_open(
@@ -1538,11 +1626,23 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_auto_backup(
+        `ptr`: Pointer?,
+        `dir`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_back_to_cart(
         `ptr`: Pointer?,
         `orderId`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_backup_now(
+        `ptr`: Pointer?,
+        `dir`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_bill(
         `ptr`: Pointer?,
@@ -1607,6 +1707,24 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_last_backup(
+        `ptr`: Pointer?,
+        `dir`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_lightning_report_csv(
+        `ptr`: Pointer?,
+        `period`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_lightning_report_html(
+        `ptr`: Pointer?,
+        `period`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_menu_options(
         `ptr`: Pointer?,
         `menuId`: RustBufferByValue,
@@ -1657,6 +1775,12 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_receipt_html(
+        `ptr`: Pointer?,
+        `paymentId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_remove_pin(
         `ptr`: Pointer?,
         `role`: RustBufferByValue,
@@ -1666,6 +1790,13 @@ internal object UniffiLib : Library {
     external fun uniffi_mekha_ffi_fn_method_shop_reorder_categories(
         `ptr`: Pointer?,
         `ids`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_restore(
+        `ptr`: Pointer?,
+        `path`: RustBufferByValue,
+        `backupDir`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): Unit
     @JvmStatic
@@ -1740,6 +1871,13 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_transactions_csv(
+        `ptr`: Pointer?,
+        `period`: RustBufferByValue,
+        `methods`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_unlock(
         `ptr`: Pointer?,
         `role`: RustBufferByValue,
@@ -1763,6 +1901,13 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_wipe_all(
+        `ptr`: Pointer?,
+        `ownerPin`: RustBufferByValue,
+        `backupDir`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_func_check_lightning_address(
         `address`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
@@ -1785,6 +1930,11 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_read_text_file(
+        `path`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_func_split_by_units(
         `totalSatang`: Long,
         `lines`: RustBufferByValue,
@@ -1796,6 +1946,12 @@ internal object UniffiLib : Library {
         `people`: Int,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_write_text_file(
+        `path`: RustBufferByValue,
+        `text`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
     @JvmStatic
     external fun ffi_mekha_ffi_rustbuffer_alloc(
         `size`: Long,
@@ -2726,6 +2882,22 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Backs up into `dir` unless it already has a backup from today. Returns the new file, if any.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `autoBackup`(`dir`: kotlin.String): kotlin.String? {
+        return FfiConverterOptionalString.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_auto_backup(
+                    it,
+                    FfiConverterString.lower(`dir`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * Back to editing the cart. Refused once a payment is pending or completed.
      */
     @Throws(MekhaException::class)
@@ -2739,6 +2911,22 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         }
+    }
+
+    /**
+     * Copies the whole shop into `dir` and returns the file. Keeps the newest seven.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `backupNow`(`dir`: kotlin.String): kotlin.String {
+        return FfiConverterString.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_backup_now(
+                    it,
+                    FfiConverterString.lower(`dir`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
     }
 
     @Throws(MekhaException::class)
@@ -2887,6 +3075,53 @@ public actual open class Shop: Disposable, ShopInterface {
         })
     }
 
+    /**
+     * Bangkok "YYYY-MM-DD HH:MM" of the newest backup in `dir`.
+     */
+    public actual override fun `lastBackup`(`dir`: kotlin.String): kotlin.String? {
+        return FfiConverterOptionalString.lift(callWithPointer {
+            uniffiRustCall { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_last_backup(
+                    it,
+                    FfiConverterString.lower(`dir`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Completed Lightning payments of the period, as CSV.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `lightningReportCsv`(`period`: Period): kotlin.String {
+        return FfiConverterString.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_lightning_report_csv(
+                    it,
+                    FfiConverterTypePeriod.lower(`period`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * The same report as an HTML page to print or turn into a PDF.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `lightningReportHtml`(`period`: Period): kotlin.String {
+        return FfiConverterString.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_lightning_report_html(
+                    it,
+                    FfiConverterTypePeriod.lower(`period`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
     @Throws(MekhaException::class)
     public actual override fun `menuOptions`(`menuId`: kotlin.String): List<OptionGroup> {
         return FfiConverterSequenceTypeOptionGroup.lift(callWithPointer {
@@ -3014,6 +3249,22 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * The receipt of one payment, with the whole bill, as an HTML page.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `receiptHtml`(`paymentId`: kotlin.String): kotlin.String {
+        return FfiConverterString.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_receipt_html(
+                    it,
+                    FfiConverterString.lower(`paymentId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
      */
     @Throws(MekhaException::class)
@@ -3036,6 +3287,25 @@ public actual open class Shop: Disposable, ShopInterface {
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_reorder_categories(
                     it,
                     FfiConverterSequenceString.lower(`ids`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    /**
+     * Replaces the shop with the backup at `path`, after backing up what is here now into
+     * `backup_dir`. A file that is not a Mekha backup changes nothing. Old backups are pruned
+     * only afterwards, since `path` may be one of them.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `restore`(`path`: kotlin.String, `backupDir`: kotlin.String) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_restore(
+                    it,
+                    FfiConverterString.lower(`path`),
+                    FfiConverterString.lower(`backupDir`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3209,6 +3479,23 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Every payment of the period, of the given methods (all when empty), as CSV for Excel.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>): kotlin.String {
+        return FfiConverterString.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_transactions_csv(
+                    it,
+                    FfiConverterTypePeriod.lower(`period`),
+                    FfiConverterSequenceString.lower(`methods`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
      * Argon2 on its first use.
      */
@@ -3261,6 +3548,24 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         })
+    }
+
+    /**
+     * Deletes menus, bills, tables, settings and both PINs, after the owner's PIN and a backup
+     * into `backup_dir`. The app then starts over at creating the owner PIN.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `wipeAll`(`ownerPin`: kotlin.String, `backupDir`: kotlin.String) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_wipe_all(
+                    it,
+                    FfiConverterString.lower(`ownerPin`),
+                    FfiConverterString.lower(`backupDir`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
     }
 
 
@@ -5298,6 +5603,16 @@ public actual fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `setti
     })
 }
 
+@Throws(MekhaException::class)
+public actual fun `readTextFile`(`path`: kotlin.String): kotlin.String {
+    return FfiConverterString.lift(uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_read_text_file(
+            FfiConverterString.lower(`path`),
+            uniffiRustCallStatus,
+        )
+    })
+}
+
 /**
  * The price of each single unit after the bill's adjustments, in line order.
  */
@@ -5322,6 +5637,20 @@ public actual fun `splitEqual`(`totalSatang`: kotlin.Long, `people`: kotlin.UInt
             uniffiRustCallStatus,
         )
     })
+}
+
+/**
+ * Writes `text` to `path`, replacing what was there, creating the folder if needed.
+ */
+@Throws(MekhaException::class)
+public actual fun `writeTextFile`(`path`: kotlin.String, `text`: kotlin.String) {
+    uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_write_text_file(
+            FfiConverterString.lower(`path`),
+            FfiConverterString.lower(`text`),
+            uniffiRustCallStatus,
+        )
+    }
 }
 
 
