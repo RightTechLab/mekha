@@ -203,6 +203,8 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_categories(void * ptr, UniffiRustCall
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_confirm_payment(void * ptr, RustBuffer paymentId, UniffiRustCallStatus *_Nonnull out_status
 );
+RustBuffer uniffi_mekha_ffi_fn_method_shop_dashboard(void * ptr, RustBuffer period, RustBuffer methods, UniffiRustCallStatus *_Nonnull out_status
+);
 void uniffi_mekha_ffi_fn_method_shop_delete_category(void * ptr, RustBuffer categoryId, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_export_menu_json(void * ptr, int8_t withTables, RustBuffer exportedAt, UniffiRustCallStatus *_Nonnull out_status
@@ -438,6 +440,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_categories(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_confirm_payment(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_dashboard(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_delete_category(void

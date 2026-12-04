@@ -1378,6 +1378,8 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
+
+
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1556,6 +1558,17 @@ internal object UniffiLib {
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_confirm_payment(
         `ptr`,
         `paymentId`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_dashboard(
+        `ptr`: Pointer?,
+        `period`: RustBufferByValue,
+        `methods`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_dashboard(
+        `ptr`,
+        `period`,
+        `methods`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_delete_category(
@@ -2314,6 +2327,9 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_confirm_payment(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_confirm_payment(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_dashboard(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_dashboard(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_delete_category(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_delete_category(
@@ -3178,6 +3194,23 @@ public actual open class Shop: Disposable, ShopInterface {
         })
     }
 
+    /**
+     * `methods` empty means every method.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>): Dashboard {
+        return FfiConverterTypeDashboard.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_dashboard(
+                    it,
+                    FfiConverterTypePeriod.lower(`period`),
+                    FfiConverterSequenceString.lower(`methods`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
     @Throws(MekhaException::class)
     public actual override fun `deleteCategory`(`categoryId`: kotlin.String) {
         callWithPointer {
@@ -3696,6 +3729,56 @@ public object FfiConverterTypeAuditView: FfiConverterRustBuffer<AuditView> {
 
 
 
+public object FfiConverterTypeBar: FfiConverterRustBuffer<Bar> {
+    override fun read(buf: ByteBuffer): Bar {
+        return Bar(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Bar): ULong = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterLong.allocationSize(value.`satang`) +
+            FfiConverterBoolean.allocationSize(value.`current`)
+    )
+
+    override fun write(value: Bar, buf: ByteBuffer) {
+        FfiConverterString.write(value.`key`, buf)
+        FfiConverterLong.write(value.`satang`, buf)
+        FfiConverterBoolean.write(value.`current`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeBestSeller: FfiConverterRustBuffer<BestSeller> {
+    override fun read(buf: ByteBuffer): BestSeller {
+        return BestSeller(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BestSeller): ULong = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterUInt.allocationSize(value.`quantity`) +
+            FfiConverterLong.allocationSize(value.`revenueSatang`)
+    )
+
+    override fun write(value: BestSeller, buf: ByteBuffer) {
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterUInt.write(value.`quantity`, buf)
+        FfiConverterLong.write(value.`revenueSatang`, buf)
+    }
+}
+
+
+
+
 public object FfiConverterTypeBillView: FfiConverterRustBuffer<BillView> {
     override fun read(buf: ByteBuffer): BillView {
         return BillView(
@@ -3903,6 +3986,46 @@ public object FfiConverterTypeChosenOption: FfiConverterRustBuffer<ChosenOption>
     override fun write(value: ChosenOption, buf: ByteBuffer) {
         FfiConverterString.write(value.`name`, buf)
         FfiConverterLong.write(value.`priceDeltaSatang`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeDashboard: FfiConverterRustBuffer<Dashboard> {
+    override fun read(buf: ByteBuffer): Dashboard {
+        return Dashboard(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeTotals.read(buf),
+            FfiConverterOptionalTypeTotals.read(buf),
+            FfiConverterSequenceTypeMethodShare.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeBar.read(buf),
+            FfiConverterSequenceTypeBestSeller.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Dashboard): ULong = (
+            FfiConverterString.allocationSize(value.`from`) +
+            FfiConverterString.allocationSize(value.`to`) +
+            FfiConverterTypeTotals.allocationSize(value.`now`) +
+            FfiConverterOptionalTypeTotals.allocationSize(value.`before`) +
+            FfiConverterSequenceTypeMethodShare.allocationSize(value.`byMethod`) +
+            FfiConverterBoolean.allocationSize(value.`hourly`) +
+            FfiConverterSequenceTypeBar.allocationSize(value.`bars`) +
+            FfiConverterSequenceTypeBestSeller.allocationSize(value.`top`)
+    )
+
+    override fun write(value: Dashboard, buf: ByteBuffer) {
+        FfiConverterString.write(value.`from`, buf)
+        FfiConverterString.write(value.`to`, buf)
+        FfiConverterTypeTotals.write(value.`now`, buf)
+        FfiConverterOptionalTypeTotals.write(value.`before`, buf)
+        FfiConverterSequenceTypeMethodShare.write(value.`byMethod`, buf)
+        FfiConverterBoolean.write(value.`hourly`, buf)
+        FfiConverterSequenceTypeBar.write(value.`bars`, buf)
+        FfiConverterSequenceTypeBestSeller.write(value.`top`, buf)
     }
 }
 
@@ -4426,6 +4549,31 @@ public object FfiConverterTypeTableView: FfiConverterRustBuffer<TableView> {
 
 
 
+public object FfiConverterTypeTotals: FfiConverterRustBuffer<Totals> {
+    override fun read(buf: ByteBuffer): Totals {
+        return Totals(
+            FfiConverterLong.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Totals): ULong = (
+            FfiConverterLong.allocationSize(value.`netSatang`) +
+            FfiConverterUInt.allocationSize(value.`billCount`) +
+            FfiConverterLong.allocationSize(value.`averageSatang`)
+    )
+
+    override fun write(value: Totals, buf: ByteBuffer) {
+        FfiConverterLong.write(value.`netSatang`, buf)
+        FfiConverterUInt.write(value.`billCount`, buf)
+        FfiConverterLong.write(value.`averageSatang`, buf)
+    }
+}
+
+
+
+
 
 public object FfiConverterTypeDiscount : FfiConverterRustBuffer<Discount>{
     override fun read(buf: ByteBuffer): Discount {
@@ -4922,6 +5070,35 @@ public object FfiConverterOptionalTypeDiscountInput: FfiConverterRustBuffer<Disc
 
 
 
+public object FfiConverterOptionalTypeTotals: FfiConverterRustBuffer<Totals?> {
+    override fun read(buf: ByteBuffer): Totals? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeTotals.read(buf)
+    }
+
+    override fun allocationSize(value: Totals?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeTotals.allocationSize(value)
+        }
+    }
+
+    override fun write(value: Totals?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeTotals.write(value, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterOptionalTypeDiscount: FfiConverterRustBuffer<Discount?> {
     override fun read(buf: ByteBuffer): Discount? {
         if (buf.get().toInt() == 0) {
@@ -5098,6 +5275,56 @@ public object FfiConverterSequenceTypeAuditView: FfiConverterRustBuffer<List<Aud
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeAuditView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeBar: FfiConverterRustBuffer<List<Bar>> {
+    override fun read(buf: ByteBuffer): List<Bar> {
+        val len = buf.getInt()
+        return List<Bar>(len) {
+            FfiConverterTypeBar.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Bar>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeBar.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Bar>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBar.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeBestSeller: FfiConverterRustBuffer<List<BestSeller>> {
+    override fun read(buf: ByteBuffer): List<BestSeller> {
+        val len = buf.getInt()
+        return List<BestSeller>(len) {
+            FfiConverterTypeBestSeller.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BestSeller>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeBestSeller.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BestSeller>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBestSeller.write(it, buf)
         }
     }
 }

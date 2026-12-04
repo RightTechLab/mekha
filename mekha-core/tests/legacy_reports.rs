@@ -72,7 +72,7 @@ fn summary_breakdown_and_best_seller_counts_match_the_old_queries() {
         let method = c.method.as_deref().map(|m| PaymentMethod::parse(m).unwrap());
         let label = format!("{} days, {:?}", c.days, c.method);
 
-        let s = store.sales_summary(range, method).unwrap();
+        let s = store.sales_summary(range, method.as_slice()).unwrap();
         assert_eq!(s.count, c.filtered.count, "{label}: count");
         close(s.total.0, c.filtered.total, s.count, &label);
 
@@ -85,10 +85,45 @@ fn summary_breakdown_and_best_seller_counts_match_the_old_queries() {
             }
         }
 
-        let ours: BTreeMap<String, u32> = store.top_items(range, method, 100).unwrap().into_iter().map(|t| (t.name, t.quantity)).collect();
+        let ours: BTreeMap<String, u32> = store.top_items(range, method.as_slice(), 100).unwrap().into_iter().map(|t| (t.name, t.quantity)).collect();
         let legacy: BTreeMap<String, u32> = c.top.iter().map(|t| (t.menu_name.clone(), t.quantity)).collect();
-        assert_eq!(ours, legacy, "{label}: units per menu");
+        if method.is_none() {
+            assert_eq!(ours, legacy, "{label}: units per menu");
+        } else {
+            // The old query gave a bill paid partly by this method all of its units.
+            assert!(ours.iter().all(|(name, q)| *q <= legacy.get(name).copied().unwrap_or(0)), "{label}: never more than the old count");
+        }
     }
+}
+
+#[test]
+fn a_mixed_bill_shares_its_units_and_money_between_methods() {
+    let store = Store::open(migrated("mixed")).unwrap();
+    let c = cases().into_iter().find(|c| c.days == 30 && c.method.is_none()).unwrap();
+    let range = DateRange::parse(&c.start, &c.end).unwrap();
+    let units = |methods: &[PaymentMethod]| -> BTreeMap<String, f64> {
+        store.top_items(range, methods, 1_000).unwrap().into_iter().map(|t| (t.name, t.quantity as f64)).collect()
+    };
+    let all = units(&[]);
+    let mut summed: BTreeMap<String, f64> = BTreeMap::new();
+    let mut revenue = 0;
+    for m in [PaymentMethod::Cash, PaymentMethod::PromptPay, PaymentMethod::Lightning] {
+        for (name, q) in units(&[m]) {
+            *summed.entry(name).or_default() += q;
+        }
+        let top: i64 = store.top_items(range, &[m], 1_000).unwrap().iter().map(|t| t.revenue.0).sum();
+        let paid = store.sales_summary(range, &[m]).unwrap();
+        assert!((top - paid.total.0).abs() <= paid.count as i64, "{m:?}: best sellers {top} vs received {}", paid.total.0);
+        revenue += top;
+    }
+    for (name, q) in &all {
+        assert!((summed[name] - q).abs() <= 3.0, "{name}: methods add up to {} units, all methods {q}", summed[name]);
+    }
+    let whole: i64 = store.top_items(range, &[], 1_000).unwrap().iter().map(|t| t.revenue.0).sum();
+    assert!((revenue - whole).abs() <= 3, "{revenue} vs {whole}");
+    let cash = store.sales_summary(range, &[PaymentMethod::Cash]).unwrap();
+    let both = store.sales_summary(range, &[PaymentMethod::Cash, PaymentMethod::PromptPay]).unwrap();
+    assert!(both.total > cash.total && both.bills <= both.count);
 }
 
 #[test]
@@ -97,7 +132,7 @@ fn best_seller_revenue_adds_up_to_the_money_received() {
     let store = Store::open(&path).unwrap();
     let c = cases().into_iter().find(|c| c.days == 30 && c.method.is_none()).unwrap();
     let range = DateRange::parse(&c.start, &c.end).unwrap();
-    let top = store.top_items(range, None, 1_000).unwrap();
+    let top = store.top_items(range, &[], 1_000).unwrap();
     let ours: i64 = top.iter().map(|t| t.revenue.0).sum();
     let conn = Connection::open(&path).unwrap();
     let (received, rows): (i64, i64) = conn
@@ -134,7 +169,7 @@ fn csv_covers_the_chosen_range_with_clean_amounts() {
 
     let lightning = store.transactions(&TransactionFilter { range: Some(range), method: Some(PaymentMethod::Lightning), ..Default::default() }).unwrap();
     let report = lightning_report_csv("บ้านเมฆ คาเฟ่", range, &lightning);
-    let paid = store.sales_summary(range, Some(PaymentMethod::Lightning)).unwrap();
+    let paid = store.sales_summary(range, &[PaymentMethod::Lightning]).unwrap();
     assert!(report.contains(&format!("จำนวนรายการ,{}", paid.count)));
     assert!(report.contains(&format!("ยอดรวม (บาท),{}", mekha_core::export::money(paid.total))));
 }
@@ -167,7 +202,7 @@ fn the_lightning_pdf_report_has_the_summary_and_escapes_text() {
     let store = Store::open(migrated("pdf")).unwrap();
     let range = DateRange::parse("2026-11-01", "2026-11-29").unwrap();
     let txns = store.transactions(&TransactionFilter { range: Some(range), method: Some(PaymentMethod::Lightning), ..Default::default() }).unwrap();
-    let paid = store.sales_summary(range, Some(PaymentMethod::Lightning)).unwrap();
+    let paid = store.sales_summary(range, &[PaymentMethod::Lightning]).unwrap();
     let html = mekha_core::export::lightning_report_html("<ร้าน & \"เมฆ\">", range, &txns, mekha_core::date::Day::parse("2026-11-29").unwrap());
     assert!(html.contains(&format!("<div class=value>{}</div>", paid.count)));
     assert!(html.contains(&format!("฿{}", mekha_core::export::money_grouped(paid.total))));

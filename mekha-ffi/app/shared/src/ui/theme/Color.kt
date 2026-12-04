@@ -106,6 +106,8 @@ data class MekhaExtendedColors(
     val qrGround: Color,
     val qrInk: Color,
     val star: Color,
+    /** Chart bars. */
+    val lavender: Color = Color(0xFFB9A3E3),
 ) {
     /** Soft 180° ground behind working screens. */
     val groundBrush get() = Brush.verticalGradient(listOf(groundTop, groundBottom))

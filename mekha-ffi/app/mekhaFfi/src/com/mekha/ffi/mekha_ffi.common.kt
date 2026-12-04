@@ -198,6 +198,12 @@ public interface ShopInterface {
     @Throws(MekhaException::class)
     public fun `confirmPayment`(`paymentId`: kotlin.String): BillView
     
+    /**
+     * `methods` empty means every method.
+     */
+    @Throws(MekhaException::class)
+    public fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>): Dashboard
+    
     @Throws(MekhaException::class)
     public fun `deleteCategory`(`categoryId`: kotlin.String)
     
@@ -399,6 +405,12 @@ public expect open class Shop: Disposable, ShopInterface {
     @Throws(MekhaException::class)
     public override fun `confirmPayment`(`paymentId`: kotlin.String): BillView
     
+    /**
+     * `methods` empty means every method.
+     */
+    @Throws(MekhaException::class)
+    public override fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>): Dashboard
+    
     @Throws(MekhaException::class)
     public override fun `deleteCategory`(`categoryId`: kotlin.String)
     
@@ -571,6 +583,34 @@ public data class AuditView (
 
 
 
+public data class Bar (
+    /**
+     * `YYYY-MM-DD` for a day, `HH` for an hour.
+     */
+    var `key`: kotlin.String, 
+    var `satang`: kotlin.Long, 
+    /**
+     * Today's bar, or this hour's.
+     */
+    var `current`: kotlin.Boolean
+) {
+    public companion object
+}
+
+
+
+
+public data class BestSeller (
+    var `name`: kotlin.String, 
+    var `quantity`: kotlin.UInt, 
+    var `revenueSatang`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
 public data class BillView (
     var `orderId`: kotlin.String, 
     /**
@@ -672,6 +712,32 @@ public data class Category (
 public data class ChosenOption (
     var `name`: kotlin.String, 
     var `priceDeltaSatang`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
+public data class Dashboard (
+    /**
+     * Bangkok `YYYY-MM-DD`, both ends included.
+     */
+    var `from`: kotlin.String, 
+    var `to`: kotlin.String, 
+    var `now`: Totals, 
+    /**
+     * The same number of days just before. `None` for today alone, since a day still under way
+     * against a whole day says nothing.
+     */
+    var `before`: Totals?, 
+    var `byMethod`: List<MethodShare>, 
+    /**
+     * One bar per hour for a single day, else one per day, quiet ones included.
+     */
+    var `hourly`: kotlin.Boolean, 
+    var `bars`: List<Bar>, 
+    var `top`: List<BestSeller>
 ) {
     public companion object
 }
@@ -960,6 +1026,20 @@ public data class TableView (
 
 
 
+public data class Totals (
+    var `netSatang`: kotlin.Long, 
+    var `billCount`: kotlin.UInt, 
+    /**
+     * Net per bill, rounded down. Zero without bills.
+     */
+    var `averageSatang`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
 
 public sealed class Discount {
     
@@ -1115,6 +1195,12 @@ public sealed class Target {
     }
     
 }
+
+
+
+
+
+
 
 
 

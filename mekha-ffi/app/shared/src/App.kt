@@ -7,13 +7,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.mekha.app.ui.CheckoutScreen
+import com.mekha.app.ui.DashboardScreen
 import com.mekha.app.ui.MainShell
 import com.mekha.app.ui.PosScreen
 import com.mekha.app.ui.MenuScreen
 import com.mekha.app.ui.OwnerOnly
 import com.mekha.app.ui.SettingsScreen
 import com.mekha.app.ui.PinScreen
-import com.mekha.app.ui.Placeholder
 import com.mekha.app.ui.Tab
 import com.mekha.app.ui.TransactionsScreen
 import com.mekha.app.ui.theme.MekhaTheme
@@ -88,14 +88,13 @@ fun App(secrets: SecretStore) {
                 onTab = { gate = g.copy(tab = it) },
                 onLock = { gate = lockedGate(shop) },
             ) { tab ->
-                when {
-                    tab == Tab.Sell -> PosScreen(shop, g.role, onLock = { gate = lockedGate(shop) }) { orderId -> gate = g.copy(paying = orderId) }
-                    tab == Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
-                    tab == Tab.Menu && g.role == Role.OWNER -> MenuScreen(shop)
-                    tab == Tab.Menu -> OwnerOnly()
-                    tab == Tab.Settings && g.role == Role.OWNER -> SettingsScreen(shop)
-                    tab == Tab.Settings -> OwnerOnly()
-                    else -> Placeholder(tab)
+                val owner = g.role == Role.OWNER
+                when (tab) {
+                    Tab.Sell -> PosScreen(shop, g.role, onLock = { gate = lockedGate(shop) }) { orderId -> gate = g.copy(paying = orderId) }
+                    Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
+                    Tab.Menu -> if (owner) MenuScreen(shop) else OwnerOnly()
+                    Tab.Overview -> if (owner) DashboardScreen(shop) else OwnerOnly()
+                    Tab.Settings -> if (owner) SettingsScreen(shop) else OwnerOnly()
                 }
             }
         }

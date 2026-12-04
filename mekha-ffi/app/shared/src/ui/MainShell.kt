@@ -99,16 +99,7 @@ internal fun Avatar(role: Role, onLock: () -> Unit) {
     }
 }
 
-/** Until P7 fills them in. */
-@Composable
-fun Placeholder(tab: Tab) {
-    Column(Modifier.fillMaxSize().padding(24.dp)) {
-        Text(tab.label, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
-        Text("หน้านี้มาใน P7", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
-    }
-}
-
-/** Menus, settings and prices are the owner's (design T13, T14). */
+/** Menus, settings, prices and the overview are the owner's (design T12, T13, T14). */
 @Composable
 fun OwnerOnly() {
     Column(Modifier.fillMaxSize().padding(24.dp)) {

@@ -142,7 +142,7 @@ fun TransactionsScreen(shop: Shop, role: Role, onOpenBill: (String) -> Unit) {
 }
 
 @Composable
-private fun DotPill(text: String, dot: Color?, selected: Boolean, tag: String, onClick: () -> Unit) {
+internal fun DotPill(text: String, dot: Color?, selected: Boolean, tag: String, onClick: () -> Unit) {
     Row(
         Modifier.height(44.dp)
             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
@@ -206,7 +206,7 @@ private fun MethodShares(h: History, modifier: Modifier) {
 }
 
 @Composable
-private fun Tile(label: String, modifier: Modifier, content: @Composable () -> Unit) {
+internal fun Tile(label: String, modifier: Modifier, content: @Composable () -> Unit) {
     Column(modifier.fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Label(label)
         content()

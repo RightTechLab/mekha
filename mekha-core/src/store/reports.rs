@@ -5,14 +5,17 @@ use rusqlite::ToSql;
 
 use super::sales::BANGKOK_DATE;
 use super::{Result, Store, parse_enum};
-use crate::date::DateRange;
+use crate::date::{DateRange, Day};
 use crate::model::PaymentMethod;
 use crate::money::Satang;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Summary {
     pub total: Satang,
+    /// Payments.
     pub count: u32,
+    /// Bills with at least one of those payments. A bill split three ways is one bill.
+    pub bills: u32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,13 +44,21 @@ pub struct TopItem {
     pub revenue: Satang,
 }
 
-/// `status = 'completed'` in the range, and of one method if given. Parameters ?1 ?2 [?3].
-fn completed_in(range: DateRange, method: Option<PaymentMethod>) -> (String, Vec<Box<dyn ToSql>>) {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct HourlyRevenue {
+    /// Bangkok hour, 0 to 23.
+    pub hour: u8,
+    pub total: Satang,
+}
+
+/// `status = 'completed'` in the range, and of the given methods (all when empty).
+fn completed_in(range: DateRange, methods: &[PaymentMethod]) -> (String, Vec<Box<dyn ToSql>>) {
     let mut sql = format!("status = 'completed' AND {BANGKOK_DATE} BETWEEN ?1 AND ?2");
     let mut args: Vec<Box<dyn ToSql>> = vec![Box::new(range.from.to_string()), Box::new(range.to.to_string())];
-    if let Some(m) = method {
-        sql += " AND payment_method = ?3";
-        args.push(Box::new(m.as_str()));
+    if !methods.is_empty() {
+        let marks: Vec<String> = (0..methods.len()).map(|i| format!("?{}", i + 3)).collect();
+        sql += &format!(" AND payment_method IN ({})", marks.join(", "));
+        args.extend(methods.iter().map(|m| Box::new(m.as_str()) as Box<dyn ToSql>));
     }
     (sql, args)
 }
@@ -57,17 +68,17 @@ fn refs(args: &[Box<dyn ToSql>]) -> Vec<&dyn ToSql> {
 }
 
 impl Store {
-    pub fn sales_summary(&self, range: DateRange, method: Option<PaymentMethod>) -> Result<Summary> {
-        let (cond, args) = completed_in(range, method);
+    pub fn sales_summary(&self, range: DateRange, methods: &[PaymentMethod]) -> Result<Summary> {
+        let (cond, args) = completed_in(range, methods);
         Ok(self.conn.query_row(
-            &format!("SELECT COALESCE(SUM(amount_satang), 0), COUNT(*) FROM transactions WHERE {cond}"),
+            &format!("SELECT COALESCE(SUM(amount_satang), 0), COUNT(*), COUNT(DISTINCT COALESCE(order_id, id)) FROM transactions WHERE {cond}"),
             refs(&args).as_slice(),
-            |r| Ok(Summary { total: Satang(r.get(0)?), count: r.get(1)? }),
+            |r| Ok(Summary { total: Satang(r.get(0)?), count: r.get(1)?, bills: r.get(2)? }),
         )?)
     }
 
     pub fn method_breakdown(&self, range: DateRange) -> Result<Vec<MethodTotal>> {
-        let (cond, args) = completed_in(range, None);
+        let (cond, args) = completed_in(range, &[]);
         let mut st = self.conn.prepare(&format!(
             "SELECT payment_method, SUM(amount_satang), COUNT(*) FROM transactions WHERE {cond}
              GROUP BY payment_method ORDER BY payment_method"
@@ -82,8 +93,9 @@ impl Store {
             .collect()
     }
 
-    pub fn daily_revenue(&self, range: DateRange, method: Option<PaymentMethod>) -> Result<Vec<DailyRevenue>> {
-        let (cond, args) = completed_in(range, method);
+    /// Days with sales only. A caller drawing bars fills the quiet days.
+    pub fn daily_revenue(&self, range: DateRange, methods: &[PaymentMethod]) -> Result<Vec<DailyRevenue>> {
+        let (cond, args) = completed_in(range, methods);
         let mut st = self.conn.prepare(&format!(
             "SELECT {BANGKOK_DATE}, SUM(amount_satang), COUNT(*) FROM transactions WHERE {cond}
              GROUP BY {BANGKOK_DATE} ORDER BY {BANGKOK_DATE}"
@@ -93,34 +105,52 @@ impl Store {
             .collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Best sellers among paid bills with a completed payment in the range (of `method`, if given),
-    /// most units first.
-    pub fn top_items(&self, range: DateRange, method: Option<PaymentMethod>, limit: u32) -> Result<Vec<TopItem>> {
-        let (cond, args) = completed_in(range, method);
+    /// Hours of one Bangkok day that had sales.
+    pub fn hourly_revenue(&self, day: Day, methods: &[PaymentMethod]) -> Result<Vec<HourlyRevenue>> {
+        let (cond, args) = completed_in(DateRange { from: day, to: day }, methods);
         let mut st = self.conn.prepare(&format!(
-            "WITH bills AS (
-                 SELECT id FROM orders WHERE status = 'paid'
-                   AND id IN (SELECT order_id FROM transactions WHERE {cond})
+            "SELECT CAST(strftime('%H', created_at, '+7 hours') AS INTEGER) AS h, SUM(amount_satang) FROM transactions
+             WHERE {cond} GROUP BY h ORDER BY h"
+        ))?;
+        Ok(st
+            .query_map(refs(&args).as_slice(), |r| Ok(HourlyRevenue { hour: r.get(0)?, total: Satang(r.get(1)?) }))?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Best sellers, most units first, counting only the money the filter covers. A paid bill
+    /// counts in proportion to its payments that fall in the range and methods: a bill paid half
+    /// in cash and half by PromptPay gives each method half its units and half its money. So the
+    /// best sellers' revenue adds up to `sales_summary` for the same filter.
+    pub fn top_items(&self, range: DateRange, methods: &[PaymentMethod], limit: u32) -> Result<Vec<TopItem>> {
+        let (cond, args) = completed_in(range, methods);
+        let mut st = self.conn.prepare(&format!(
+            "WITH counted AS (
+                 SELECT order_id, SUM(amount_satang) AS got FROM transactions
+                 WHERE {cond} AND order_id IN (SELECT id FROM orders WHERE status = 'paid') GROUP BY order_id
              ), received AS (
                  SELECT order_id, SUM(amount_satang) AS got FROM transactions
-                 WHERE status = 'completed' AND order_id IN (SELECT id FROM bills) GROUP BY order_id
+                 WHERE status = 'completed' AND order_id IN (SELECT order_id FROM counted) GROUP BY order_id
              ), listed AS (
                  SELECT order_id, SUM(item_total_satang) AS listed FROM order_items
-                 WHERE order_id IN (SELECT id FROM bills) GROUP BY order_id
+                 WHERE order_id IN (SELECT order_id FROM counted) GROUP BY order_id
              )
-             SELECT oi.menu_id, COALESCE(MAX(m.name), MAX(oi.menu_name)), SUM(oi.quantity),
-                    COALESCE(SUM(CAST(ROUND(oi.item_total_satang * 1.0 * r.got / l.listed) AS INTEGER)), 0)
+             SELECT oi.menu_id, COALESCE(MAX(m.name), MAX(oi.menu_name)),
+                    SUM(oi.quantity * 1.0 * c.got / NULLIF(r.got, 0)) AS units,
+                    COALESCE(SUM(CAST(ROUND(oi.item_total_satang * 1.0 * c.got / NULLIF(l.listed, 0)) AS INTEGER)), 0)
              FROM order_items oi
+             JOIN counted c ON c.order_id = oi.order_id
              JOIN received r ON r.order_id = oi.order_id
              JOIN listed l ON l.order_id = oi.order_id
              LEFT JOIN menus m ON m.id = oi.menu_id
              GROUP BY COALESCE(oi.menu_id, 'name:' || oi.menu_name)
-             ORDER BY 3 DESC, 2
+             HAVING CAST(ROUND(units) AS INTEGER) > 0
+             ORDER BY units DESC, 2
              LIMIT {limit}"
         ))?;
         Ok(st
             .query_map(refs(&args).as_slice(), |r| {
-                Ok(TopItem { menu_id: r.get(0)?, name: r.get(1)?, quantity: r.get(2)?, revenue: Satang(r.get(3)?) })
+                let units: f64 = r.get::<_, Option<f64>>(2)?.unwrap_or(0.0);
+                Ok(TopItem { menu_id: r.get(0)?, name: r.get(1)?, quantity: units.round() as u32, revenue: Satang(r.get(3)?) })
             })?
             .collect::<rusqlite::Result<_>>()?)
     }

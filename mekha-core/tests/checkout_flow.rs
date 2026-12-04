@@ -320,7 +320,7 @@ fn paid_bills_show_in_the_dashboard() {
     shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, Some(Role::Cashier)).unwrap();
     let all = shop.s().transactions(&TransactionFilter::default()).unwrap();
     let day = &all[0].created_at[..10];
-    let days = shop.s().daily_revenue(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), None).unwrap();
+    let days = shop.s().daily_revenue(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), &[]).unwrap();
     assert_eq!(days.len(), 1);
     assert_eq!(days[0].total, Satang(38_850));
     assert!(day.len() == 10);
@@ -353,7 +353,7 @@ fn r3_a_renamed_menu_stays_one_best_seller() {
         menu.name = "ลาเต้เย็นสูตรใหม่".into();
         shop.s().save_menu(&menu).unwrap();
     }
-    let top = shop.s().top_items(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), None, 10).unwrap();
+    let top = shop.s().top_items(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), &[], 10).unwrap();
     assert_eq!(top.len(), 1);
     assert_eq!((top[0].name.as_str(), top[0].quantity), ("ลาเต้เย็นสูตรใหม่", 2));
 }
@@ -431,7 +431,7 @@ fn v1_r2_a_voided_split_bill_leaves_every_report_but_stays_in_history() {
     shop.s().add_line(&other, &line("น้ำ", 1_000, 1)).unwrap();
     shop.s().start_checkout(&other, SETTINGS).unwrap();
     shop.s().pay(&other, &PayTarget::Remaining, &PaymentDetails::Cash, None).unwrap();
-    let before = shop.s().sales_summary(all_days(), None).unwrap();
+    let before = shop.s().sales_summary(all_days(), &[]).unwrap();
 
     shop.s().void_bill(&order, "ลูกค้ายกเลิก · คืนเงินสดครบ", Role::Owner).unwrap();
     shop.restart();
@@ -439,10 +439,10 @@ fn v1_r2_a_voided_split_bill_leaves_every_report_but_stays_in_history() {
     assert_eq!(shop.s().order(&order).unwrap().unwrap().status, OrderStatus::Voided);
     assert!(shop.payments(&order).iter().all(|(s, _)| *s == TransactionStatus::Voided), "every share is voided, not just one");
     assert_eq!(shop.s().transactions_of_order(&order).unwrap()[0].void_reason.as_deref(), Some("ลูกค้ายกเลิก · คืนเงินสดครบ"));
-    let after = shop.s().sales_summary(all_days(), None).unwrap();
+    let after = shop.s().sales_summary(all_days(), &[]).unwrap();
     assert_eq!((after.total, after.count), (before.total - Satang(38_850), before.count - 4));
     assert_eq!(shop.s().method_breakdown(all_days()).unwrap().iter().map(|m| m.total).sum::<Satang>(), after.total);
-    let top = shop.s().top_items(all_days(), None, 10).unwrap();
+    let top = shop.s().top_items(all_days(), &[], 10).unwrap();
     assert_eq!(top.iter().map(|t| t.quantity).sum::<u32>(), 1, "R2: the voided bill's items no longer count as sold");
     assert_eq!(shop.s().transactions(&TransactionFilter { status: Some(TransactionStatus::Voided), ..Default::default() }).unwrap().len(), 4);
     let audit = shop.s().audit_of(&order).unwrap();

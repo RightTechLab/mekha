@@ -83,11 +83,11 @@ impl From<model::Role> for Role {
     }
 }
 
-fn today() -> Day {
+pub(crate) fn today() -> Day {
     Day::from_unix(SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0))
 }
 
-fn range(p: &Period, today: Day) -> DateRange {
+pub(crate) fn range(p: &Period, today: Day) -> DateRange {
     match p {
         Period::Today => DateRange::last_days(1, today),
         Period::Yesterday => DateRange { from: today.minus(1), to: today.minus(1) },

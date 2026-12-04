@@ -19,7 +19,7 @@ pub use bills::{AuditEntry, BillState, NewLine, PaymentDetails};
 pub use menu_json::ImportReport;
 pub use migrate::CURRENT as SCHEMA_VERSION;
 pub use receipt::Receipt;
-pub use reports::{DailyRevenue, MethodTotal, Summary, TopItem};
+pub use reports::{DailyRevenue, HourlyRevenue, MethodTotal, Summary, TopItem};
 pub use sales::TransactionFilter;
 pub use settings::Settings;
 
