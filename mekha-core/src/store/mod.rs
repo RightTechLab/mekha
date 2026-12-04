@@ -15,7 +15,7 @@ use std::path::Path;
 
 use rusqlite::Connection;
 
-pub use bills::{BillState, NewLine, PaymentDetails};
+pub use bills::{AuditEntry, BillState, NewLine, PaymentDetails};
 pub use menu_json::ImportReport;
 pub use migrate::CURRENT as SCHEMA_VERSION;
 pub use receipt::Receipt;

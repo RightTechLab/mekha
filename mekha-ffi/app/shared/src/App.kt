@@ -15,6 +15,7 @@ import com.mekha.app.ui.SettingsScreen
 import com.mekha.app.ui.PinScreen
 import com.mekha.app.ui.Placeholder
 import com.mekha.app.ui.Tab
+import com.mekha.app.ui.TransactionsScreen
 import com.mekha.app.ui.theme.MekhaTheme
 import com.mekha.ffi.Role
 import com.mekha.ffi.SecretStore
@@ -89,6 +90,7 @@ fun App(secrets: SecretStore) {
             ) { tab ->
                 when {
                     tab == Tab.Sell -> PosScreen(shop) { orderId -> gate = g.copy(paying = orderId) }
+                    tab == Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
                     tab == Tab.Menu && g.role == Role.OWNER -> MenuScreen(shop)
                     tab == Tab.Menu -> OwnerOnly()
                     tab == Tab.Settings && g.role == Role.OWNER -> SettingsScreen(shop)

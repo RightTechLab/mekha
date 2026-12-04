@@ -4,6 +4,7 @@ uniffi::setup_scaffolding!();
 
 mod cart;
 mod checkout;
+mod history;
 mod lightning;
 mod menu;
 mod pricing;

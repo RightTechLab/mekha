@@ -18,6 +18,8 @@ pub fn rejection_text(r: &Rejection) -> String {
         Rejection::AlreadyReserved => "ส่วนนี้มีคนจ่ายหรือกำลังจ่ายอยู่แล้ว".into(),
         Rejection::NothingToPay => "ไม่มียอดเหลือให้จ่าย".into(),
         Rejection::TableBusy => "โต๊ะนี้มีบิลที่ยังจ่ายไม่ครบ เปิดบิลนั้นต่อก่อน".into(),
+        Rejection::NotVoidable => "ยกเลิกได้เฉพาะบิลที่เริ่มชำระหรือจ่ายแล้ว และยังไม่ถูกยกเลิก".into(),
+        Rejection::ReasonRequired => "ใส่เหตุผลที่ยกเลิกก่อน".into(),
         Rejection::NotPending => "รายการนี้ไม่ได้รอชำระแล้ว".into(),
         Rejection::UnknownPayment => "ไม่พบรายการจ่ายนี้".into(),
         Rejection::NotOnSale => "เมนูนี้ปิดขายอยู่".into(),

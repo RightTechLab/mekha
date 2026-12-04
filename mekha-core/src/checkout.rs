@@ -66,6 +66,10 @@ pub enum Rejection {
     NothingToPay,
     #[error("the table already has a bill that is not fully paid")]
     TableBusy,
+    #[error("only a bill that is open or paid can be voided")]
+    NotVoidable,
+    #[error("a void needs a reason")]
+    ReasonRequired,
     #[error("the payment is not pending")]
     NotPending,
     #[error("no such payment")]

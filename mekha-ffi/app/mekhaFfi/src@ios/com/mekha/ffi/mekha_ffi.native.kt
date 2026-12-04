@@ -1372,6 +1372,12 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
+
+
+
+
+
+
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1491,6 +1497,15 @@ internal object UniffiLib {
         `menuId`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_shop_audit(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_audit(
+        `ptr`,
+        `orderId`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_method_shop_back_to_cart(
         `ptr`: Pointer?,
         `orderId`: RustBufferByValue,
@@ -1561,6 +1576,19 @@ internal object UniffiLib {
         `ptr`,
         `withTables`,
         `exportedAt`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_history(
+        `ptr`: Pointer?,
+        `period`: RustBufferByValue,
+        `methods`: RustBufferByValue,
+        `includeVoided`: Byte,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_history(
+        `ptr`,
+        `period`,
+        `methods`,
+        `includeVoided`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_import_menu_json(
@@ -1784,6 +1812,21 @@ internal object UniffiLib {
         `ptr`,
         `role`,
         `pin`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_void_bill(
+        `ptr`: Pointer?,
+        `orderId`: RustBufferByValue,
+        `reason`: RustBufferByValue,
+        `role`: RustBufferByValue,
+        `ownerPin`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_void_bill(
+        `ptr`,
+        `orderId`,
+        `reason`,
+        `role`,
+        `ownerPin`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_watch_lightning(
@@ -2251,6 +2294,9 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_archive_menu(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_archive_menu(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_audit(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_audit(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_back_to_cart(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_back_to_cart(
     )
@@ -2274,6 +2320,9 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_export_menu_json(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_export_menu_json(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_history(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_history(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_import_menu_json(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_import_menu_json(
@@ -2343,6 +2392,9 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_unlock(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_unlock(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_void_bill(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_void_bill(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_watch_lightning(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_watch_lightning(
@@ -3027,6 +3079,19 @@ public actual open class Shop: Disposable, ShopInterface {
         }
     }
 
+    @Throws(MekhaException::class)
+    public actual override fun `audit`(`orderId`: kotlin.String): List<AuditView> {
+        return FfiConverterSequenceTypeAuditView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_audit(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
     /**
      * Back to editing the cart. Refused once a payment is pending or completed.
      */
@@ -3134,6 +3199,25 @@ public actual open class Shop: Disposable, ShopInterface {
                     it,
                     FfiConverterBoolean.lower(`withTables`),
                     FfiConverterString.lower(`exportedAt`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Payments of a period, newest first. `methods` empty means every method. Voided and cancelled
+     * payments are left out unless `include_voided`.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `history`(`period`: Period, `methods`: List<kotlin.String>, `includeVoided`: kotlin.Boolean): History {
+        return FfiConverterTypeHistory.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_history(
+                    it,
+                    FfiConverterTypePeriod.lower(`period`),
+                    FfiConverterSequenceString.lower(`methods`),
+                    FfiConverterBoolean.lower(`includeVoided`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3492,6 +3576,25 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Voids a whole bill. A cashier needs the owner's PIN; the owner does not.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `role`: Role, `ownerPin`: kotlin.String?) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_void_bill(
+                    it,
+                    FfiConverterString.lower(`orderId`),
+                    FfiConverterString.lower(`reason`),
+                    FfiConverterTypeRole.lower(`role`),
+                    FfiConverterOptionalString.lower(`ownerPin`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    /**
      * Waits up to `wait_ms` for the payment, then reports. A payment seen by the watch is recorded
      * as completed with its preimage. After an app restart there is no watch, and the cashier
      * confirms by hand.
@@ -3559,6 +3662,34 @@ public object FfiConverterTypeShop: FfiConverter<Shop, Pointer> {
         // The Rust code always expects pointers written as 8 bytes,
         // and will fail to compile if they don't fit.
         buf.putLong(lower(value).toLong())
+    }
+}
+
+
+
+
+public object FfiConverterTypeAuditView: FfiConverterRustBuffer<AuditView> {
+    override fun read(buf: ByteBuffer): AuditView {
+        return AuditView(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalTypeRole.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AuditView): ULong = (
+            FfiConverterString.allocationSize(value.`action`) +
+            FfiConverterOptionalTypeRole.allocationSize(value.`by`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`) +
+            FfiConverterString.allocationSize(value.`at`)
+    )
+
+    override fun write(value: AuditView, buf: ByteBuffer) {
+        FfiConverterString.write(value.`action`, buf)
+        FfiConverterOptionalTypeRole.write(value.`by`, buf)
+        FfiConverterOptionalString.write(value.`reason`, buf)
+        FfiConverterString.write(value.`at`, buf)
     }
 }
 
@@ -3800,6 +3931,107 @@ public object FfiConverterTypeDiscountInput: FfiConverterRustBuffer<DiscountInpu
 
 
 
+public object FfiConverterTypeHistory: FfiConverterRustBuffer<History> {
+    override fun read(buf: ByteBuffer): History {
+        return History(
+            FfiConverterSequenceTypeHistoryRow.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterSequenceTypeMethodShare.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: History): ULong = (
+            FfiConverterSequenceTypeHistoryRow.allocationSize(value.`rows`) +
+            FfiConverterLong.allocationSize(value.`netSatang`) +
+            FfiConverterUInt.allocationSize(value.`billCount`) +
+            FfiConverterUInt.allocationSize(value.`voidCount`) +
+            FfiConverterLong.allocationSize(value.`voidSatang`) +
+            FfiConverterSequenceTypeMethodShare.allocationSize(value.`byMethod`)
+    )
+
+    override fun write(value: History, buf: ByteBuffer) {
+        FfiConverterSequenceTypeHistoryRow.write(value.`rows`, buf)
+        FfiConverterLong.write(value.`netSatang`, buf)
+        FfiConverterUInt.write(value.`billCount`, buf)
+        FfiConverterUInt.write(value.`voidCount`, buf)
+        FfiConverterLong.write(value.`voidSatang`, buf)
+        FfiConverterSequenceTypeMethodShare.write(value.`byMethod`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeHistoryRow: FfiConverterRustBuffer<HistoryRow> {
+    override fun read(buf: ByteBuffer): HistoryRow {
+        return HistoryRow(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterOptionalTypeRole.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HistoryRow): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`orderId`) +
+            FfiConverterString.allocationSize(value.`date`) +
+            FfiConverterString.allocationSize(value.`time`) +
+            FfiConverterOptionalLong.allocationSize(value.`serial`) +
+            FfiConverterString.allocationSize(value.`items`) +
+            FfiConverterOptionalString.allocationSize(value.`tableName`) +
+            FfiConverterString.allocationSize(value.`method`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterLong.allocationSize(value.`amountSatang`) +
+            FfiConverterOptionalUInt.allocationSize(value.`person`) +
+            FfiConverterOptionalLong.allocationSize(value.`amountSat`) +
+            FfiConverterOptionalTypeRole.allocationSize(value.`cashier`) +
+            FfiConverterOptionalString.allocationSize(value.`voidReason`) +
+            FfiConverterOptionalString.allocationSize(value.`promptpayPayload`) +
+            FfiConverterOptionalString.allocationSize(value.`lightningInvoice`) +
+            FfiConverterOptionalString.allocationSize(value.`lightningPreimage`)
+    )
+
+    override fun write(value: HistoryRow, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterOptionalString.write(value.`orderId`, buf)
+        FfiConverterString.write(value.`date`, buf)
+        FfiConverterString.write(value.`time`, buf)
+        FfiConverterOptionalLong.write(value.`serial`, buf)
+        FfiConverterString.write(value.`items`, buf)
+        FfiConverterOptionalString.write(value.`tableName`, buf)
+        FfiConverterString.write(value.`method`, buf)
+        FfiConverterString.write(value.`status`, buf)
+        FfiConverterLong.write(value.`amountSatang`, buf)
+        FfiConverterOptionalUInt.write(value.`person`, buf)
+        FfiConverterOptionalLong.write(value.`amountSat`, buf)
+        FfiConverterOptionalTypeRole.write(value.`cashier`, buf)
+        FfiConverterOptionalString.write(value.`voidReason`, buf)
+        FfiConverterOptionalString.write(value.`promptpayPayload`, buf)
+        FfiConverterOptionalString.write(value.`lightningInvoice`, buf)
+        FfiConverterOptionalString.write(value.`lightningPreimage`, buf)
+    }
+}
+
+
+
+
 public object FfiConverterTypeImportReport: FfiConverterRustBuffer<ImportReport> {
     override fun read(buf: ByteBuffer): ImportReport {
         return ImportReport(
@@ -3890,6 +4122,28 @@ public object FfiConverterTypeMenuItem: FfiConverterRustBuffer<MenuItem> {
         FfiConverterOptionalString.write(value.`imagePath`, buf)
         FfiConverterBoolean.write(value.`available`, buf)
         FfiConverterLong.write(value.`sortOrder`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeMethodShare: FfiConverterRustBuffer<MethodShare> {
+    override fun read(buf: ByteBuffer): MethodShare {
+        return MethodShare(
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MethodShare): ULong = (
+            FfiConverterString.allocationSize(value.`method`) +
+            FfiConverterLong.allocationSize(value.`satang`)
+    )
+
+    override fun write(value: MethodShare, buf: ByteBuffer) {
+        FfiConverterString.write(value.`method`, buf)
+        FfiConverterLong.write(value.`satang`, buf)
     }
 }
 
@@ -4331,6 +4585,63 @@ public object FfiConverterTypeMekhaError : FfiConverterRustBuffer<MekhaException
 
 
 
+public object FfiConverterTypePeriod : FfiConverterRustBuffer<Period>{
+    override fun read(buf: ByteBuffer): Period {
+        return when(buf.getInt()) {
+            1 -> Period.Today
+            2 -> Period.Yesterday
+            3 -> Period.LastDays(
+                FfiConverterUInt.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: Period): ULong = when(value) {
+        is Period.Today -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is Period.Yesterday -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is Period.LastDays -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`days`)
+            )
+        }
+    }
+
+    override fun write(value: Period, buf: ByteBuffer) {
+        when(value) {
+            is Period.Today -> {
+                buf.putInt(1)
+                Unit
+            }
+            is Period.Yesterday -> {
+                buf.putInt(2)
+                Unit
+            }
+            is Period.LastDays -> {
+                buf.putInt(3)
+                FfiConverterUInt.write(value.`days`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
 public object FfiConverterTypePlan : FfiConverterRustBuffer<Plan>{
     override fun read(buf: ByteBuffer): Plan {
         return when(buf.getInt()) {
@@ -4640,6 +4951,35 @@ public object FfiConverterOptionalTypeDiscount: FfiConverterRustBuffer<Discount?
 
 
 
+public object FfiConverterOptionalTypeRole: FfiConverterRustBuffer<Role?> {
+    override fun read(buf: ByteBuffer): Role? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeRole.read(buf)
+    }
+
+    override fun allocationSize(value: Role?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeRole.allocationSize(value)
+        }
+    }
+
+    override fun write(value: Role?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeRole.write(value, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>> {
     override fun read(buf: ByteBuffer): List<kotlin.UInt> {
         val len = buf.getInt()
@@ -4733,6 +5073,31 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeAuditView: FfiConverterRustBuffer<List<AuditView>> {
+    override fun read(buf: ByteBuffer): List<AuditView> {
+        val len = buf.getInt()
+        return List<AuditView>(len) {
+            FfiConverterTypeAuditView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<AuditView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeAuditView.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<AuditView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeAuditView.write(it, buf)
         }
     }
 }
@@ -4865,6 +5230,31 @@ public object FfiConverterSequenceTypeChosenOption: FfiConverterRustBuffer<List<
 
 
 
+public object FfiConverterSequenceTypeHistoryRow: FfiConverterRustBuffer<List<HistoryRow>> {
+    override fun read(buf: ByteBuffer): List<HistoryRow> {
+        val len = buf.getInt()
+        return List<HistoryRow>(len) {
+            FfiConverterTypeHistoryRow.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HistoryRow>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeHistoryRow.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HistoryRow>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHistoryRow.write(it, buf)
+        }
+    }
+}
+
+
+
+
 public object FfiConverterSequenceTypeMenuItem: FfiConverterRustBuffer<List<MenuItem>> {
     override fun read(buf: ByteBuffer): List<MenuItem> {
         val len = buf.getInt()
@@ -4883,6 +5273,31 @@ public object FfiConverterSequenceTypeMenuItem: FfiConverterRustBuffer<List<Menu
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeMenuItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeMethodShare: FfiConverterRustBuffer<List<MethodShare>> {
+    override fun read(buf: ByteBuffer): List<MethodShare> {
+        val len = buf.getInt()
+        return List<MethodShare>(len) {
+            FfiConverterTypeMethodShare.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MethodShare>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeMethodShare.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MethodShare>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMethodShare.write(it, buf)
         }
     }
 }

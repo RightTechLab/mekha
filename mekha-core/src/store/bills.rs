@@ -39,6 +39,15 @@ pub enum PaymentDetails {
     },
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct AuditEntry {
+    pub action: String,
+    pub by: Option<Role>,
+    pub reason: Option<String>,
+    /// UTC, as SQLite writes it.
+    pub created_at: String,
+}
+
 /// An order as checkout sees it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BillState {
@@ -373,6 +382,50 @@ impl Store {
         )?;
         tx.commit()?;
         Ok(())
+    }
+
+    /// Takes a bill out of the sales after money changed hands. Completed payments become voided and
+    /// pending ones cancelled, so a slip shown later cannot revive it. The rows stay for the history;
+    /// the reason and who did it go to the audit log.
+    pub fn void_bill(&mut self, order_id: &str, reason: &str, by: Role) -> Result<()> {
+        let reason = reason.trim();
+        if reason.is_empty() {
+            return Err(Rejection::ReasonRequired.into());
+        }
+        let tx = self.conn.transaction()?;
+        if !matches!(order_head(&tx, order_id)?.status, OrderStatus::Open | OrderStatus::Paid) {
+            return Err(Rejection::NotVoidable.into());
+        }
+        tx.execute(
+            "UPDATE transactions SET status = CASE status WHEN 'completed' THEN 'voided' ELSE 'cancelled' END, void_reason = ?2
+             WHERE order_id = ?1 AND status IN ('pending', 'completed')",
+            params![order_id, reason],
+        )?;
+        tx.execute("UPDATE orders SET status = 'voided', updated_at = datetime('now') WHERE id = ?1", [order_id])?;
+        free_table(&tx, order_id)?;
+        let id = new_id(&tx)?;
+        tx.execute(
+            "INSERT INTO audit_logs (id, entity_type, entity_id, action, performed_by, reason) VALUES (?1, 'order', ?2, 'void', ?3, ?4)",
+            params![id, order_id, by.as_str(), reason],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// What was done to a bill after the fact, oldest first.
+    pub fn audit_of(&self, entity_id: &str) -> Result<Vec<AuditEntry>> {
+        let mut st = self.conn.prepare(
+            "SELECT action, performed_by, reason, created_at FROM audit_logs WHERE entity_id = ?1 ORDER BY created_at, rowid",
+        )?;
+        let rows = st.query_map([entity_id], |r| {
+            Ok(AuditEntry {
+                action: r.get(0)?,
+                by: r.get::<_, Option<String>>(1)?.as_deref().and_then(Role::parse),
+                reason: r.get(2)?,
+                created_at: r.get(3)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
     /// Expires every pending payment whose deadline is at or before `now` (Unix seconds).

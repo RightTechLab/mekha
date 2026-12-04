@@ -414,3 +414,66 @@ fn p1_p2_menu_lines_follow_the_menu_not_the_caller() {
     let custom = &shop.s().order(&order).unwrap().unwrap().items[1];
     assert_eq!((custom.menu_name.as_str(), custom.menu_id.as_deref(), custom.note.as_deref()), ("ยอดกรอกเอง", None, Some("ค่าส่ง Grab")));
 }
+
+fn all_days() -> DateRange {
+    DateRange::parse("2000-01-01", "2999-12-31").unwrap()
+}
+
+#[test]
+fn v1_r2_a_voided_split_bill_leaves_every_report_but_stays_in_history() {
+    let mut shop = Shop::new("void-paid");
+    let order = shop.t07_bill(Some("t5"));
+    shop.s().set_plan(&order, four()).unwrap();
+    for i in 0..4 {
+        shop.s().pay(&order, &PayTarget::Person(i), &PaymentDetails::Cash, Some(Role::Cashier)).unwrap();
+    }
+    let other = shop.s().draft_for(None).unwrap();
+    shop.s().add_line(&other, &line("น้ำ", 1_000, 1)).unwrap();
+    shop.s().start_checkout(&other, SETTINGS).unwrap();
+    shop.s().pay(&other, &PayTarget::Remaining, &PaymentDetails::Cash, None).unwrap();
+    let before = shop.s().sales_summary(all_days(), None).unwrap();
+
+    shop.s().void_bill(&order, "ลูกค้ายกเลิก · คืนเงินสดครบ", Role::Owner).unwrap();
+    shop.restart();
+
+    assert_eq!(shop.s().order(&order).unwrap().unwrap().status, OrderStatus::Voided);
+    assert!(shop.payments(&order).iter().all(|(s, _)| *s == TransactionStatus::Voided), "every share is voided, not just one");
+    assert_eq!(shop.s().transactions_of_order(&order).unwrap()[0].void_reason.as_deref(), Some("ลูกค้ายกเลิก · คืนเงินสดครบ"));
+    let after = shop.s().sales_summary(all_days(), None).unwrap();
+    assert_eq!((after.total, after.count), (before.total - Satang(38_850), before.count - 4));
+    assert_eq!(shop.s().method_breakdown(all_days()).unwrap().iter().map(|m| m.total).sum::<Satang>(), after.total);
+    let top = shop.s().top_items(all_days(), None, 10).unwrap();
+    assert_eq!(top.iter().map(|t| t.quantity).sum::<u32>(), 1, "R2: the voided bill's items no longer count as sold");
+    assert_eq!(shop.s().transactions(&TransactionFilter { status: Some(TransactionStatus::Voided), ..Default::default() }).unwrap().len(), 4);
+    let audit = shop.s().audit_of(&order).unwrap();
+    assert_eq!((audit.len(), audit[0].action.as_str(), audit[0].by), (1, "void", Some(Role::Owner)));
+    assert_eq!(shop.table_status(), TableStatus::Available);
+}
+
+#[test]
+fn v2_a_parked_bill_can_be_voided_and_its_qr_dies_with_it() {
+    let mut shop = Shop::new("void-open");
+    let order = shop.t07_bill(Some("t5"));
+    shop.s().set_plan(&order, four()).unwrap();
+    shop.s().pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, None).unwrap();
+    let qr = shop.s().pay(&order, &PayTarget::Person(1), &PaymentDetails::PromptPay { payload: "0002".into(), serial: 1 }, None).unwrap();
+    shop.s().void_bill(&order, "ลูกค้าเดินออก", Role::Owner).unwrap();
+    assert_eq!(shop.payments(&order).iter().map(|(s, _)| *s).collect::<Vec<_>>(), [TransactionStatus::Voided, TransactionStatus::Cancelled]);
+    assert_eq!(rejected(shop.s().confirm(&qr, None)), Rejection::NotPending, "a slip shown after the void cannot revive the bill");
+    assert!(shop.s().open_bills().unwrap().is_empty());
+    assert_eq!(shop.table_status(), TableStatus::Available);
+}
+
+#[test]
+fn v3_a_void_needs_a_reason_and_happens_once() {
+    let mut shop = Shop::new("void-rules");
+    let order = shop.t07_bill(None);
+    shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, None).unwrap();
+    assert_eq!(rejected(shop.s().void_bill(&order, "  ", Role::Owner)), Rejection::ReasonRequired);
+    shop.s().void_bill(&order, "กดผิดรายการ", Role::Owner).unwrap();
+    assert_eq!(rejected(shop.s().void_bill(&order, "อีกครั้ง", Role::Owner)), Rejection::NotVoidable);
+    assert_eq!(shop.s().audit_of(&order).unwrap().len(), 1);
+    let cart = shop.s().draft_for(None).unwrap();
+    shop.s().add_line(&cart, &line("น้ำ", 1_000, 1)).unwrap();
+    assert_eq!(rejected(shop.s().void_bill(&cart, "ตะกร้า", Role::Owner)), Rejection::NotVoidable, "a cart is emptied, not voided");
+}

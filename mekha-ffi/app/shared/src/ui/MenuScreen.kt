@@ -409,7 +409,7 @@ fun Label(text: String) {
 }
 
 @Composable
-fun Field(label: String, value: String, modifier: Modifier, prefix: String? = null, numeric: Boolean = false, tag: String? = null, onChange: (String) -> Unit) {
+fun Field(label: String, value: String, modifier: Modifier, prefix: String? = null, numeric: Boolean = false, secret: Boolean = false, tag: String? = null, onChange: (String) -> Unit) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Label(label)
         Row(
@@ -425,7 +425,8 @@ fun Field(label: String, value: String, modifier: Modifier, prefix: String? = nu
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.merge(TextStyle(color = MaterialTheme.colorScheme.onSurface)),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default,
+                keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.NumberPassword) else if (numeric) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default,
+                visualTransformation = if (secret) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
             )
         }
     }

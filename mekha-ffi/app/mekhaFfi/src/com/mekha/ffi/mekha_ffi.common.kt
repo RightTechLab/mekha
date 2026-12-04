@@ -168,6 +168,9 @@ public interface ShopInterface {
     @Throws(MekhaException::class)
     public fun `archiveMenu`(`menuId`: kotlin.String)
     
+    @Throws(MekhaException::class)
+    public fun `audit`(`orderId`: kotlin.String): List<AuditView>
+    
     /**
      * Back to editing the cart. Refused once a payment is pending or completed.
      */
@@ -200,6 +203,13 @@ public interface ShopInterface {
     
     @Throws(MekhaException::class)
     public fun `exportMenuJson`(`withTables`: kotlin.Boolean, `exportedAt`: kotlin.String): kotlin.String
+    
+    /**
+     * Payments of a period, newest first. `methods` empty means every method. Voided and cancelled
+     * payments are left out unless `include_voided`.
+     */
+    @Throws(MekhaException::class)
+    public fun `history`(`period`: Period, `methods`: List<kotlin.String>, `includeVoided`: kotlin.Boolean): History
     
     @Throws(MekhaException::class)
     public fun `importMenuJson`(`json`: kotlin.String): ImportReport
@@ -315,6 +325,12 @@ public interface ShopInterface {
     public fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean
     
     /**
+     * Voids a whole bill. A cashier needs the owner's PIN; the owner does not.
+     */
+    @Throws(MekhaException::class)
+    public fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `role`: Role, `ownerPin`: kotlin.String?)
+    
+    /**
      * Waits up to `wait_ms` for the payment, then reports. A payment seen by the watch is recorded
      * as completed with its preimage. After an app restart there is no watch, and the cashier
      * confirms by hand.
@@ -353,6 +369,9 @@ public expect open class Shop: Disposable, ShopInterface {
     @Throws(MekhaException::class)
     public override fun `archiveMenu`(`menuId`: kotlin.String)
     
+    @Throws(MekhaException::class)
+    public override fun `audit`(`orderId`: kotlin.String): List<AuditView>
+    
     /**
      * Back to editing the cart. Refused once a payment is pending or completed.
      */
@@ -385,6 +404,13 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `exportMenuJson`(`withTables`: kotlin.Boolean, `exportedAt`: kotlin.String): kotlin.String
+    
+    /**
+     * Payments of a period, newest first. `methods` empty means every method. Voided and cancelled
+     * payments are left out unless `include_voided`.
+     */
+    @Throws(MekhaException::class)
+    public override fun `history`(`period`: Period, `methods`: List<kotlin.String>, `includeVoided`: kotlin.Boolean): History
     
     @Throws(MekhaException::class)
     public override fun `importMenuJson`(`json`: kotlin.String): ImportReport
@@ -500,6 +526,12 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean
     
     /**
+     * Voids a whole bill. A cashier needs the owner's PIN; the owner does not.
+     */
+    @Throws(MekhaException::class)
+    public override fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `role`: Role, `ownerPin`: kotlin.String?)
+    
+    /**
      * Waits up to `wait_ms` for the payment, then reports. A payment seen by the watch is recorded
      * as completed with its preimage. After an app restart there is no watch, and the cashier
      * confirms by hand.
@@ -520,6 +552,21 @@ public expect open class Shop: Disposable, ShopInterface {
     
 }
 
+
+
+
+
+public data class AuditView (
+    var `action`: kotlin.String, 
+    var `by`: Role?, 
+    var `reason`: kotlin.String?, 
+    /**
+     * Bangkok `YYYY-MM-DD HH:MM`.
+     */
+    var `at`: kotlin.String
+) {
+    public companion object
+}
 
 
 
@@ -645,6 +692,75 @@ public data class DiscountInput (
 
 
 
+public data class History (
+    /**
+     * Newest first.
+     */
+    var `rows`: List<HistoryRow>, 
+    /**
+     * Money received in the period and methods shown, voids excluded.
+     */
+    var `netSatang`: kotlin.Long, 
+    /**
+     * Bills with at least one payment received.
+     */
+    var `billCount`: kotlin.UInt, 
+    var `voidCount`: kotlin.UInt, 
+    var `voidSatang`: kotlin.Long, 
+    /**
+     * Received money per method over the whole period, whatever the method filter.
+     */
+    var `byMethod`: List<MethodShare>
+) {
+    public companion object
+}
+
+
+
+
+public data class HistoryRow (
+    var `id`: kotlin.String, 
+    var `orderId`: kotlin.String?, 
+    /**
+     * Bangkok `YYYY-MM-DD`.
+     */
+    var `date`: kotlin.String, 
+    /**
+     * Bangkok `HH:MM`.
+     */
+    var `time`: kotlin.String, 
+    var `serial`: kotlin.Long?, 
+    /**
+     * The bill's items on one line, such as "ลาเต้ ×2, ครัวซองต์".
+     */
+    var `items`: kotlin.String, 
+    var `tableName`: kotlin.String?, 
+    /**
+     * "cash", "promptpay" or "lightning".
+     */
+    var `method`: kotlin.String, 
+    /**
+     * "pending", "completed", "expired", "cancelled" or "voided".
+     */
+    var `status`: kotlin.String, 
+    var `amountSatang`: kotlin.Long, 
+    /**
+     * Under an equal split, which person paid.
+     */
+    var `person`: kotlin.UInt?, 
+    var `amountSat`: kotlin.Long?, 
+    var `cashier`: Role?, 
+    var `voidReason`: kotlin.String?, 
+    var `promptpayPayload`: kotlin.String?, 
+    var `lightningInvoice`: kotlin.String?, 
+    var `lightningPreimage`: kotlin.String?
+) {
+    public companion object
+}
+
+
+
+
 public data class ImportReport (
     var `menus`: kotlin.UInt, 
     var `skippedMenus`: kotlin.UInt, 
@@ -687,6 +803,16 @@ public data class MenuItem (
      */
     var `available`: kotlin.Boolean, 
     var `sortOrder`: kotlin.Long
+) {
+    public companion object
+}
+
+
+
+
+public data class MethodShare (
+    var `method`: kotlin.String, 
+    var `satang`: kotlin.Long
 ) {
     public companion object
 }
@@ -909,6 +1035,32 @@ public sealed class MekhaException: kotlin.Exception() {
 
 
 
+public sealed class Period {
+    
+    
+    public object Today : Period() 
+    
+    
+    
+    public object Yesterday : Period() 
+    
+    
+    /**
+     * `days` days ending today.
+     */
+    public data class LastDays(
+        val `days`: kotlin.UInt,
+    ) : Period() {
+    }
+    
+}
+
+
+
+
+
+
+
 public sealed class Plan {
     
     
@@ -963,6 +1115,14 @@ public sealed class Target {
     }
     
 }
+
+
+
+
+
+
+
+
 
 
 

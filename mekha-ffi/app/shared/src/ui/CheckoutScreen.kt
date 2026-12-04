@@ -224,12 +224,12 @@ fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, 
     if (editingDiscount) DiscountDialog(c.bill.discount, onDismiss = { editingDiscount = false }) { c.discount(it); editingDiscount = false }
 }
 
-private fun methodName(method: String): String = when (method) { "cash" -> "เงินสด"; "promptpay" -> "พร้อมเพย์"; else -> "Lightning" }
+internal fun methodName(method: String): String = when (method) { "cash" -> "เงินสด"; "promptpay" -> "พร้อมเพย์"; else -> "Lightning" }
 
 @Composable
-private fun methodTint(method: String): Color = when (method) { "cash" -> Mekha.colors.payCash; "promptpay" -> Mekha.colors.payPromptpay; else -> Mekha.colors.payLightning }
+internal fun methodTint(method: String): Color = when (method) { "cash" -> Mekha.colors.payCash; "promptpay" -> Mekha.colors.payPromptpay; else -> Mekha.colors.payLightning }
 
-private fun methodIcon(method: String): ImageVector = when (method) { "cash" -> MekhaIcons.cash; "promptpay" -> MekhaIcons.qr; else -> MekhaIcons.bolt }
+internal fun methodIcon(method: String): ImageVector = when (method) { "cash" -> MekhaIcons.cash; "promptpay" -> MekhaIcons.qr; else -> MekhaIcons.bolt }
 
 @Composable
 private fun PayArea(c: Checkout, compact: Boolean, onLightning: () -> Unit) {
@@ -401,7 +401,7 @@ private fun BillPanel(c: Checkout, modifier: Modifier, onDiscount: () -> Unit) {
 }
 
 @Composable
-private fun MoneyRow(label: String, value: String) {
+internal fun MoneyRow(label: String, value: String) {
     Row {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
