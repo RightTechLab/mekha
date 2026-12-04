@@ -9,7 +9,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction};
 
 use super::{Result, StoreError};
 
-pub const CURRENT: i64 = 9;
+pub const CURRENT: i64 = 10;
 
 const V1_TABLES: &str = include_str!("legacy_v1.sql");
 
@@ -71,6 +71,10 @@ pub fn run(conn: &mut Connection) -> Result<()> {
             "ALTER TABLE menus ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;
              UPDATE menus SET archived = 1 WHERE is_active = 0;",
         )?;
+    }
+    if version < 10 {
+        // The old app kept some photos as paths into its own cache, which no longer exist.
+        tx.execute_batch("UPDATE menus SET image_path = NULL WHERE image_path NOT LIKE 'data:image/%';")?;
     }
     tx.pragma_update(None, "user_version", CURRENT)?;
     tx.commit()?;

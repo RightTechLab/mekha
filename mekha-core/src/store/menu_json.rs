@@ -183,7 +183,7 @@ impl Store {
             let category = m.category.as_deref().map(str::trim).filter(|c| !c.is_empty());
             tx.execute(
                 "INSERT INTO menus (id, name, price_satang, category, image_path, is_active, sort_order) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
-                params![m.id, m.name.trim(), price.0, category, m.image_path, m.is_active != 0, m.sort_order],
+                params![m.id, m.name.trim(), price.0, category, m.image_path.as_deref().filter(|p| super::catalog::is_photo(p)), m.is_active != 0, m.sort_order],
             )?;
             if let Some(name) = category {
                 tx.execute(

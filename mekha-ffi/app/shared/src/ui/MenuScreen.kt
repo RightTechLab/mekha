@@ -35,6 +35,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.mekha.app.shrinkPhoto
+import com.mekha.app.photoUrl
+import com.mekha.app.LocalFiles
+import androidx.compose.ui.draw.clip
+import com.mekha.app.MenuPhoto
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -228,7 +233,7 @@ fun MenuScreen(shop: Shop) {
 private fun MenuRows(m: MenuManager, compact: Boolean) {
     m.shown.forEach { item ->
         ListRow(selected = item.id == m.draft?.id, onClick = { m.open(item) }) {
-            if (!compact) Thumb(MekhaIcons.cup)
+            if (!compact) Thumb(item.imagePath)
             Column(Modifier.weight(1f).padding(start = if (compact) 0.dp else 16.dp)) {
                 Text(item.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(
@@ -256,17 +261,21 @@ private fun MenuRows(m: MenuManager, compact: Boolean) {
 
 @Composable
 private fun Form(d: MenuDraft, m: MenuManager, onEditGroup: (OptionGroup) -> Unit, onDelete: () -> Unit) {
+    val files = LocalFiles.current
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(132.dp, 100.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                Icon(MekhaIcons.cup, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.secondary)
+            MenuPhoto(d.imagePath, Modifier.size(132.dp, 100.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest), 48.dp, "form-photo")
+            Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextAction(MekhaIcons.image, if (d.imagePath == null) "เลือกรูป" else "เปลี่ยนรูป", modifier = Modifier.testTag("pick-photo")) {
+                    files.pickPhoto { bytes ->
+                        if (bytes == null) return@pickPhoto
+                        val jpeg = shrinkPhoto(bytes)
+                        if (jpeg == null) m.message = "เปิดรูปนี้ไม่ได้ ลองรูปอื่น"
+                        else m.draft = m.draft?.copy(imagePath = photoUrl(jpeg))
+                    }
+                }
+                if (d.imagePath != null) TextAction(MekhaIcons.trash, "ลบรูป", tint = Mekha.colors.error, modifier = Modifier.testTag("remove-photo")) { m.draft = d.copy(imagePath = null) }
             }
-            Text(
-                "รูปเมนูยังเลือกจากในแอปไม่ได้\nใช้รูปตามหมวดไปก่อน",
-                Modifier.padding(start = 16.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = Mekha.colors.inkFaint,
-            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Field("ชื่อเมนู", d.name, Modifier.weight(1f), tag = "menu-name") { m.draft = d.copy(name = it) }
@@ -419,10 +428,8 @@ fun ListRow(selected: Boolean, onClick: () -> Unit, content: @Composable android
 }
 
 @Composable
-fun Thumb(icon: ImageVector) {
-    Box(Modifier.size(64.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
-        Icon(icon, null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.secondary)
-    }
+fun Thumb(photo: String?) {
+    MenuPhoto(photo, Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh), 28.dp)
 }
 
 @Composable
@@ -496,8 +503,8 @@ fun OutlineButton(icon: ImageVector?, text: String, modifier: Modifier = Modifie
 }
 
 @Composable
-fun TextAction(icon: ImageVector, text: String, tint: Color = MaterialTheme.colorScheme.onSurface, onClick: () -> Unit) {
-    Row(Modifier.height(56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+fun TextAction(icon: ImageVector, text: String, tint: Color = MaterialTheme.colorScheme.onSurface, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(modifier.height(56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(icon, null, tint = tint)
         Text(text, style = MaterialTheme.typography.labelLarge, color = tint)
     }

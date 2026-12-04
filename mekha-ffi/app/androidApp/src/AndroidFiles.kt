@@ -26,6 +26,19 @@ class AndroidFiles(private val activity: ComponentActivity) : Files {
         done(uri?.let { copyIn(it) })
     }
 
+    private var onPhoto: ((ByteArray?) -> Unit)? = null
+
+    private val photoPicker = activity.registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
+        val done = onPhoto ?: return@registerForActivityResult
+        onPhoto = null
+        done(uri?.let { activity.contentResolver.openInputStream(it)?.use { s -> s.readBytes() } })
+    }
+
+    override fun pickPhoto(onPicked: (ByteArray?) -> Unit) {
+        onPhoto = onPicked
+        photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+
     private fun copyIn(uri: Uri): String? {
         val out = File(activity.cacheDir, "picked").apply { delete() }
         val input = activity.contentResolver.openInputStream(uri) ?: return null

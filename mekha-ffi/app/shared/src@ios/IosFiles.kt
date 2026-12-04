@@ -26,7 +26,14 @@ import platform.UIKit.valueWithCGRect
 import platform.UniformTypeIdentifiers.UTTypeData
 import platform.UniformTypeIdentifiers.UTTypeJSON
 import platform.UniformTypeIdentifiers.UTTypePlainText
+import platform.PhotosUI.PHPickerConfiguration
+import platform.PhotosUI.PHPickerFilter
+import platform.PhotosUI.PHPickerResult
+import platform.PhotosUI.PHPickerViewController
+import platform.PhotosUI.PHPickerViewControllerDelegateProtocol
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 
 /** Points (1/72 inch) from millimetres. */
 private fun mm(v: Double) = v * 72 / 25.4
@@ -90,6 +97,26 @@ class IosFiles : Files {
         val path = "${AppDirs.exports}/$name.pdf"
         com.mekha.ffi.writeTextFile(path, "")
         if (renderPdf(html, path, paper) > 0) share(path)
+    }
+
+    override fun pickPhoto(onPicked: (ByteArray?) -> Unit) {
+        val host = top() ?: return onPicked(null)
+        val config = PHPickerConfiguration().apply { filter = PHPickerFilter.imagesFilter; selectionLimit = 1 }
+        val picker = PHPickerViewController(configuration = config)
+        val d = object : NSObject(), PHPickerViewControllerDelegateProtocol {
+            override fun picker(picker: PHPickerViewController, didFinishPicking: List<*>) {
+                delegate = null
+                picker.dismissViewControllerAnimated(true, completion = null)
+                val provider = (didFinishPicking.firstOrNull() as? PHPickerResult)?.itemProvider ?: return onPicked(null)
+                provider.loadDataRepresentationForTypeIdentifier("public.image") { data, _ ->
+                    val bytes = data?.toByteArray()
+                    dispatch_async(dispatch_get_main_queue()) { onPicked(bytes) }
+                }
+            }
+        }
+        delegate = d
+        picker.delegate = d
+        host.presentViewController(picker, animated = true, completion = null)
     }
 
     override fun pick(kind: FileKind, onPicked: (String?) -> Unit) {

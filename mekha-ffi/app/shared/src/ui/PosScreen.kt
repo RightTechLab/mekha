@@ -37,6 +37,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import com.mekha.app.MenuPhoto
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -288,9 +290,12 @@ private fun MenuGrid(t: Till, columns: GridCells) {
             val count = t.units(menu.id)
             Box {
                 Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).clickable { t.tap(menu) }.testTag("menu-${menu.name}")) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)), contentAlignment = Alignment.Center) {
-                        Icon(MekhaIcons.cup, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.secondary)
-                    }
+                    MenuPhoto(
+                        menu.imagePath,
+                        Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+                        44.dp,
+                        "photo-${menu.name}",
+                    )
                     Column(Modifier.padding(16.dp)) {
                         Text(menu.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                         Text(baht(menu.priceSatang), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -441,7 +446,7 @@ private fun AddToCart(menu: MenuItem, groups: List<OptionGroup>, error: String?,
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.dialog(720.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Thumb(MekhaIcons.cup)
+                Thumb(menu.imagePath)
                 Column(Modifier.weight(1f).padding(start = 16.dp)) {
                     Text(menu.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
                     Text(baht(menu.priceSatang), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)

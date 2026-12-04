@@ -15,6 +15,9 @@ interface Files {
     /** Turns `html` into a PDF named `name` on `paper` and offers it to share or print. */
     fun sharePdf(html: String, name: String, paper: Paper)
 
+    /** Lets the user choose one photo from their library. `onPicked` gets its bytes as stored, or null. */
+    fun pickPhoto(onPicked: (ByteArray?) -> Unit)
+
     /** Lets the user choose one file. `onPicked` gets a readable local path, or null if they cancel. */
     fun pick(kind: FileKind, onPicked: (String?) -> Unit)
 }

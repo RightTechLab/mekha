@@ -47,7 +47,10 @@ fun App(secrets: SecretStore, files: Files) {
     val shop = remember { Shop.open("${AppDirs.data}/mekha.db", secrets) }
     var gate by remember { mutableStateOf(lockedGate(shop)) }
     val shopName = remember(gate) { shop.settings().shopName }
-    LaunchedEffect(Unit) { runCatching { shop.autoBackup(AppDirs.backups) } }
+    LaunchedEffect(Unit) {
+        runCatching { shop.autoBackup(AppDirs.backups) }
+        withContext(Dispatchers.Default) { runCatching { shrinkOldPhotos(shop) } }
+    }
     CompositionLocalProvider(LocalFiles provides files) { MekhaTheme {
         when (val g = gate) {
             is Gate.CreateOwnerPin -> PinScreen(

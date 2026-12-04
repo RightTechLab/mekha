@@ -6,6 +6,18 @@ use super::{Result, Store, StoreError, parse_enum};
 use crate::model::{Category, Menu, OptionGroup, OptionItem, Table, TableStatus};
 use crate::money::Satang;
 
+/// A photo is a `data:image/...` URL kept in the row, so backups and menu JSON carry it.
+pub fn is_photo(v: &str) -> bool {
+    v.starts_with("data:image/")
+}
+
+fn check_photo(v: Option<&str>) -> Result<()> {
+    match v {
+        Some(p) if !is_photo(p) => Err(StoreError::Invalid("รูปเมนูต้องเป็นรูปที่เก็บไว้ในแอป".into())),
+        _ => Ok(()),
+    }
+}
+
 const MENU_COLUMNS: &str = "id, name, price_satang, category, image_path, is_active, sort_order, created_at";
 
 fn menu(r: &Row) -> rusqlite::Result<Menu> {
@@ -48,6 +60,7 @@ impl Store {
 
     /// Inserts or replaces a menu, and creates its category when the name is new.
     pub fn save_menu(&self, m: &Menu) -> Result<()> {
+        check_photo(m.image_path.as_deref())?;
         if let Some(name) = &m.category {
             self.ensure_category(name)?;
         }
@@ -58,6 +71,13 @@ impl Store {
                                            is_active = ?6, sort_order = ?7",
             params![m.id, m.name.trim(), m.price.0, m.category.as_deref().map(str::trim), m.image_path, m.available, m.sort_order],
         )?;
+        Ok(())
+    }
+
+    /// Replaces a menu's photo, or removes it with `None`.
+    pub fn set_menu_photo(&self, id: &str, photo: Option<&str>) -> Result<()> {
+        check_photo(photo)?;
+        self.conn.execute("UPDATE menus SET image_path = ?2 WHERE id = ?1", params![id, photo])?;
         Ok(())
     }
 

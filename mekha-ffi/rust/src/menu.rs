@@ -144,6 +144,11 @@ impl Shop {
         Ok(())
     }
 
+    /// A `data:image/...` URL, or `None` to remove the photo.
+    pub fn set_menu_photo(&self, menu_id: String, photo: Option<String>) -> Result<(), MekhaError> {
+        Ok(self.store.lock().unwrap().set_menu_photo(&menu_id, photo.as_deref())?)
+    }
+
     pub fn set_available(&self, menu_id: String, available: bool) -> Result<(), MekhaError> {
         Ok(self.store.lock().unwrap().set_available(&menu_id, available)?)
     }

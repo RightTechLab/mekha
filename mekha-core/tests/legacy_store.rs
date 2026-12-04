@@ -68,7 +68,8 @@ fn migration_keeps_every_row_and_converts_money() {
         let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM main.{table}"), [], |r| r.get(0)).unwrap();
         let expected = if table == "settings" { expected - 1 } else { expected }; // vat_included is gone
         assert_eq!(n, expected, "{table} row count");
-        let cols = shared_columns(&conn, &table).join(", ");
+        // v10 drops the old app's cache paths in menus.image_path; old_photo_paths_are_dropped_... checks that.
+        let cols = shared_columns(&conn, &table).into_iter().filter(|c| !(table == "menus" && c == "image_path")).collect::<Vec<_>>().join(", ");
         let lost: i64 = conn
             .query_row(
                 &format!(
@@ -218,4 +219,26 @@ fn wiping_leaves_a_store_like_a_new_one() {
     let fresh = Store::open_in_memory().unwrap();
     assert_eq!(store.settings().unwrap(), fresh.settings().unwrap(), "settings are back to the defaults");
     assert_eq!(conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0)).unwrap(), SCHEMA_VERSION);
+}
+
+#[test]
+fn old_photo_paths_are_dropped_and_photos_in_the_row_kept() {
+    let dir = scratch("photos");
+    let path = dir.join("mekha.db");
+    std::fs::copy(FIXTURE, &path).unwrap();
+    let old = Connection::open(&path).unwrap();
+    old.execute("UPDATE menus SET image_path = 'data:image/jpeg;base64,/9j/AA==' WHERE rowid = (SELECT MIN(rowid) FROM menus)", []).unwrap();
+    let paths: i64 = old.query_row("SELECT COUNT(*) FROM menus WHERE image_path LIKE 'file:%'", [], |r| r.get(0)).unwrap();
+    assert!(paths > 0, "the fixture has cache paths from the old app");
+    drop(old);
+
+    let store = Store::open(&path).unwrap();
+    let photos: Vec<String> = store.menus().unwrap().into_iter().filter_map(|m| m.image_path).collect();
+    assert_eq!(photos, ["data:image/jpeg;base64,/9j/AA=="]);
+
+    let mut m = store.menus().unwrap().remove(0);
+    m.image_path = Some("file:///var/mobile/cache/x.jpg".into());
+    assert!(matches!(store.save_menu(&m), Err(StoreError::Invalid(_))));
+    assert!(store.set_menu_photo(&m.id, Some("https://example.com/x.jpg")).is_err());
+    store.set_menu_photo(&m.id, None).unwrap();
 }

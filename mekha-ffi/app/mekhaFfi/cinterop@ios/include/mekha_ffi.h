@@ -259,6 +259,8 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_set_bill_discount(void * ptr, RustBuf
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_set_cart_quantity(void * ptr, RustBuffer orderId, RustBuffer lineId, int32_t quantity, UniffiRustCallStatus *_Nonnull out_status
 );
+void uniffi_mekha_ffi_fn_method_shop_set_menu_photo(void * ptr, RustBuffer menuId, RustBuffer photo, UniffiRustCallStatus *_Nonnull out_status
+);
 void uniffi_mekha_ffi_fn_method_shop_set_pin(void * ptr, RustBuffer role, RustBuffer pin, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_set_split(void * ptr, RustBuffer orderId, RustBuffer split, UniffiRustCallStatus *_Nonnull out_status
@@ -552,6 +554,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_set_bill_discount(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_set_menu_photo(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_set_pin(void
