@@ -382,7 +382,7 @@ fun PanelHeader(left: String, right: String?) {
 }
 
 @Composable
-fun ListRow(selected: Boolean, onClick: () -> Unit, content: @Composable () -> Unit) {
+fun ListRow(selected: Boolean, onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
     Row(
         Modifier.fillMaxWidth().height(80.dp)
             .background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent, RoundedCornerShape(12.dp))

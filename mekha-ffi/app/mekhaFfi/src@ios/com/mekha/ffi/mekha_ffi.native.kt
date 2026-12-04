@@ -1370,6 +1370,8 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
+
+
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1590,6 +1592,13 @@ internal object UniffiLib {
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_menus_on_sale(
+        `ptr`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_open_bills(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_open_bills(
         `ptr`,
         uniffiCallStatus,
     )
@@ -2277,6 +2286,9 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_open_bills(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_open_bills(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_open_lightning(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_open_lightning(
@@ -3177,6 +3189,21 @@ public actual open class Shop: Disposable, ShopInterface {
         return FfiConverterSequenceTypeMenuItem.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_menus_on_sale(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Bills started at the till and not yet paid in full, oldest first.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `openBills`(): List<BillView> {
+        return FfiConverterSequenceTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_open_bills(
                     it,
                     uniffiRustCallStatus,
                 )
@@ -4125,20 +4152,20 @@ public object FfiConverterTypeTableView: FfiConverterRustBuffer<TableView> {
         return TableView(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
-            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
     override fun allocationSize(value: TableView): ULong = (
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`name`) +
-            FfiConverterBoolean.allocationSize(value.`occupied`)
+            FfiConverterOptionalString.allocationSize(value.`openOrderId`)
     )
 
     override fun write(value: TableView, buf: ByteBuffer) {
         FfiConverterString.write(value.`id`, buf)
         FfiConverterString.write(value.`name`, buf)
-        FfiConverterBoolean.write(value.`occupied`, buf)
+        FfiConverterOptionalString.write(value.`openOrderId`, buf)
     }
 }
 
@@ -4706,6 +4733,31 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeBillView: FfiConverterRustBuffer<List<BillView>> {
+    override fun read(buf: ByteBuffer): List<BillView> {
+        val len = buf.getInt()
+        return List<BillView>(len) {
+            FfiConverterTypeBillView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BillView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeBillView.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BillView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBillView.write(it, buf)
         }
     }
 }

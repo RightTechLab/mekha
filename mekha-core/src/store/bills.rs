@@ -217,6 +217,19 @@ impl Store {
         if lines.is_empty() {
             return Err(Rejection::EmptyCart.into());
         }
+        if let Some(table) = &head.table_id {
+            let busy: Option<String> = tx
+                .query_row(
+                    "SELECT o.id FROM tables t JOIN orders o ON o.id = t.current_order_id
+                     WHERE t.id = ?1 AND o.status = 'open' AND o.id != ?2",
+                    params![table, order_id],
+                    |r| r.get(0),
+                )
+                .optional()?;
+            if busy.is_some() {
+                return Err(Rejection::TableBusy.into());
+            }
+        }
         let q = quote(&lines, head.discount, settings);
         tx.execute(
             "UPDATE orders SET status = 'open', subtotal_satang = ?2, discount_satang = ?3, service_charge_satang = ?4,
@@ -358,17 +371,6 @@ impl Store {
             "UPDATE transactions SET status = 'cancelled', void_reason = ?2 WHERE id = ?1",
             params![payment_id, reason],
         )?;
-        tx.commit()?;
-        Ok(())
-    }
-
-    /// Moves a pending payment to another method; its amount and target stay.
-    pub fn switch_method(&mut self, payment_id: &str, details: &PaymentDetails) -> Result<()> {
-        let tx = self.conn.transaction()?;
-        if payment(&tx, payment_id)?.1 != TransactionStatus::Pending {
-            return Err(Rejection::NotPending.into());
-        }
-        write_method(&tx, payment_id, details)?;
         tx.commit()?;
         Ok(())
     }

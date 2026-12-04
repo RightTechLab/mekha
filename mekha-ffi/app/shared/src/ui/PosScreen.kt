@@ -44,6 +44,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.text.style.TextOverflow
+import com.mekha.ffi.BillView
 import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.ui.theme.DisplayFamily
 import com.mekha.app.ui.theme.Mekha
@@ -61,6 +63,7 @@ class Till(private val shop: Shop) {
     var tables by mutableStateOf(if (tablesOn) shop.tables() else emptyList())
     var tableId by mutableStateOf<String?>(null)
     var cart by mutableStateOf(shop.cart(null))
+    val openBills = shop.openBills()
     var menus by mutableStateOf(shop.menusOnSale())
     var keypad by mutableStateOf(false)
     var amount by mutableStateOf("")
@@ -139,7 +142,7 @@ fun PosScreen(shop: Shop, onPay: (orderId: String) -> Unit) {
 }
 
 @Composable
-private fun Segmented(items: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, String>>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun Segmented(items: List<Pair<androidx.compose.ui.graphics.vector.ImageVector, String>>, selected: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp)) {
         items.forEachIndexed { i, (icon, label) ->
             val on = i == selected
@@ -239,6 +242,7 @@ private fun MenuGrid(t: Till) {
 @Composable
 private fun CartPanel(t: Till, modifier: Modifier, onPay: (String) -> Unit) {
     var picking by remember { mutableStateOf(false) }
+    var listing by remember { mutableStateOf(false) }
     Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
         Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("ตะกร้า", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -247,6 +251,18 @@ private fun CartPanel(t: Till, modifier: Modifier, onPay: (String) -> Unit) {
             if (t.tablesOn) {
                 val name = t.tables.firstOrNull { it.id == t.tableId }?.name ?: "ไม่มีโต๊ะ"
                 OutlineButton(MekhaIcons.table, name, Modifier.testTag("table-chip")) { picking = true }
+            }
+        }
+        if (t.openBills.isNotEmpty()) {
+            Row(
+                Modifier.padding(horizontal = 24.dp).padding(bottom = 8.dp).fillMaxWidth().background(Mekha.colors.pendingSoft, RoundedCornerShape(12.dp))
+                    .clickable { listing = true }.padding(horizontal = 16.dp, vertical = 12.dp).testTag("open-bills"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(MekhaIcons.clock, null, Modifier.size(18.dp), tint = Mekha.colors.pending)
+                Text("  ค้างจ่าย ${t.openBills.size} บิล", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
+                Text("เก็บต่อ", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
+                Icon(MekhaIcons.right, null, Modifier.size(18.dp), tint = Mekha.colors.pending)
             }
         }
         LazyColumn(Modifier.weight(1f).padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -269,7 +285,32 @@ private fun CartPanel(t: Till, modifier: Modifier, onPay: (String) -> Unit) {
             }
         }
     }
-    if (picking) TablePicker(t, onDismiss = { picking = false })
+    if (picking) TablePicker(t, onDismiss = { picking = false }, onResume = onPay)
+    if (listing) OpenBills(t.openBills, onDismiss = { listing = false }, onResume = onPay)
+}
+
+/** Bills whose payment started and did not finish, so the cashier can collect the rest. */
+@Composable
+private fun OpenBills(bills: List<BillView>, onDismiss: () -> Unit, onResume: (String) -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.width(480.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("บิลค้างจ่าย", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                bills.forEach { b ->
+                    ListRow(selected = false, onClick = { onResume(b.orderId) }) {
+                        Column(Modifier.weight(1f).testTag("open-bill")) {
+                            Text(b.tableName ?: "หน้าร้าน", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(b.lines.joinToString(", ") { "${it.quantity}× ${it.name}" }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("เหลือ " + baht(b.totalSatang - b.completedSatang, decimals = true), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text("จาก " + baht(b.totalSatang, decimals = true), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -296,21 +337,26 @@ private fun CartRow(line: CartLineView, expanded: Boolean, onTap: () -> Unit, on
 }
 
 @Composable
-private fun StepCircle(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
+internal fun StepCircle(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
     Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, description, tint = MaterialTheme.colorScheme.onSurface)
     }
 }
 
 @Composable
-private fun TablePicker(t: Till, onDismiss: () -> Unit) {
+private fun TablePicker(t: Till, onDismiss: () -> Unit, onResume: (String) -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.width(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("เลือกโต๊ะ", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                (listOf(null to "ไม่มีโต๊ะ (หน้าร้าน)") + t.tables.map { it.id to it.name + if (it.occupied) " · มีบิล" else "" }).forEach { (id, label) ->
-                    ListRow(selected = id == t.tableId, onClick = { t.switchTable(id); onDismiss() }) {
-                        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                ListRow(selected = t.tableId == null, onClick = { t.switchTable(null); onDismiss() }) {
+                    Text("ไม่มีโต๊ะ (หน้าร้าน)", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                }
+                t.tables.forEach { table ->
+                    val bill = table.openOrderId
+                    ListRow(selected = table.id == t.tableId, onClick = { if (bill != null) onResume(bill) else { t.switchTable(table.id); onDismiss() } }) {
+                        Text(table.name, Modifier.weight(1f).testTag("table-${table.name}"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                        if (bill != null) Text("ค้างจ่าย · เปิดบิล", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
                     }
                 }
             }

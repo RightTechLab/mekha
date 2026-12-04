@@ -17,6 +17,7 @@ pub fn rejection_text(r: &Rejection) -> String {
         Rejection::WrongTarget => "การจ่ายนี้ไม่ตรงกับวิธีแบ่งบิล".into(),
         Rejection::AlreadyReserved => "ส่วนนี้มีคนจ่ายหรือกำลังจ่ายอยู่แล้ว".into(),
         Rejection::NothingToPay => "ไม่มียอดเหลือให้จ่าย".into(),
+        Rejection::TableBusy => "โต๊ะนี้มีบิลที่ยังจ่ายไม่ครบ เปิดบิลนั้นต่อก่อน".into(),
         Rejection::NotPending => "รายการนี้ไม่ได้รอชำระแล้ว".into(),
         Rejection::UnknownPayment => "ไม่พบรายการจ่ายนี้".into(),
         Rejection::NotOnSale => "เมนูนี้ปิดขายอยู่".into(),
@@ -59,7 +60,8 @@ pub struct CartView {
 pub struct TableView {
     pub id: String,
     pub name: String,
-    pub occupied: bool,
+    /// The bill this table is paying, until it is paid in full.
+    pub open_order_id: Option<String>,
 }
 
 pub(crate) fn view(store: &Store, order_id: &str) -> Result<CartView, MekhaError> {
@@ -101,7 +103,11 @@ impl Shop {
             .unwrap()
             .active_tables()?
             .into_iter()
-            .map(|t| TableView { id: t.id, name: t.name, occupied: t.status != mekha_core::model::TableStatus::Available })
+            .map(|t| TableView {
+                open_order_id: t.current_order_id.filter(|_| t.status != mekha_core::model::TableStatus::Available),
+                id: t.id,
+                name: t.name,
+            })
             .collect())
     }
 

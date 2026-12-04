@@ -220,6 +220,12 @@ public interface ShopInterface {
     public fun `menusOnSale`(): List<MenuItem>
     
     /**
+     * Bills started at the till and not yet paid in full, oldest first.
+     */
+    @Throws(MekhaException::class)
+    public fun `openBills`(): List<BillView>
+    
+    /**
      * Asks the shop's Lightning Address for an invoice for `target` and records it as a pending
      * payment. Blocks on the network (rate, LNURL) for up to about 30 seconds: call it off the
      * main thread.
@@ -397,6 +403,12 @@ public expect open class Shop: Disposable, ShopInterface {
      */
     @Throws(MekhaException::class)
     public override fun `menusOnSale`(): List<MenuItem>
+    
+    /**
+     * Bills started at the till and not yet paid in full, oldest first.
+     */
+    @Throws(MekhaException::class)
+    public override fun `openBills`(): List<BillView>
     
     /**
      * Asks the shop's Lightning Address for an invoice for `target` and records it as a pending
@@ -811,7 +823,10 @@ public data class ShopSettings (
 public data class TableView (
     var `id`: kotlin.String, 
     var `name`: kotlin.String, 
-    var `occupied`: kotlin.Boolean
+    /**
+     * The bill this table is paying, until it is paid in full.
+     */
+    var `openOrderId`: kotlin.String?
 ) {
     public companion object
 }
@@ -948,6 +963,8 @@ public sealed class Target {
     }
     
 }
+
+
 
 
 

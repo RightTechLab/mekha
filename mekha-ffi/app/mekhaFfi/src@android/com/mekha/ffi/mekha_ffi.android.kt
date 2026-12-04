@@ -1092,6 +1092,8 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
+
+
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1201,6 +1203,9 @@ internal object IntegrityCheckingUniffiLib : Library {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_menus_on_sale() != 43787.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_method_shop_open_bills() != 6247.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_open_lightning() != 8409.toShort()) {
@@ -1337,6 +1342,9 @@ internal object IntegrityCheckingUniffiLib : Library {
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_method_shop_open_bills(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_open_lightning(
@@ -1558,6 +1566,11 @@ internal object UniffiLib : Library {
     ): RustBufferByValue
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_menus_on_sale(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_method_shop_open_bills(
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
@@ -2807,6 +2820,21 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Bills started at the till and not yet paid in full, oldest first.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `openBills`(): List<BillView> {
+        return FfiConverterSequenceTypeBillView.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_open_bills(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * Asks the shop's Lightning Address for an invoice for `target` and records it as a pending
      * payment. Blocks on the network (rate, LNURL) for up to about 30 seconds: call it off the
      * main thread.
@@ -3747,20 +3775,20 @@ public object FfiConverterTypeTableView: FfiConverterRustBuffer<TableView> {
         return TableView(
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
-            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
     override fun allocationSize(value: TableView): ULong = (
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`name`) +
-            FfiConverterBoolean.allocationSize(value.`occupied`)
+            FfiConverterOptionalString.allocationSize(value.`openOrderId`)
     )
 
     override fun write(value: TableView, buf: ByteBuffer) {
         FfiConverterString.write(value.`id`, buf)
         FfiConverterString.write(value.`name`, buf)
-        FfiConverterBoolean.write(value.`occupied`, buf)
+        FfiConverterOptionalString.write(value.`openOrderId`, buf)
     }
 }
 
@@ -4328,6 +4356,31 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeBillView: FfiConverterRustBuffer<List<BillView>> {
+    override fun read(buf: ByteBuffer): List<BillView> {
+        val len = buf.getInt()
+        return List<BillView>(len) {
+            FfiConverterTypeBillView.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BillView>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeBillView.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BillView>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBillView.write(it, buf)
         }
     }
 }

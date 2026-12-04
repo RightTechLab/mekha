@@ -64,6 +64,8 @@ pub enum Rejection {
     AlreadyReserved,
     #[error("nothing is left to pay for that target")]
     NothingToPay,
+    #[error("the table already has a bill that is not fully paid")]
+    TableBusy,
     #[error("the payment is not pending")]
     NotPending,
     #[error("no such payment")]

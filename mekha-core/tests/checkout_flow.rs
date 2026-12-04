@@ -257,18 +257,32 @@ fn split_by_units_pays_each_item_once() {
 }
 
 #[test]
-fn a_pending_payment_can_change_method_but_not_amount() {
+fn w17_changing_method_keeps_the_old_invoice_on_record() {
     let mut shop = Shop::new("switch");
     let order = shop.t07_bill(None);
-    let p = shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::PromptPay { payload: "0002".into(), serial: 1 }, None).unwrap();
-    shop.s().switch_method(&p, &lightning(Some(5_000))).unwrap();
-    let t = shop.s().transactions_of_order(&order).unwrap().remove(0);
-    assert_eq!((t.lightning_invoice.is_some(), t.promptpay_ref, t.serial_number, t.amount), (true, None, Some(7), Satang(38_850)));
-    shop.s().switch_method(&p, &PaymentDetails::Cash).unwrap();
-    assert_eq!(shop.s().expire_overdue(9_999).unwrap(), Vec::<String>::new(), "cash has no deadline");
-    assert_eq!(shop.s().confirm(&p, None).unwrap(), OrderStatus::Paid);
-    assert_eq!(rejected(shop.s().switch_method(&p, &PaymentDetails::Cash)), Rejection::NotPending);
-    assert_eq!(rejected(shop.s().cancel(&p, "late")), Rejection::NotPending);
+    shop.s().set_plan(&order, four()).unwrap();
+    let ln = shop.s().pay(&order, &PayTarget::Person(2), &lightning(Some(5_000)), None).unwrap();
+    shop.s().cancel(&ln, "เปลี่ยนวิธีจ่าย").unwrap();
+    let cash = shop.s().pay(&order, &PayTarget::Person(2), &PaymentDetails::Cash, None).unwrap();
+    assert_ne!(ln, cash, "the new method is a new payment row");
+    let rows = shop.s().transactions_of_order(&order).unwrap();
+    let old = rows.iter().find(|t| t.id == ln).unwrap();
+    assert_eq!((old.status, old.lightning_invoice.is_some()), (TransactionStatus::Cancelled, true), "the invoice the customer saw stays on record");
+    assert_eq!(rejected(shop.s().confirm(&ln, None)), Rejection::NotPending);
+    assert_eq!(rejected(shop.s().cancel(&cash, "late")), Rejection::NotPending);
+}
+
+#[test]
+fn w18_a_table_holds_one_unpaid_bill_at_a_time() {
+    let mut shop = Shop::new("table-busy");
+    let first = shop.t07_bill(Some("t5"));
+    shop.s().pay(&first, &PayTarget::Remaining, &PaymentDetails::PromptPay { payload: "0002".into(), serial: 1 }, None).unwrap();
+    let second = shop.s().draft_for(Some("t5")).unwrap();
+    assert_ne!(first, second);
+    shop.s().add_line(&second, &line("น้ำ", 1_000, 1)).unwrap();
+    assert_eq!(rejected(shop.s().start_checkout(&second, SETTINGS)), Rejection::TableBusy);
+    let t5 = shop.s().active_tables().unwrap().into_iter().find(|t| t.id == "t5").unwrap();
+    assert_eq!(t5.current_order_id.as_deref(), Some(first.as_str()), "the table still points at the unpaid bill");
 }
 
 #[test]

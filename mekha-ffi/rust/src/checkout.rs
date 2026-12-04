@@ -214,6 +214,12 @@ impl Shop {
         bill_view(&mut store, &order_id)
     }
 
+    /// Bills started at the till and not yet paid in full, oldest first.
+    pub fn open_bills(&self) -> Result<Vec<BillView>, MekhaError> {
+        let mut store = self.store.lock().unwrap();
+        store.open_bills()?.iter().map(|id| bill_view(&mut store, id)).collect()
+    }
+
     pub fn bill(&self, order_id: String) -> Result<BillView, MekhaError> {
         bill_view(&mut self.store.lock().unwrap(), &order_id)
     }
@@ -334,5 +340,34 @@ mod tests {
         let bill = shop.confirm_payment(p.id.clone()).unwrap();
         assert_eq!((bill.status.as_str(), bill.remaining_satang, bill.completed_satang), ("paid", 0, 16_800));
         assert!(qr_code(p.promptpay_payload.clone().unwrap()).unwrap().size >= 21);
+    }
+
+    #[test]
+    fn a_split_bill_left_half_paid_is_found_again() {
+        let shop = shop("resume");
+        let mut s = shop.settings().unwrap();
+        s.tables_enabled = true;
+        s.table_count = 2;
+        shop.save_settings(s).unwrap();
+        let table = shop.tables().unwrap().remove(0);
+        let cart = shop.cart(Some(table.id.clone())).unwrap();
+        shop.add_menu_to_cart(cart.order_id.clone(), "latte".into(), vec![], 3, None).unwrap();
+        shop.start_checkout(cart.order_id.clone()).unwrap();
+        let bill = shop.set_split(cart.order_id.clone(), Plan::Equal { people: 3 }).unwrap();
+        assert_eq!(bill.person_amounts, [8_925, 8_925, 8_925]);
+        shop.pay_cash(cart.order_id.clone(), Target::Person { index: 1 }, Role::Cashier).unwrap();
+        assert_eq!(shop.tables().unwrap()[0].open_order_id.as_deref(), Some(cart.order_id.as_str()), "the table leads back to its bill");
+        let open = shop.open_bills().unwrap();
+        assert_eq!(open.len(), 1);
+        assert_eq!((open[0].completed_satang, open[0].remaining_satang, open[0].table_name.as_deref()), (8_925, 17_850, Some(table.name.as_str())));
+        assert_eq!(open[0].payments[0].person, Some(1));
+        let other = shop.cart(Some(table.id.clone())).unwrap();
+        shop.add_menu_to_cart(other.order_id.clone(), "latte".into(), vec![], 1, None).unwrap();
+        assert!(shop.start_checkout(other.order_id.clone()).is_err(), "a second bill cannot take the table");
+        shop.pay_cash(cart.order_id.clone(), Target::Person { index: 0 }, Role::Cashier).unwrap();
+        let bill = shop.pay_cash(cart.order_id.clone(), Target::Person { index: 2 }, Role::Cashier).unwrap();
+        assert_eq!(bill.status, "paid");
+        assert!(shop.open_bills().unwrap().is_empty());
+        assert_eq!(shop.tables().unwrap()[0].open_order_id, None);
     }
 }
