@@ -45,16 +45,18 @@ class NarrowPhoneTest {
 
     /** Nodes past the screen edge, texts squeezed to nothing, and short labels that wrap. Scrolling rows may run past.
      *  (TextLayoutResult.hasVisualOverflow is true for most Thai lines, whose marks rise above the line box.) */
-    private fun overflow(n: SemanticsNode, screen: Float, out: MutableList<String>) {
+    private fun overflow(n: SemanticsNode, screen: Float, out: MutableList<String>, height: Float = Float.MAX_VALUE) {
         val x = n.positionInWindow.x
+        val y = n.positionInWindow.y
         if (x < -1f || x + n.size.width > screen + 1f) out += "${label(n)} spans ${x.toInt()}..${(x + n.size.width).toInt()} of ${screen.toInt()}px"
+        if (y < -1f || y + n.size.height > height + 1f) out += "${label(n)} spans ${y.toInt()}..${(y + n.size.height).toInt()} of ${height.toInt()}px high"
         val layouts = mutableListOf<TextLayoutResult>()
         n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
         layouts.firstOrNull()?.let { t ->
-            if (n.size.width < 1) out += "${label(n)} is squeezed to nothing"
+            if (n.size.width < 1 || n.size.height < 1) out += "${label(n)} is squeezed to nothing"
             else if (t.lineCount > 1 && t.layoutInput.text.length <= 20) out += "${label(n)} wraps to ${t.lineCount} lines"
         }
-        if (n.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) == null) n.children.forEach { overflow(it, screen, out) }
+        if (n.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) == null) n.children.forEach { overflow(it, screen, out, height) }
     }
 
     private fun ComposeUiTest.step(prefix: String, screen: Float, name: String, action: ComposeUiTest.() -> Unit) {
@@ -65,6 +67,28 @@ class NarrowPhoneTest {
         roots.fetchSemanticsNodes().forEach { overflow(it, screen, found) }
         failed += found.distinct().map { "$name: $it" }
         saveScreenshot(roots[roots.fetchSemanticsNodes().size - 1].captureToImage(), "$prefix-$name.png")
+    }
+
+    /** The PIN screen inside the safe area: iPhone 13 Pro (844pt less 47 and 34) and iPhone SE (667pt less 20). */
+    @Test
+    fun pinScreenAt390x763pt() = pinScreen(390, 763)
+
+    @Test
+    fun pinScreenAt375x647pt() = pinScreen(375, 647)
+
+    private fun pinScreen(widthPt: Int, heightPt: Int) = runSkikoComposeUiTest(size = Size(widthPt * 2f, heightPt * 2f), density = Density(2f)) {
+        val dir = "${platformDataDir()}/narrow-pin-${Random.nextLong()}".also { makeDir(it) }
+        AppDirs.data = dir
+        val secrets = MemorySecrets()
+        val shop = Shop.open("$dir/mekha.db", secrets)
+        shop.setPin(Role.OWNER, "123456")
+        shop.setPin(Role.CASHIER, "654321")
+        setContent { App(secrets, FakeFiles()) }
+        waitForIdle()
+        val found = mutableListOf<String>()
+        onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { overflow(it, widthPt * 2f, found, heightPt * 2f) }
+        saveScreenshot(onAllNodes(isRoot())[0].captureToImage(), "pin-${widthPt}x$heightPt.png")
+        assertTrue(found.isEmpty(), "PIN screen at ${widthPt}x${heightPt}pt:\n" + found.distinct().joinToString("\n"))
     }
 
     @Test
