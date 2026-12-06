@@ -40,4 +40,17 @@ class FieldTest {
         assertEquals("mocha", type("mocha"), "field text")
         assertEquals("mocha", saved, "caller's value")
     }
+
+    @Test
+    fun aPinFieldShowsOnlySixDigits() = runComposeUiTest {
+        var saved = ""
+        setContent {
+            MekhaTheme {
+                var pin by remember { mutableStateOf("") }
+                Field("PIN", pin, Modifier, numeric = true, digits = 6, tag = "f") { pin = it; saved = it }
+            }
+        }
+        assertEquals("123456", type("12a34567"), "field text")
+        assertEquals("123456", saved, "caller's value")
+    }
 }

@@ -50,8 +50,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -488,7 +490,15 @@ fun Label(text: String) {
 }
 
 @Composable
-fun Field(label: String, value: String, modifier: Modifier, prefix: String? = null, numeric: Boolean = false, secret: Boolean = false, tag: String? = null, onChange: (String) -> Unit) {
+fun Field(label: String, value: String, modifier: Modifier, prefix: String? = null, numeric: Boolean = false, secret: Boolean = false, digits: Int? = null, tag: String? = null, onChange: (String) -> Unit) {
+    // The field owns its cursor and takes the caller's value only when that value changes. A caller whose
+    // value comes back a frame late (seen inside a sheet on a real iPhone) would otherwise move the cursor to 0.
+    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+    var given by remember { mutableStateOf(value) }
+    if (value != given) {
+        given = value
+        if (value != field.text) field = TextFieldValue(value, TextRange(value.length))
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Label(label)
         Row(
@@ -498,8 +508,13 @@ fun Field(label: String, value: String, modifier: Modifier, prefix: String? = nu
         ) {
             if (prefix != null) Text("$prefix ", style = MaterialTheme.typography.bodyLarge, color = Mekha.colors.inkFaint)
             BasicTextField(
-                value,
-                onChange,
+                field,
+                { next ->
+                    val text = if (digits == null) next.text else next.text.filter(Char::isDigit).take(digits)
+                    val changed = text != field.text
+                    field = if (text == next.text) next else TextFieldValue(text, TextRange(text.length))
+                    if (changed) onChange(text)
+                },
                 Modifier.weight(1f).then(if (tag != null) Modifier.testTag(tag) else Modifier),
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.merge(TextStyle(color = MaterialTheme.colorScheme.onSurface)),

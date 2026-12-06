@@ -178,7 +178,7 @@ private fun WipeDialog(onDismiss: () -> Unit, onWipe: (pin: String) -> String?) 
     val ready = pin.length == 6 && word.trim() == WIPE_WORD
     Sheetlike("ล้างข้อมูลทั้งหมด", onDismiss) {
         Text("เมนู บิล โต๊ะ การตั้งค่า และ PIN จะถูกลบ แอปจะเริ่มใหม่ที่การตั้ง PIN เจ้าของร้าน ข้อมูลตอนนี้ถูกสำรองไว้ในเครื่องก่อนลบ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), numeric = true, secret = true, tag = "wipe-pin") { pin = it.filter(Char::isDigit).take(6); error = null }
+        Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "wipe-pin") { pin = it; error = null }
         Field("พิมพ์ \"$WIPE_WORD\" เพื่อยืนยัน", word, Modifier.fillMaxWidth(), tag = "wipe-word") { word = it; error = null }
         error?.let { Text(it, Modifier.testTag("wipe-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

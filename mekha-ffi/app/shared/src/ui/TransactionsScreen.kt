@@ -364,7 +364,7 @@ private fun VoidDialog(r: HistoryRow, needsPin: Boolean, onDismiss: () -> Unit, 
                     Icon(MekhaIcons.lock, null, tint = MaterialTheme.colorScheme.onSurface)
                     Text("  ต้องใช้ PIN เจ้าของร้าน แคชเชียร์ยกเลิกบิลเองไม่ได้", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 }
-                Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), secret = true, tag = "owner-pin") { pin = it.filter(Char::isDigit).take(6) }
+                Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), secret = true, digits = 6, tag = "owner-pin") { pin = it }
             }
             error?.let { Text(it, Modifier.testTag("void-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
             Row(verticalAlignment = Alignment.CenterVertically) {

@@ -280,8 +280,8 @@ private fun PinDialog(title: String, onDismiss: () -> Unit, onSave: (String) -> 
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-            Field("PIN 6 หลัก", first, Modifier.fillMaxWidth(), numeric = true, tag = "pin-first") { first = it.filter(Char::isDigit).take(6) }
-            Field("ใส่อีกครั้ง", second, Modifier.fillMaxWidth(), numeric = true, tag = "pin-second") { second = it.filter(Char::isDigit).take(6) }
+            Field("PIN 6 หลัก", first, Modifier.fillMaxWidth(), numeric = true, digits = 6, tag = "pin-first") { first = it }
+            Field("ใส่อีกครั้ง", second, Modifier.fillMaxWidth(), numeric = true, digits = 6, tag = "pin-second") { second = it }
             if (second.length == 6 && second != first) Text("PIN ไม่ตรงกัน", color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium)
             PrimaryButton("บันทึก PIN", Modifier.fillMaxWidth(), enabled = valid && first == second) { onSave(first) }
         }
