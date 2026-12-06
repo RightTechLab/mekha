@@ -14,4 +14,6 @@ stage() { mkdir -p "$RES" && cp -R "$APP/shared/composeResources/." "$RES/"; }
 stage
 # The first run of a clean tree links the binary, which can clear the staged files; stage again and rerun once.
 if [ -n "$OUT" ]; then export SIMCTL_CHILD_MEKHA_SHOTS="$OUT"; fi
+# AdoptFlowTest opens the Expo app's schema-v6 database that the Rust tests use.
+export SIMCTL_CHILD_MEKHA_FIXTURES="$(cd "$APP/../../mekha-core/tests/fixtures" && pwd)"
 ./kotlin test -m shared -p iosSimulatorArm64 || { stage; ./kotlin test -m shared -p iosSimulatorArm64; }

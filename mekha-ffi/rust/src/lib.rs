@@ -9,6 +9,7 @@ mod data;
 mod history;
 mod lightning;
 mod menu;
+mod old_app;
 mod pricing;
 mod shop;
 
@@ -16,6 +17,7 @@ pub use cart::*;
 pub use checkout::*;
 pub use lightning::*;
 pub use menu::*;
+pub use old_app::*;
 pub use pricing::*;
 pub use shop::*;
 

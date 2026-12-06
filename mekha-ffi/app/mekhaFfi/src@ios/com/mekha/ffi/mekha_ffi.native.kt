@@ -1404,6 +1404,8 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
+
+
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1512,6 +1514,15 @@ internal object UniffiLib {
         `optionIds`,
         `quantity`,
         `note`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_adopt_old_app(
+        `ptr`: Pointer?,
+        `old`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_adopt_old_app(
+        `ptr`,
+        `old`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_archive_menu(
@@ -2448,6 +2459,9 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_add_menu_to_cart(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_add_menu_to_cart(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_adopt_old_app(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_adopt_old_app(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_archive_menu(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_archive_menu(
     )
@@ -3256,6 +3270,23 @@ public actual open class Shop: Disposable, ShopInterface {
         })
     }
 
+    /**
+     * Takes over the old app's data, once, on a shop that has no owner PIN yet. Returns `None` when
+     * there was nothing to do. If it stops part way, the next launch runs it again from the start.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `adoptOldApp`(`old`: OldApp): Adopted? {
+        return FfiConverterOptionalTypeAdopted.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_adopt_old_app(
+                    it,
+                    FfiConverterTypeOldApp.lower(`old`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
     @Throws(MekhaException::class)
     public actual override fun `archiveMenu`(`menuId`: kotlin.String) {
         callWithPointer {
@@ -4041,6 +4072,37 @@ public object FfiConverterTypeShop: FfiConverter<Shop, Pointer> {
 
 
 
+public object FfiConverterTypeAdopted: FfiConverterRustBuffer<Adopted> {
+    override fun read(buf: ByteBuffer): Adopted {
+        return Adopted(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Adopted): ULong = (
+            FfiConverterBoolean.allocationSize(value.`database`) +
+            FfiConverterBoolean.allocationSize(value.`ownerPin`) +
+            FfiConverterBoolean.allocationSize(value.`cashierPin`) +
+            FfiConverterBoolean.allocationSize(value.`promptpayId`) +
+            FfiConverterBoolean.allocationSize(value.`lightningAddress`)
+    )
+
+    override fun write(value: Adopted, buf: ByteBuffer) {
+        FfiConverterBoolean.write(value.`database`, buf)
+        FfiConverterBoolean.write(value.`ownerPin`, buf)
+        FfiConverterBoolean.write(value.`cashierPin`, buf)
+        FfiConverterBoolean.write(value.`promptpayId`, buf)
+        FfiConverterBoolean.write(value.`lightningAddress`, buf)
+    }
+}
+
+
+
+
 public object FfiConverterTypeAuditView: FfiConverterRustBuffer<AuditView> {
     override fun read(buf: ByteBuffer): AuditView {
         return AuditView(
@@ -4629,6 +4691,37 @@ public object FfiConverterTypeMethodShare: FfiConverterRustBuffer<MethodShare> {
     override fun write(value: MethodShare, buf: ByteBuffer) {
         FfiConverterString.write(value.`method`, buf)
         FfiConverterLong.write(value.`satang`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeOldApp: FfiConverterRustBuffer<OldApp> {
+    override fun read(buf: ByteBuffer): OldApp {
+        return OldApp(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OldApp): ULong = (
+            FfiConverterOptionalString.allocationSize(value.`database`) +
+            FfiConverterOptionalString.allocationSize(value.`ownerPinHash`) +
+            FfiConverterOptionalString.allocationSize(value.`cashierPinHash`) +
+            FfiConverterOptionalString.allocationSize(value.`promptpayId`) +
+            FfiConverterOptionalString.allocationSize(value.`lightningAddress`)
+    )
+
+    override fun write(value: OldApp, buf: ByteBuffer) {
+        FfiConverterOptionalString.write(value.`database`, buf)
+        FfiConverterOptionalString.write(value.`ownerPinHash`, buf)
+        FfiConverterOptionalString.write(value.`cashierPinHash`, buf)
+        FfiConverterOptionalString.write(value.`promptpayId`, buf)
+        FfiConverterOptionalString.write(value.`lightningAddress`, buf)
     }
 }
 
@@ -5396,6 +5489,35 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
         } else {
             buf.put(1)
             FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterOptionalTypeAdopted: FfiConverterRustBuffer<Adopted?> {
+    override fun read(buf: ByteBuffer): Adopted? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeAdopted.read(buf)
+    }
+
+    override fun allocationSize(value: Adopted?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeAdopted.allocationSize(value)
+        }
+    }
+
+    override fun write(value: Adopted?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeAdopted.write(value, buf)
         }
     }
 }

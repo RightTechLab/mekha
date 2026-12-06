@@ -20,6 +20,7 @@ import com.mekha.app.ui.PinScreen
 import com.mekha.app.ui.Tab
 import com.mekha.app.ui.TransactionsScreen
 import com.mekha.app.ui.theme.MekhaTheme
+import com.mekha.ffi.OldApp
 import com.mekha.ffi.Role
 import com.mekha.ffi.SecretStore
 import com.mekha.ffi.Shop
@@ -44,9 +45,15 @@ private fun lockedGate(shop: Shop): Gate {
 }
 
 @Composable
-fun App(secrets: SecretStore, files: Files) {
+fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp) {
     val shop = remember { Shop.open("${AppDirs.data}/mekha.db", secrets) }
+    // Before the gate is chosen: a carried-over owner PIN means the till opens locked, not at a new PIN.
+    val adoption = remember { runCatching { shop.adoptOldApp(oldApp()) } }
     var gate by remember { mutableStateOf(lockedGate(shop)) }
+    val moved = adoption.fold(
+        onSuccess = { if (it?.ownerPin == true) "ย้ายข้อมูลจากแอปเดิมแล้ว ใช้ PIN เดิมได้เลย" else null },
+        onFailure = { "ย้ายข้อมูลจากแอปเดิมไม่สำเร็จ ตั้ง PIN แล้วกู้คืนจากไฟล์สำรองที่ ตั้งค่า" },
+    )
     val shopName = remember(gate) { shop.settings().shopName }
     LaunchedEffect(Unit) {
         runCatching { shop.autoBackup(AppDirs.backups) }
@@ -60,7 +67,7 @@ fun App(secrets: SecretStore, files: Files) {
                 roles = emptyList(),
                 role = Role.OWNER,
                 onRole = {},
-                hint = if (g.mismatch) "PIN ไม่ตรงกัน เริ่มใหม่" else "6 หลัก ใช้เปิดเครื่องและเข้าเมนูตั้งค่า",
+                hint = if (g.mismatch) "PIN ไม่ตรงกัน เริ่มใหม่" else moved ?: "6 หลัก ใช้เปิดเครื่องและเข้าเมนูตั้งค่า",
             ) { pin ->
                 when {
                     g.first == null -> { gate = Gate.CreateOwnerPin(first = pin); true }
@@ -78,7 +85,7 @@ fun App(secrets: SecretStore, files: Files) {
                 roles = if (shop.pinSetup().cashier) listOf(Role.CASHIER, Role.OWNER) else listOf(Role.OWNER),
                 role = g.role,
                 onRole = { gate = Gate.Locked(it) },
-                hint = "ลืม PIN? ให้เจ้าของร้านรีเซ็ตที่ ตั้งค่า › ผู้ใช้",
+                hint = moved ?: "ลืม PIN? ให้เจ้าของร้านรีเซ็ตที่ ตั้งค่า › ผู้ใช้",
             ) { pin ->
                 val ok = withContext(Dispatchers.Default) { shop.unlock(g.role, pin) }
                 if (ok) gate = Gate.Open(g.role)

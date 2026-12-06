@@ -165,6 +165,13 @@ public interface ShopInterface {
     @Throws(MekhaException::class)
     public fun `addMenuToCart`(`orderId`: kotlin.String, `menuId`: kotlin.String, `optionIds`: List<kotlin.String>, `quantity`: kotlin.UInt, `note`: kotlin.String?): CartView
     
+    /**
+     * Takes over the old app's data, once, on a shop that has no owner PIN yet. Returns `None` when
+     * there was nothing to do. If it stops part way, the next launch runs it again from the start.
+     */
+    @Throws(MekhaException::class)
+    public fun `adoptOldApp`(`old`: OldApp): Adopted?
+    
     @Throws(MekhaException::class)
     public fun `archiveMenu`(`menuId`: kotlin.String)
     
@@ -434,6 +441,13 @@ public expect open class Shop: Disposable, ShopInterface {
     @Throws(MekhaException::class)
     public override fun `addMenuToCart`(`orderId`: kotlin.String, `menuId`: kotlin.String, `optionIds`: List<kotlin.String>, `quantity`: kotlin.UInt, `note`: kotlin.String?): CartView
     
+    /**
+     * Takes over the old app's data, once, on a shop that has no owner PIN yet. Returns `None` when
+     * there was nothing to do. If it stops part way, the next launch runs it again from the start.
+     */
+    @Throws(MekhaException::class)
+    public override fun `adoptOldApp`(`old`: OldApp): Adopted?
+    
     @Throws(MekhaException::class)
     public override fun `archiveMenu`(`menuId`: kotlin.String)
     
@@ -688,6 +702,22 @@ public expect open class Shop: Disposable, ShopInterface {
     
 }
 
+
+
+
+/**
+ * Which pieces came over. What did not has to be entered again.
+ */
+
+public data class Adopted (
+    var `database`: kotlin.Boolean, 
+    var `ownerPin`: kotlin.Boolean, 
+    var `cashierPin`: kotlin.Boolean, 
+    var `promptpayId`: kotlin.Boolean, 
+    var `lightningAddress`: kotlin.Boolean
+) {
+    public companion object
+}
 
 
 
@@ -1022,6 +1052,28 @@ public data class MethodShare (
 
 
 
+/**
+ * What the Expo app left on this device, as the platform found it. Any piece may be missing.
+ */
+
+public data class OldApp (
+    /**
+     * The old app's database, `<documents>/SQLite/mekha.db`, when that file exists.
+     */
+    var `database`: kotlin.String?, 
+    /**
+     * `sha256(pin + "mekha_salt")` in hex, as the old app stored it.
+     */
+    var `ownerPinHash`: kotlin.String?, 
+    var `cashierPinHash`: kotlin.String?, 
+    var `promptpayId`: kotlin.String?, 
+    var `lightningAddress`: kotlin.String?
+) {
+    public companion object
+}
+
+
+
 
 public data class OptionChoice (
     var `id`: kotlin.String, 
@@ -1332,6 +1384,8 @@ public sealed class Target {
     }
     
 }
+
+
 
 
 
