@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -457,7 +458,7 @@ private fun BillPanel(c: Checkout, modifier: Modifier, onSplit: () -> Unit, onDi
         }
         Spacer(Modifier.height(4.dp))
         MoneyRow("ยอดรวม", baht(b.subtotalSatang, decimals = true))
-        Row(Modifier.clickable(enabled = !c.locked, onClick = onDiscount).testTag("discount-row"), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = 44.dp).clickable(enabled = !c.locked, onClick = onDiscount).testTag("discount-row"), verticalAlignment = Alignment.CenterVertically) {
             val d = b.discount
             Text("ส่วนลด" + when { d == null -> ""; d.percent -> " ${bpToPercent(d.value.toUInt())}%"; else -> "" }, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(if (b.discountSatang > 0) "−" + baht(b.discountSatang, decimals = true) else "แตะเพื่อใส่", style = MaterialTheme.typography.bodyLarge, color = if (b.discountSatang > 0) Mekha.colors.success else Mekha.colors.inkFaint)

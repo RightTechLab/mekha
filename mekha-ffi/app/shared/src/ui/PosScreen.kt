@@ -1,5 +1,7 @@
 package com.mekha.app.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -232,28 +234,39 @@ internal fun Segmented(items: List<Pair<androidx.compose.ui.graphics.vector.Imag
 
 @Composable
 private fun Keypad(t: Till, compact: Boolean) {
-    val keyHeight = if (compact) 60.dp else 88.dp
-    Column(verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)) {
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(16.dp)).padding(horizontal = 24.dp, vertical = 16.dp)) {
-            Row { Label("ยอดที่กรอก"); Spacer(Modifier.weight(1f)); Label("THB") }
-            Text(
-                "฿" + (t.amount.ifEmpty { "0" }),
-                Modifier.fillMaxWidth().testTag("keypad-amount"),
-                style = if (compact) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.End,
-            )
+    val gap = if (compact) 8.dp else 12.dp
+    var top by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
+    // The keys take the height the amount and note leave, between a size a finger can hit and their full size.
+    // A phone too short even for that scrolls instead of squeezing them.
+    BoxWithConstraints(Modifier.fillMaxHeight()) {
+    val keyHeight = ((maxHeight - top - gap * 4) / 4).coerceIn(44.dp, if (compact) 60.dp else 88.dp)
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(gap)) {
+        Column(Modifier.onSizeChanged { top = with(density) { it.height.toDp() } }, verticalArrangement = Arrangement.spacedBy(gap)) {
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(16.dp)).padding(horizontal = 24.dp, vertical = if (compact) 12.dp else 16.dp)) {
+                if (!compact) Row { Label("ยอดที่กรอก"); Spacer(Modifier.weight(1f)); Label("THB") }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (compact) Label("ยอดที่กรอก")
+                    Text(
+                        "฿" + (t.amount.ifEmpty { "0" }),
+                        Modifier.weight(1f).testTag("keypad-amount"),
+                        style = if (compact) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.End,
+                    )
+                }
+            }
+            Field("โน้ต", t.note, Modifier.fillMaxWidth(), tag = "keypad-note", inlineLabel = compact) { t.note = it }
         }
-        Field("โน้ต", t.note, Modifier.fillMaxWidth(), tag = "keypad-note") { t.note = it }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(3f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(3f), verticalArrangement = Arrangement.spacedBy(gap)) {
                 listOf(listOf("7", "8", "9"), listOf("4", "5", "6"), listOf("1", "2", "3"), listOf("00", "0", ".")).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         row.forEach { key -> Key(key, Modifier.weight(1f).height(keyHeight)) { if (key == "00") { t.press("0"); t.press("0") } else t.press(key) } }
                     }
                 }
             }
-            Column(Modifier.weight(1.3f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1.3f), verticalArrangement = Arrangement.spacedBy(gap)) {
                 Box(Modifier.fillMaxWidth().height(keyHeight).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.press("⌫") }, contentAlignment = Alignment.Center) {
                     Icon(MekhaIcons.backspace, "ลบตัวเลข", tint = MaterialTheme.colorScheme.onSurface)
                 }
@@ -261,16 +274,17 @@ private fun Keypad(t: Till, compact: Boolean) {
                     Text("ล้าง", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Column(
-                    Modifier.fillMaxWidth().height(keyHeight * 2 + if (compact) 8.dp else 12.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().height(keyHeight * 2 + gap).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp))
                         .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.addAmount() },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
                     Icon(MekhaIcons.plus, null, tint = MaterialTheme.colorScheme.onSurface)
-                    Text("เพิ่มลงตะกร้า", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Text("เพิ่มลงตะกร้า", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 }
             }
         }
+    }
     }
 }
 

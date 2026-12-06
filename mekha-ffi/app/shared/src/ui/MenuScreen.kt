@@ -490,7 +490,7 @@ fun Label(text: String) {
 }
 
 @Composable
-fun Field(label: String, value: String, modifier: Modifier, prefix: String? = null, numeric: Boolean = false, secret: Boolean = false, digits: Int? = null, tag: String? = null, onChange: (String) -> Unit) {
+fun Field(label: String, value: String, modifier: Modifier, prefix: String? = null, numeric: Boolean = false, secret: Boolean = false, digits: Int? = null, tag: String? = null, inlineLabel: Boolean = false, onChange: (String) -> Unit) {
     // The field owns its cursor and takes the caller's value only when that value changes. A caller whose
     // value comes back a frame late (seen inside a sheet on a real iPhone) would otherwise move the cursor to 0.
     var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
@@ -500,7 +500,7 @@ fun Field(label: String, value: String, modifier: Modifier, prefix: String? = nu
         if (value != field.text) field = TextFieldValue(value, TextRange(value.length))
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Label(label)
+        if (!inlineLabel) Label(label)
         Row(
             Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(12.dp))
                 .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp),
@@ -521,6 +521,12 @@ fun Field(label: String, value: String, modifier: Modifier, prefix: String? = nu
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.NumberPassword) else if (numeric) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default,
                 visualTransformation = if (secret) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+                decorationBox = { input ->
+                    Box {
+                        if (inlineLabel && field.text.isEmpty()) Text(label, style = MaterialTheme.typography.bodyLarge, color = Mekha.colors.inkFaint)
+                        input()
+                    }
+                },
             )
         }
     }
