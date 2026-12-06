@@ -1,5 +1,6 @@
 package com.mekha.app.ui
 
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.foundation.background
@@ -86,12 +87,18 @@ fun PinScreen(
     BoxWithConstraints(Modifier.fillMaxSize().background(Mekha.colors.nebulaBrush)) {
         Stars(Mekha.colors.star, Modifier.fillMaxSize())
         val wide = maxWidth >= 840.dp
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(SafeArea)) {
+        // On a short phone the keys and gaps shrink together so all of it fits; the text keeps its size.
+        val switch = roles.size > 1
+        val text = 180.dp + if (switch) 56.dp else 0.dp
+        val shrinkable = 444.dp + 64.dp + 28.dp * if (switch) 5 else 4
+        val fit = ((maxHeight - text) / shrinkable).coerceIn(0.5f, 1f)
         Row(Modifier.fillMaxSize()) {
             if (wide) Brand(shopName, now, Modifier.weight(1f).fillMaxHeight().padding(64.dp))
             Column(
-                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f)).fillMaxHeight().padding(vertical = 32.dp),
+                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f)).fillMaxHeight().padding(vertical = 32.dp * fit),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(28.dp * fit, Alignment.CenterVertically),
             ) {
                 if (!wide) MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(56.dp))
                 if (roles.size > 1) RoleSwitch(roles, role, onRole)
@@ -105,9 +112,10 @@ fun PinScreen(
                         )
                     }
                 }
-                Keypad(::press)
+                Keypad(fit, ::press)
                 if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
             }
+        }
         }
     }
 }
@@ -166,19 +174,20 @@ private fun RoleSwitch(roles: List<Role>, role: Role, onRole: (Role) -> Unit) {
 }
 
 @Composable
-private fun Keypad(press: (String) -> Unit) {
+private fun Keypad(fit: Float, press: (String) -> Unit) {
+    val keySize = 96.dp * fit
     val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("", "0", "⌫"))
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp * fit)) {
         rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp * fit)) {
                 row.forEach { key ->
                     when (key) {
-                        "" -> Spacer(Modifier.size(96.dp))
-                        "⌫" -> Box(Modifier.size(96.dp).clickable { press(key) }, contentAlignment = Alignment.Center) {
+                        "" -> Spacer(Modifier.size(keySize))
+                        "⌫" -> Box(Modifier.size(keySize).clickable { press(key) }, contentAlignment = Alignment.Center) {
                             Icon(MekhaIcons.backspace, "ลบ", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
                         }
                         else -> Box(
-                            Modifier.size(96.dp).border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape).clickable { press(key) },
+                            Modifier.size(keySize).border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape).clickable { press(key) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(key, fontFamily = DisplayFamily(), fontWeight = FontWeight.Medium, fontSize = 36.sp, color = MaterialTheme.colorScheme.onSurface)

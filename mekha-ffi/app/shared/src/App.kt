@@ -1,5 +1,6 @@
 package com.mekha.app
 
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -86,7 +87,9 @@ fun App(secrets: SecretStore, files: Files) {
             is Gate.Open -> if (g.paying != null) {
                 // Design: checkout replaces the rail with its own back bar.
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(com.mekha.app.ui.theme.Mekha.colors.groundBrush)) {
-                    CheckoutScreen(shop, g.paying, g.role, onBack = { gate = g.copy(paying = null) }, onDone = { gate = g.copy(paying = null) })
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.windowInsetsPadding(com.mekha.app.ui.SafeArea)) {
+                        CheckoutScreen(shop, g.paying, g.role, onBack = { gate = g.copy(paying = null) }, onDone = { gate = g.copy(paying = null) })
+                    }
                 }
             } else MainShell(
                 role = g.role,

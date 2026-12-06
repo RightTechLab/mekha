@@ -1,5 +1,8 @@
 package com.mekha.app.ui
 
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -194,9 +197,12 @@ private fun CartBar(t: Till, onOpen: () -> Unit, onListBills: () -> Unit, onPay:
 @Composable
 internal fun Sheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(SafeArea.only(WindowInsetsSides.Top))) {
             Box(Modifier.fillMaxWidth().height(56.dp).clickable(onClick = onDismiss).testTag("close-sheet"))
-            Column(Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))) {
+            Column(
+                Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                    .windowInsetsPadding(SafeArea.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+            ) {
                 Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
                     Box(Modifier.width(40.dp).height(4.dp).background(MaterialTheme.colorScheme.outline, CircleShape))
                 }

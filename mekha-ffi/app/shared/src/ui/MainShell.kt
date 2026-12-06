@@ -1,5 +1,12 @@
 package com.mekha.app.ui
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +45,10 @@ enum class Tab(val label: String, val icon: () -> ImageVector) {
     Settings("ตั้งค่า", { MekhaIcons.settings }),
 }
 
+/** The status bar, notch and home indicator. Not the keyboard: iOS slides the view up for a focused field. */
+val SafeArea: WindowInsets
+    @Composable get() = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+
 /** Tablet: nav rail on the left (the bottom edge belongs to each screen's pay button). Phone: bottom bar. */
 @Composable
 fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, content: @Composable (Tab) -> Unit) {
@@ -45,7 +56,8 @@ fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, co
         if (maxWidth >= PhoneWidth) {
             Row(Modifier.fillMaxSize()) {
                 Column(
-                    Modifier.width(104.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(vertical = 16.dp),
+                    Modifier.width(104.dp).fillMaxHeight().background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                        .windowInsetsPadding(SafeArea.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start)).padding(vertical = 16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -55,13 +67,14 @@ fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, co
                     Spacer(Modifier.weight(1f))
                     Avatar(role, onLock)
                 }
-                Box(Modifier.weight(1f).fillMaxHeight()) { content(tab) }
+                Box(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(SafeArea.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))) { content(tab) }
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth()) { content(tab) }
+                Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(SafeArea.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) { content(tab) }
                 Row(
-                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(vertical = 8.dp),
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                        .windowInsetsPadding(SafeArea.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
