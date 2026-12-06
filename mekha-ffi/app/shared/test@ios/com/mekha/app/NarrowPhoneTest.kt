@@ -43,20 +43,23 @@ class NarrowPhoneTest {
     private fun label(n: SemanticsNode) =
         n.config.getOrNull(SemanticsProperties.TestTag) ?: n.config.getOrNull(SemanticsProperties.Text)?.joinToString() ?: "node ${n.id}"
 
-    /** Nodes past the screen edge, texts squeezed to nothing, and short labels that wrap. Scrolling rows may run past.
+    /** Nodes past the screen edge, texts squeezed to nothing, short labels that wrap, and buttons under 40dp high
+     *  (the tests run at 2x). What a scrolling row or column holds may run past.
      *  (TextLayoutResult.hasVisualOverflow is true for most Thai lines, whose marks rise above the line box.) */
     private fun overflow(n: SemanticsNode, screen: Float, out: MutableList<String>, height: Float = Float.MAX_VALUE) {
         val x = n.positionInWindow.x
         val y = n.positionInWindow.y
         if (x < -1f || x + n.size.width > screen + 1f) out += "${label(n)} spans ${x.toInt()}..${(x + n.size.width).toInt()} of ${screen.toInt()}px"
+        if (n.config.getOrNull(SemanticsActions.OnClick) != null && n.config.getOrNull(SemanticsProperties.EditableText) == null && n.size.height in 1..79) out += "${label(n)} is ${n.size.height / 2}dp high, too small to tap"
         if (y < -1f || y + n.size.height > height + 1f) out += "${label(n)} spans ${y.toInt()}..${(y + n.size.height).toInt()} of ${height.toInt()}px high"
         val layouts = mutableListOf<TextLayoutResult>()
         n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
         layouts.firstOrNull()?.let { t ->
             if (n.size.width < 1 || n.size.height < 1) out += "${label(n)} is squeezed to nothing"
+            else if (t.size.height > n.size.height + 1) out += "${label(n)} is cut to ${n.size.height} of ${t.size.height}px high"
             else if (t.lineCount > 1 && t.layoutInput.text.length <= 20) out += "${label(n)} wraps to ${t.lineCount} lines"
         }
-        if (n.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) == null) n.children.forEach { overflow(it, screen, out, height) }
+        if (n.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) == null && n.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) == null) n.children.forEach { overflow(it, screen, out, height) }
     }
 
     private fun ComposeUiTest.step(prefix: String, screen: Float, name: String, action: ComposeUiTest.() -> Unit) {
@@ -89,6 +92,35 @@ class NarrowPhoneTest {
         onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { overflow(it, widthPt * 2f, found, heightPt * 2f) }
         saveScreenshot(onAllNodes(isRoot())[0].captureToImage(), "pin-${widthPt}x$heightPt.png")
         assertTrue(found.isEmpty(), "PIN screen at ${widthPt}x${heightPt}pt:\n" + found.distinct().joinToString("\n"))
+    }
+
+    /** The till's typed-amount tab inside the same safe areas. */
+    @Test
+    fun keypadAt390x763pt() = keypad(390, 763)
+
+    @Test
+    fun keypadAt375x647pt() = keypad(375, 647)
+
+    private fun keypad(widthPt: Int, heightPt: Int) = runSkikoComposeUiTest(size = Size(widthPt * 2f, heightPt * 2f), density = Density(2f)) {
+        val dir = "${platformDataDir()}/narrow-keypad-${Random.nextLong()}".also { makeDir(it) }
+        AppDirs.data = dir
+        val secrets = MemorySecrets()
+        val shop = Shop.open("$dir/mekha.db", secrets)
+        shop.setPin(Role.OWNER, "123456")
+        shop.saveSettings(shop.settings().copy(tablesEnabled = true, tableCount = 4u))
+        setContent { App(secrets, FakeFiles()) }
+        "123456".forEach { onNodeWithText(it.toString()).performClick() }
+        waitForIdle()
+        onNodeWithText("กรอกยอด").performClick()
+        "125".forEach { onNodeWithText(it.toString()).performClick() }
+        onNodeWithText("เพิ่มลงตะกร้า").performClick()
+        "45".forEach { onNodeWithText(it.toString()).performClick() }
+        waitForIdle()
+        val found = mutableListOf<String>()
+        onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { overflow(it, widthPt * 2f, found, heightPt * 2f) }
+        saveScreenshot(onAllNodes(isRoot())[0].captureToImage(), "keypad-${widthPt}x$heightPt.png")
+        assertTrue(found.isEmpty(), "keypad at ${widthPt}x${heightPt}pt:\n" + found.distinct().joinToString("\n"))
+        kotlin.test.assertEquals(12500L, shop.cart(null).subtotalSatang, "the typed amount reached the cart")
     }
 
     @Test
