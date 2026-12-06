@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -348,7 +349,7 @@ private fun VoidDialog(r: HistoryRow, needsPin: Boolean, onDismiss: () -> Unit, 
     var error by remember { mutableStateOf<String?>(null) }
     val ready = reason != null && (reason != "อื่นๆ" || detail.isNotBlank()) && (!needsPin || pin.length == 6)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.dialog(600.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp).testTag("void-dialog"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.dialog(600.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(20.dp).testTag("void-dialog"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).background(Mekha.colors.errorSoft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icon(MekhaIcons.ban, null, tint = Mekha.colors.error) }
                 Column(Modifier.padding(start = 16.dp)) {
@@ -357,7 +358,7 @@ private fun VoidDialog(r: HistoryRow, needsPin: Boolean, onDismiss: () -> Unit, 
                 }
             }
             Label("เหตุผล (บังคับ)")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { reasons.forEach { Pill(it, reason == it) { reason = it } } }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { reasons.forEach { Pill(it, reason == it) { reason = it } } }
             Field("รายละเอียดเพิ่ม" + if (reason == "อื่นๆ") " (บังคับ)" else "", detail, Modifier.fillMaxWidth(), tag = "void-detail") { detail = it }
             if (needsPin) {
                 Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -369,12 +370,12 @@ private fun VoidDialog(r: HistoryRow, needsPin: Boolean, onDismiss: () -> Unit, 
             error?.let { Text(it, Modifier.testTag("void-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextAction(MekhaIcons.x, "ไม่ยกเลิก", onClick = onDismiss)
-                Spacer(Modifier.weight(1f))
                 Row(
-                    Modifier.height(56.dp).border(1.5.dp, if (ready) Mekha.colors.error else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                    Modifier.weight(1f).height(56.dp).border(1.5.dp, if (ready) Mekha.colors.error else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                         .clickable(enabled = ready) { error = onVoid(listOfNotNull(reason, detail.trim().ifEmpty { null }).joinToString(" · "), if (needsPin) pin else null) }
-                        .padding(horizontal = 20.dp).testTag("confirm-void"),
+                        .padding(horizontal = 12.dp).testTag("confirm-void"),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                 ) {
                     Icon(MekhaIcons.ban, null, tint = if (ready) Mekha.colors.error else Mekha.colors.inkDisabled)
                     Text("  ยืนยันยกเลิกบิล", style = MaterialTheme.typography.labelLarge, color = if (ready) Mekha.colors.error else Mekha.colors.inkDisabled)
