@@ -476,74 +476,94 @@ private fun AddToCart(menu: MenuItem, groups: List<OptionGroup>, error: String?,
     val delta = groups.flatMap { g -> g.items.filter { it.id in chosen.getValue(g.id) } }.sumOf { it.priceDeltaSatang }
     val ready = groups.none { it.required && chosen.getValue(it.id).isEmpty() }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.dialog(720.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Thumb(menu.imagePath)
-                Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                    Text(menu.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-                    Text(baht(menu.priceSatang), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Box(Modifier.size(48.dp).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) { Icon(MekhaIcons.x, "ปิด", tint = MaterialTheme.colorScheme.onSurface) }
-            }
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                groups.forEach { g ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(g.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text(
-                            "  " + (if (g.required) "บังคับ · " else "") + (if (g.multiple) "เลือกได้หลายข้อ" else "เลือก 1"),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (g.required) Mekha.colors.primaryText else Mekha.colors.inkFaint,
-                        )
+        BoxWithConstraints(Modifier.dialog(720.dp).windowInsetsPadding(SafeArea)) {
+            val narrow = maxWidth < 520.dp
+            val cols = when { maxWidth < 460.dp -> 1; maxWidth < 620.dp -> 2; else -> 3 }
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(if (narrow) 20.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Thumb(menu.imagePath)
+                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
+                        Text(menu.name, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(baht(menu.priceSatang), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    g.items.chunked(3).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            row.forEach { o ->
-                                val on = o.id in chosen.getValue(g.id)
-                                Row(
-                                    Modifier.weight(1f).height(56.dp)
-                                        .background(if (on) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp))
-                                        .border(1.5.dp, if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-                                        .clickable {
-                                            val current = chosen.getValue(g.id)
-                                            chosen = chosen + (g.id to when {
-                                                on -> current - o.id
-                                                g.multiple -> current + o.id
-                                                else -> listOf(o.id)
-                                            })
+                    Box(Modifier.size(48.dp).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) { Icon(MekhaIcons.x, "ปิด", tint = MaterialTheme.colorScheme.onSurface) }
+                }
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    groups.forEach { g ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(g.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                "  " + (if (g.required) "บังคับ · " else "") + (if (g.multiple) "เลือกได้หลายข้อ" else "เลือก 1"),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (g.required) Mekha.colors.primaryText else Mekha.colors.inkFaint,
+                            )
+                        }
+                        g.items.chunked(cols).forEach { row ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                row.forEach { o ->
+                                    val on = o.id in chosen.getValue(g.id)
+                                    Row(
+                                        Modifier.weight(1f).height(56.dp)
+                                            .background(if (on) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(12.dp))
+                                            .border(1.5.dp, if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                                            .clickable {
+                                                val current = chosen.getValue(g.id)
+                                                chosen = chosen + (g.id to when {
+                                                    on -> current - o.id
+                                                    g.multiple -> current + o.id
+                                                    else -> listOf(o.id)
+                                                })
+                                            }
+                                            .padding(horizontal = 16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        val mark = if (g.multiple) RoundedCornerShape(4.dp) else CircleShape
+                                        Box(Modifier.size(22.dp).then(if (on) Modifier.background(MaterialTheme.colorScheme.primaryContainer, mark) else Modifier.border(2.dp, Mekha.colors.inkFaint, mark)), contentAlignment = Alignment.Center) {
+                                            if (on) Icon(MekhaIcons.check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
                                         }
-                                        .padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    val mark = if (g.multiple) RoundedCornerShape(4.dp) else CircleShape
-                                    Box(Modifier.size(22.dp).then(if (on) Modifier.background(MaterialTheme.colorScheme.primaryContainer, mark) else Modifier.border(2.dp, Mekha.colors.inkFaint, mark)), contentAlignment = Alignment.Center) {
-                                        if (on) Icon(MekhaIcons.check, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                                        Text(o.name, Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("+${baht(o.priceDeltaSatang)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                                     }
-                                    Text(o.name, Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
-                                    Text("+${baht(o.priceDeltaSatang)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
+                                repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                             }
-                            repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
+                    Field("โน้ต", note, Modifier.fillMaxWidth(), tag = "line-note") { note = it }
                 }
-                Field("โน้ต", note, Modifier.fillMaxWidth(), tag = "line-note") { note = it }
-            }
-            error?.let { Text(it, color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    StepCircle(MekhaIcons.minus, "ลดจำนวน") { quantity = (quantity - 1).coerceAtLeast(1) }
-                    Text("$quantity", Modifier.width(48.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-                    StepCircle(MekhaIcons.plus, "เพิ่มจำนวน") { quantity += 1 }
+                error?.let { Text(it, color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
+                val stepper: @Composable () -> Unit = {
+                    Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        StepCircle(MekhaIcons.minus, "ลดจำนวน") { quantity = (quantity - 1).coerceAtLeast(1) }
+                        Text("$quantity", Modifier.width(48.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                        StepCircle(MekhaIcons.plus, "เพิ่มจำนวน") { quantity += 1 }
+                    }
                 }
-                Spacer(Modifier.weight(1f))
-                Row(
-                    Modifier.width(380.dp).height(80.dp).background(if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
-                        .clickable(enabled = ready) { onAdd(chosen.values.flatten(), quantity, note) }.padding(horizontal = 32.dp).testTag("add-to-cart"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val ink = if (ready) MaterialTheme.colorScheme.onPrimary else Mekha.colors.inkDisabled
-                    Text("เพิ่มลงตะกร้า", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = ink)
-                    Text(baht((menu.priceSatang + delta) * quantity), style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp), color = ink)
+                val addButton: @Composable (Modifier) -> Unit = { mod ->
+                    Row(
+                        mod.background(if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
+                            .clickable(enabled = ready) { onAdd(chosen.values.flatten(), quantity, note) }.padding(horizontal = if (narrow) 20.dp else 32.dp).testTag("add-to-cart"),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val ink = if (ready) MaterialTheme.colorScheme.onPrimary else Mekha.colors.inkDisabled
+                        Text("เพิ่มลงตะกร้า", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = ink, maxLines = 1, softWrap = false)
+                        Text(baht((menu.priceSatang + delta) * quantity), style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp), color = ink, maxLines = 1, softWrap = false)
+                    }
+                }
+                if (narrow) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("จำนวน", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            stepper()
+                        }
+                        addButton(Modifier.fillMaxWidth().height(64.dp))
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        stepper()
+                        Spacer(Modifier.weight(1f))
+                        addButton(Modifier.width(380.dp).height(80.dp))
+                    }
                 }
             }
         }

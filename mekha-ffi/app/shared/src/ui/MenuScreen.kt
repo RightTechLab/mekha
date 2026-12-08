@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -329,7 +330,7 @@ private fun Form(d: MenuDraft, m: MenuManager, onEditGroup: (OptionGroup) -> Uni
             Field("ราคา", d.price, Modifier.width(130.dp), prefix = "฿", numeric = true, tag = "menu-price") { m.draft = d.copy(price = it) }
         }
         Label("หมวด")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             m.categories.forEach { c -> Pill(c.name, c.name == d.category) { m.draft = d.copy(category = c.name) } }
         }
         Label("กลุ่มตัวเลือก")
@@ -375,25 +376,33 @@ private fun GroupDialog(group: OptionGroup, onDismiss: () -> Unit, onDelete: () 
     var error by remember { mutableStateOf<String?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier.dialog(520.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
+            Modifier.dialog(520.dp).windowInsetsPadding(SafeArea).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(if (group.name.isEmpty()) "กลุ่มตัวเลือกใหม่" else "แก้กลุ่มตัวเลือก", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-            Field("ชื่อกลุ่ม", name, Modifier.fillMaxWidth(), tag = "group-name") { name = it }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill("บังคับเลือก", required) { required = !required }
-                Pill("เลือกได้หลายข้อ", multiple) { multiple = !multiple }
-            }
-            items.forEachIndexed { i, (id, itemName, delta) ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-                    Field("ตัวเลือก ${i + 1}", itemName, Modifier.weight(1f), tag = "choice-name-$i") { v -> items = items.toMutableList().also { it[i] = Triple(id, v, delta) } }
-                    Field("บวกเพิ่ม", delta, Modifier.width(120.dp), prefix = "+฿", numeric = true, tag = "choice-price-$i") { v -> items = items.toMutableList().also { it[i] = Triple(id, itemName, v) } }
-                    Box(Modifier.size(56.dp).clickable { items = items.filterIndexed { j, _ -> j != i } }, contentAlignment = Alignment.Center) {
-                        Icon(MekhaIcons.x, "ลบตัวเลือก", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Field("ชื่อกลุ่ม", name, Modifier.fillMaxWidth(), tag = "group-name") { name = it }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Pill("บังคับเลือก", required) { required = !required }
+                    Pill("เลือกได้หลายข้อ", multiple) { multiple = !multiple }
+                }
+                items.forEachIndexed { i, (id, itemName, delta) ->
+                    key(id) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+                            Field("ตัวเลือก ${i + 1}", itemName, Modifier.weight(1f), tag = "choice-name-$i") { v ->
+                                items = items.map { if (it.first == id) Triple(id, v, it.third) else it }
+                            }
+                            Field("บวกเพิ่ม", delta, Modifier.width(104.dp), prefix = "+฿", numeric = true, tag = "choice-price-$i") { v ->
+                                items = items.map { if (it.first == id) Triple(id, it.second, v) else it }
+                            }
+                            Box(Modifier.size(48.dp).clickable { items = items.filter { it.first != id } }, contentAlignment = Alignment.Center) {
+                                Icon(MekhaIcons.x, "ลบตัวเลือก", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
+                TextAction(MekhaIcons.plus, "เพิ่มตัวเลือก") { items = items + Triple(newId(), "", "") }
             }
-            TextAction(MekhaIcons.plus, "เพิ่มตัวเลือก") { items = items + Triple(newId(), "", "") }
             error?.let { Text(it, color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (group.name.isNotEmpty()) TextAction(MekhaIcons.trash, "ลบกลุ่ม", tint = Mekha.colors.error, onClick = onDelete)
