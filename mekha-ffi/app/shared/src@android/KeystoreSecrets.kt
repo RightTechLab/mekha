@@ -13,7 +13,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Secrets encrypted with an AES key that never leaves the Android Keystore, stored as
- * `iv:ciphertext` in private SharedPreferences. Not yet run on a device (P0 step 0.7).
+ * `iv:ciphertext` in private SharedPreferences.
  */
 class KeystoreSecrets(context: Context) : SecretStore {
     private val prefs = context.getSharedPreferences("mekha.secrets", Context.MODE_PRIVATE)
