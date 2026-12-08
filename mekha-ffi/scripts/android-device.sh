@@ -42,6 +42,7 @@ restore() {
 trap restore EXIT
 
 sed -i '' "s/applicationId: com\.mekha\.pos$/applicationId: $DEV_ID/" "$MOD"
+sed -i '' "s/abiFilters: \[ arm64-v8a, x86_64 \]/abiFilters: [ arm64-v8a ]/" "$MOD"
 sed -i '' "s/android:authorities=\"com\.mekha\.pos\.files\"/android:authorities=\"$DEV_ID.files\"/" "$MANIFEST"
 sed -i '' "s|>Mekha<|>Mekha Next<|" "$STRINGS"
 
