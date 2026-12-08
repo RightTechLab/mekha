@@ -5,12 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.mekha.app.App
 import com.mekha.app.AppDirs
+import com.mekha.app.ExpoSecureStore
 import com.mekha.app.KeystoreSecrets
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppDirs.data = filesDir.absolutePath
+        ExpoSecureStore.context = applicationContext
         val secrets = KeystoreSecrets(applicationContext)
         val files = AndroidFiles(this)
         setContent { App(secrets, files) }
