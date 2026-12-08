@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runComposeUiTest
 import com.mekha.ffi.SecretStore
 import com.mekha.ffi.Shop
+import com.mekha.ffi.ThemeMode
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -70,5 +71,40 @@ class SettingsFlowTest {
         assertEquals(true, s.tablesEnabled)
         assertEquals(5u, s.tableCount)
         assertTrue(shop.unlock(com.mekha.ffi.Role.CASHIER, "222222"))
+    }
+
+    @Test
+    fun theOwnerSwitchesThemeBetweenDarkAndLight() = runComposeUiTest {
+        val dir = "${platformDataDir()}/themeflow-${Random.nextLong()}".also { makeDir(it) }
+        AppDirs.data = dir
+        val secrets = MemorySecrets()
+        setContent { App(secrets, FakeFiles()) }
+        fun type(pin: String) { pin.forEach { onNodeWithText(it.toString()).performClick() }; waitForIdle() }
+        type("123456"); type("123456")
+        waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ตะกร้า").assertExists() }.isSuccess }
+        onAllNodesWithText("ตั้งค่า")[0].performClick()
+        waitForIdle()
+
+        assertEquals(ThemeMode.DARK, Shop.open("$dir/mekha.db", secrets).theme())
+
+        onNodeWithText("สว่าง").performClick()
+        waitForIdle()
+        assertEquals(ThemeMode.LIGHT, Shop.open("$dir/mekha.db", secrets).theme())
+        saveScreenshot(onRoot().captureToImage(), "p7-settings-light.png")
+
+        onAllNodesWithText("ขาย")[0].performClick()
+        waitForIdle()
+        saveScreenshot(onRoot().captureToImage(), "p7-pos-light.png")
+
+        onAllNodesWithText("ตั้งค่า")[0].performClick()
+        waitForIdle()
+
+        onNodeWithText("ตามเครื่อง").performClick()
+        waitForIdle()
+        assertEquals(ThemeMode.SYSTEM, Shop.open("$dir/mekha.db", secrets).theme())
+
+        onNodeWithText("มืด").performClick()
+        waitForIdle()
+        assertEquals(ThemeMode.DARK, Shop.open("$dir/mekha.db", secrets).theme())
     }
 }

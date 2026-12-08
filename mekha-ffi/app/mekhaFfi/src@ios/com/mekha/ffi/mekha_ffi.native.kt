@@ -1406,6 +1406,10 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
+
+
+
+
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1904,6 +1908,15 @@ internal object UniffiLib {
         `split`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_shop_set_theme(
+        `ptr`: Pointer?,
+        `theme`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_theme(
+        `ptr`,
+        `theme`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_method_shop_settings(
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
@@ -1924,6 +1937,13 @@ internal object UniffiLib {
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_tables(
+        `ptr`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_theme(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_theme(
         `ptr`,
         uniffiCallStatus,
     )
@@ -2579,6 +2599,9 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_set_split(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_split(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_set_theme(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_theme(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_settings(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_settings(
     )
@@ -2587,6 +2610,9 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_tables(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_tables(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_theme(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_theme(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_transactions_csv(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_transactions_csv(
@@ -3888,6 +3914,19 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     @Throws(MekhaException::class)
+    public actual override fun `setTheme`(`theme`: ThemeMode) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_theme(
+                    it,
+                    FfiConverterTypeThemeMode.lower(`theme`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    @Throws(MekhaException::class)
     public actual override fun `settings`(): ShopSettings {
         return FfiConverterTypeShopSettings.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
@@ -3920,6 +3959,18 @@ public actual open class Shop: Disposable, ShopInterface {
         return FfiConverterSequenceTypeTableView.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_tables(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    @Throws(MekhaException::class)
+    public actual override fun `theme`(): ThemeMode {
+        return FfiConverterTypeThemeMode.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_theme(
                     it,
                     uniffiRustCallStatus,
                 )
@@ -5374,6 +5425,24 @@ public object FfiConverterTypeTarget : FfiConverterRustBuffer<Target>{
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+public object FfiConverterTypeThemeMode: FfiConverterRustBuffer<ThemeMode> {
+    override fun read(buf: ByteBuffer): ThemeMode = try {
+        ThemeMode.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: ThemeMode): ULong = 4UL
+
+    override fun write(value: ThemeMode, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
     }
 }
 

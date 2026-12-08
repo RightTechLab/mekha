@@ -6,7 +6,7 @@ use mekha_core::money::Rate;
 use mekha_core::net::{LightningAddress, LnurlClient};
 use mekha_core::pricing::{PricingSettings, Vat};
 use mekha_core::promptpay::PromptPayId;
-use mekha_core::store::Store;
+use mekha_core::store::{Store, Theme};
 
 use crate::{MekhaError, SecretStore};
 
@@ -67,6 +67,33 @@ pub fn check_lightning_address(address: String) -> Result<LightningCheck, MekhaE
 pub struct PinSetup {
     pub owner: bool,
     pub cashier: bool,
+}
+
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThemeMode {
+    Dark,
+    Light,
+    System,
+}
+
+impl From<ThemeMode> for Theme {
+    fn from(t: ThemeMode) -> Self {
+        match t {
+            ThemeMode::Dark => Theme::Dark,
+            ThemeMode::Light => Theme::Light,
+            ThemeMode::System => Theme::System,
+        }
+    }
+}
+
+impl From<Theme> for ThemeMode {
+    fn from(t: Theme) -> Self {
+        match t {
+            Theme::Dark => ThemeMode::Dark,
+            Theme::Light => ThemeMode::Light,
+            Theme::System => ThemeMode::System,
+        }
+    }
 }
 
 /// The shop's data on this device: one SQLite file, plus secrets kept by the platform.
@@ -137,6 +164,17 @@ impl Shop {
         Ok(())
     }
 
+    pub fn theme(&self) -> Result<ThemeMode, MekhaError> {
+        let store = self.store.lock().unwrap();
+        Ok(store.theme()?.into())
+    }
+
+    pub fn set_theme(&self, theme: ThemeMode) -> Result<(), MekhaError> {
+        let store = self.store.lock().unwrap();
+        store.set_theme(theme.into())?;
+        Ok(())
+    }
+
     /// Removes a role's PIN. The owner's PIN cannot be removed, only changed.
     pub fn remove_pin(&self, role: Role) -> Result<(), MekhaError> {
         if role == Role::Owner {
@@ -170,5 +208,53 @@ impl Shop {
                 true
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+    use std::sync::{Arc, Mutex};
+
+    use super::*;
+
+    #[derive(Default)]
+    struct Secrets(Mutex<HashMap<String, String>>);
+
+    impl SecretStore for Secrets {
+        fn put(&self, key: String, value: String) {
+            self.0.lock().unwrap().insert(key, value);
+        }
+        fn get(&self, key: String) -> Option<String> {
+            self.0.lock().unwrap().get(&key).cloned()
+        }
+        fn remove(&self, key: String) {
+            self.0.lock().unwrap().remove(&key);
+        }
+    }
+
+    #[test]
+    fn theme_defaults_to_dark_and_persists() {
+        let path = std::env::temp_dir().join(format!("mekha-ffi-theme-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let secrets = Arc::new(Secrets::default());
+        let shop = Shop::open(path.to_string_lossy().into(), secrets.clone()).unwrap();
+        assert_eq!(shop.theme().unwrap(), ThemeMode::Dark);
+
+        shop.set_theme(ThemeMode::Light).unwrap();
+        assert_eq!(shop.theme().unwrap(), ThemeMode::Light);
+
+        // save_settings must preserve the chosen theme.
+        let s = shop.settings().unwrap();
+        shop.save_settings(s).unwrap();
+        assert_eq!(shop.theme().unwrap(), ThemeMode::Light);
+
+        shop.set_theme(ThemeMode::System).unwrap();
+        assert_eq!(shop.theme().unwrap(), ThemeMode::System);
+        drop(shop);
+
+        let reopened = Shop::open(path.to_string_lossy().into(), secrets).unwrap();
+        assert_eq!(reopened.theme().unwrap(), ThemeMode::System);
+        let _ = std::fs::remove_file(&path);
     }
 }

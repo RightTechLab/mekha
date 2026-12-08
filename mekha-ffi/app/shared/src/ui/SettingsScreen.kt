@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.mekha.app.LocalFiles
@@ -41,6 +43,7 @@ import com.mekha.ffi.MekhaException
 import com.mekha.ffi.Role
 import com.mekha.ffi.Shop
 import com.mekha.ffi.ShopSettings
+import com.mekha.ffi.ThemeMode
 import com.mekha.ffi.checkLightningAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -87,7 +90,7 @@ data class SettingsForm(
 }
 
 @Composable
-fun SettingsScreen(shop: Shop, onReset: () -> Unit) {
+fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, onReset: () -> Unit) {
     val files = LocalFiles.current
     var form by remember { mutableStateOf(SettingsForm.of(shop.settings())) }
     var saved by remember { mutableStateOf(form) }
@@ -126,6 +129,23 @@ fun SettingsScreen(shop: Shop, onReset: () -> Unit) {
         Group("ข้อมูลร้าน") {
             Field("ชื่อร้าน", form.shopName, Modifier.fillMaxWidth(), tag = "shop-name") { form = form.copy(shopName = it) }
             Field("เลขผู้เสียภาษี", form.taxId, Modifier.fillMaxWidth(), numeric = true, tag = "tax-id") { form = form.copy(taxId = it) }
+        }
+    }
+    val appearance: @Composable () -> Unit = {
+        Group("ธีม") {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(ThemeMode.DARK to "มืด", ThemeMode.LIGHT to "สว่าง", ThemeMode.SYSTEM to "ตามเครื่อง").forEach { (mode, label) ->
+                    Pill(label, theme == mode) {
+                        status = try {
+                            shop.setTheme(mode)
+                            onTheme(mode)
+                            true to "บันทึกแล้ว"
+                        } catch (e: MekhaException) {
+                            false to e.text
+                        }
+                    }
+                }
+            }
         }
     }
     val taxes: @Composable () -> Unit = {
@@ -192,9 +212,9 @@ fun SettingsScreen(shop: Shop, onReset: () -> Unit) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(start = if (phone) 16.dp else 24.dp, end = if (phone) 16.dp else 24.dp, bottom = 24.dp)) {
             val data: @Composable () -> Unit = { DataGroup(shop, files, say, onReset) }
             val danger: @Composable () -> Unit = { DangerGroup(shop, say, onReset) }
-            val columns = listOf(listOf(shopInfo, taxes), listOf(payments, users), listOf(tables, data, danger))
+            val columns = listOf(listOf(shopInfo, taxes), listOf(payments, users), listOf(appearance, tables, data, danger))
             if (maxWidth < PhoneWidth) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                columns.flatten().forEach { it() }
+                listOf(shopInfo, appearance, taxes, payments, users, tables, data, danger).forEach { it() }
             } else Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 columns.forEach { cards ->
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) { cards.forEach { it() } }
@@ -262,7 +282,7 @@ private fun Stepper(value: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
 
 @Composable
 private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, description, tint = MaterialTheme.colorScheme.onSurface)
     }
 }

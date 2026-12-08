@@ -1,8 +1,9 @@
 package com.mekha.app
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,6 +28,7 @@ import com.mekha.ffi.OldApp
 import com.mekha.ffi.Role
 import com.mekha.ffi.SecretStore
 import com.mekha.ffi.Shop
+import com.mekha.ffi.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -53,6 +55,12 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
     // Before the gate is chosen: a carried-over owner PIN means the till opens locked, not at a new PIN.
     val adoption = remember { runCatching { shop.adoptOldApp(oldApp()) } }
     var gate by remember { mutableStateOf(lockedGate(shop)) }
+    var theme by remember { mutableStateOf(shop.theme()) }
+    val dark = when (theme) {
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
     val moved = adoption.fold(
         onSuccess = { if (it?.ownerPin == true) "ย้ายข้อมูลจากแอปเดิมแล้ว ใช้ PIN เดิมได้เลย" else null },
         onFailure = { "ย้ายข้อมูลจากแอปเดิมไม่สำเร็จ ตั้ง PIN แล้วกู้คืนจากไฟล์สำรองที่ ตั้งค่า" },
@@ -62,7 +70,7 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
         runCatching { shop.autoBackup(AppDirs.backups) }
         withContext(Dispatchers.Default) { runCatching { shrinkOldPhotos(shop) } }
     }
-    CompositionLocalProvider(LocalFiles provides files) { MekhaTheme { DismissKeyboard(Modifier.fillMaxSize()) {
+    CompositionLocalProvider(LocalFiles provides files) { MekhaTheme(dark = dark) { DismissKeyboard(Modifier.fillMaxSize()) {
         when (val g = gate) {
             is Gate.CreateOwnerPin -> PinScreen(
                 shopName = shopName,
@@ -113,7 +121,7 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
                     Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
                     Tab.Menu -> if (owner) MenuScreen(shop) else OwnerOnly()
                     Tab.Overview -> if (owner) DashboardScreen(shop) else OwnerOnly()
-                    Tab.Settings -> if (owner) SettingsScreen(shop, onReset = { gate = lockedGate(shop) }) else OwnerOnly()
+                    Tab.Settings -> if (owner) SettingsScreen(shop, theme = theme, onTheme = { theme = it }, onReset = { theme = shop.theme(); gate = lockedGate(shop) }) else OwnerOnly()
                 }
             }
         }

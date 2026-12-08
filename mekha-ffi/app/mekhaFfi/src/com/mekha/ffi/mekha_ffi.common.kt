@@ -369,6 +369,9 @@ public interface ShopInterface {
     public fun `setSplit`(`orderId`: kotlin.String, `split`: Plan): BillView
     
     @Throws(MekhaException::class)
+    public fun `setTheme`(`theme`: ThemeMode)
+    
+    @Throws(MekhaException::class)
     public fun `settings`(): ShopSettings
     
     /**
@@ -379,6 +382,9 @@ public interface ShopInterface {
     
     @Throws(MekhaException::class)
     public fun `tables`(): List<TableView>
+    
+    @Throws(MekhaException::class)
+    public fun `theme`(): ThemeMode
     
     /**
      * Every payment of the period, of the given methods (all when empty), as CSV for Excel.
@@ -645,6 +651,9 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `setSplit`(`orderId`: kotlin.String, `split`: Plan): BillView
     
     @Throws(MekhaException::class)
+    public override fun `setTheme`(`theme`: ThemeMode)
+    
+    @Throws(MekhaException::class)
     public override fun `settings`(): ShopSettings
     
     /**
@@ -655,6 +664,9 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `tables`(): List<TableView>
+    
+    @Throws(MekhaException::class)
+    public override fun `theme`(): ThemeMode
     
     /**
      * Every payment of the period, of the given methods (all when empty), as CSV for Excel.
@@ -1383,6 +1395,21 @@ public sealed class Target {
     ) : Target() {
     }
     
+}
+
+
+
+
+
+
+
+
+public enum class ThemeMode {
+    
+    DARK,
+    LIGHT,
+    SYSTEM;
+    public companion object
 }
 
 

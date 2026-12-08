@@ -267,11 +267,15 @@ void uniffi_mekha_ffi_fn_method_shop_set_pin(void * ptr, RustBuffer role, RustBu
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_set_split(void * ptr, RustBuffer orderId, RustBuffer split, UniffiRustCallStatus *_Nonnull out_status
 );
+void uniffi_mekha_ffi_fn_method_shop_set_theme(void * ptr, RustBuffer theme, UniffiRustCallStatus *_Nonnull out_status
+);
 RustBuffer uniffi_mekha_ffi_fn_method_shop_settings(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_start_checkout(void * ptr, RustBuffer orderId, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_tables(void * ptr, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_method_shop_theme(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_transactions_csv(void * ptr, RustBuffer period, RustBuffer methods, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -570,6 +574,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_set_pin(void
 int16_t uniffi_mekha_ffi_checksum_method_shop_set_split(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_method_shop_set_theme(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_method_shop_settings(void
     
 );
@@ -577,6 +584,9 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_start_checkout(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_tables(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_method_shop_theme(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_transactions_csv(void

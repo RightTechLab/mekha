@@ -21,7 +21,7 @@ pub use migrate::CURRENT as SCHEMA_VERSION;
 pub use receipt::Receipt;
 pub use reports::{DailyRevenue, HourlyRevenue, MethodTotal, Summary, TopItem};
 pub use sales::TransactionFilter;
-pub use settings::Settings;
+pub use settings::{Settings, Theme};
 
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {

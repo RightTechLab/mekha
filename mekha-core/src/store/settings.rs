@@ -4,6 +4,33 @@ use super::{Result, Store, StoreError};
 use crate::money::Rate;
 use crate::pricing::{PricingSettings, Vat};
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Theme {
+    #[default]
+    Dark,
+    Light,
+    System,
+}
+
+impl Theme {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Theme::Dark => "dark",
+            Theme::Light => "light",
+            Theme::System => "system",
+        }
+    }
+
+    pub fn parse(v: Option<&str>) -> Self {
+        match v {
+            Some("light") => Theme::Light,
+            Some("system") => Theme::System,
+            Some("dark") => Theme::Dark,
+            _ => Theme::Dark,
+        }
+    }
+}
+
 /// The shop's settings, typed. They live as text in the `settings` key/value table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
@@ -18,6 +45,7 @@ pub struct Settings {
     pub promptpay_id: Option<String>,
     /// `name@domain`. Not secret either.
     pub lightning_address: Option<String>,
+    pub theme: Theme,
 }
 
 impl Store {
@@ -38,7 +66,16 @@ impl Store {
             tax_id: self.setting("tax_id")?,
             promptpay_id: self.setting("promptpay_id")?,
             lightning_address: self.setting("ln_address")?,
+            theme: self.theme()?,
         })
+    }
+
+    pub fn theme(&self) -> Result<Theme> {
+        Ok(Theme::parse(self.setting("color_scheme")?.as_deref()))
+    }
+
+    pub fn set_theme(&self, theme: Theme) -> Result<()> {
+        self.set_setting("color_scheme", theme.as_str())
     }
 
     pub fn save_settings(&self, s: &Settings) -> Result<()> {
@@ -52,6 +89,7 @@ impl Store {
         self.set_setting("service_charge_rate", &percent(s.pricing.service_charge))?;
         self.set_setting("tables_enabled", if s.tables_enabled { "1" } else { "0" })?;
         self.set_setting("pin_enabled", if s.pin_enabled { "1" } else { "0" })?;
+        self.set_setting("color_scheme", s.theme.as_str())?;
         if let Some(at) = &s.last_backup_at {
             self.set_setting("last_backup_at", at)?;
         }
@@ -111,6 +149,8 @@ mod tests {
         let s = store.settings().unwrap();
         assert_eq!(s.shop_name, "Mekha");
         assert_eq!(s.pricing, PricingSettings { service_charge: Rate(0), vat: Vat::Included(Rate(700)) });
+        assert_eq!(s.theme, Theme::Dark);
+        assert_eq!(store.theme().unwrap(), Theme::Dark);
     }
 
     #[test]
@@ -125,10 +165,17 @@ mod tests {
             tax_id: Some("0105561234567".into()),
             promptpay_id: Some("0812345678".into()),
             lightning_address: Some("kritta@walletofsatoshi.com".into()),
+            theme: Theme::Light,
         };
         store.save_settings(&s).unwrap();
         assert_eq!(store.settings().unwrap(), s);
         assert_eq!(store.setting("service_charge_rate").unwrap().as_deref(), Some("7.5"));
+        assert_eq!(store.setting("color_scheme").unwrap().as_deref(), Some("light"));
+
+        store.set_theme(Theme::System).unwrap();
+        assert_eq!(store.theme().unwrap(), Theme::System);
+        assert_eq!(store.settings().unwrap().theme, Theme::System);
+        assert_eq!(store.setting("color_scheme").unwrap().as_deref(), Some("system"));
     }
 
     #[test]
