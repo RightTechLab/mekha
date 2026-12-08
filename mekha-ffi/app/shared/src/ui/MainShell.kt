@@ -33,6 +33,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -124,7 +125,7 @@ private fun NavItem(tab: Tab, current: Boolean, modifier: Modifier = Modifier.wi
 /** Who is signed in. Tapping it locks the till. */
 @Composable
 internal fun Avatar(role: Role, onLock: () -> Unit) {
-    Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable(onClick = onLock), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable(onClick = onLock), contentAlignment = Alignment.Center) {
         Text(if (role == Role.OWNER) "จ" else "ค", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }

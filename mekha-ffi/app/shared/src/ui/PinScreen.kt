@@ -32,6 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -158,6 +159,7 @@ private fun RoleSwitch(roles: List<Role>, role: Role, onRole: (Role) -> Unit) {
             val selected = r == role
             Box(
                 Modifier.height(48.dp)
+                    .clip(CircleShape)
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
                     .clickable { onRole(r) }
                     .padding(horizontal = 24.dp),
@@ -183,11 +185,11 @@ private fun Keypad(fit: Float, press: (String) -> Unit) {
                 row.forEach { key ->
                     when (key) {
                         "" -> Spacer(Modifier.size(keySize))
-                        "⌫" -> Box(Modifier.size(keySize).clickable { press(key) }, contentAlignment = Alignment.Center) {
+                        "⌫" -> Box(Modifier.size(keySize).clip(CircleShape).clickable { press(key) }, contentAlignment = Alignment.Center) {
                             Icon(MekhaIcons.backspace, "ลบ", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(28.dp))
                         }
                         else -> Box(
-                            Modifier.size(keySize).border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape).clickable { press(key) },
+                            Modifier.size(keySize).clip(CircleShape).border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape).clickable { press(key) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(key, fontFamily = DisplayFamily(), fontWeight = FontWeight.Medium, fontSize = 36.sp, color = MaterialTheme.colorScheme.onSurface)

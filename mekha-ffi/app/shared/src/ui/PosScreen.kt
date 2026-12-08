@@ -219,7 +219,7 @@ internal fun Segmented(items: List<Pair<androidx.compose.ui.graphics.vector.Imag
         items.forEachIndexed { i, (icon, label) ->
             val on = i == selected
             Row(
-                (if (fill) Modifier.weight(1f) else Modifier).height(48.dp).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, CircleShape).clickable { onSelect(i) }.padding(horizontal = 24.dp),
+                (if (fill) Modifier.weight(1f) else Modifier).height(48.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, CircleShape).clickable { onSelect(i) }.padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
@@ -298,7 +298,7 @@ private fun MenuGrid(t: Till, columns: GridCells) {
     val q = t.query
     if (q != null) Row(verticalAlignment = Alignment.CenterVertically) {
         Field("ค้นหาเมนู", q, Modifier.weight(1f), tag = "search-field") { t.query = it }
-        Box(Modifier.padding(start = 8.dp).size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable { t.query = null }.testTag("search-close"), contentAlignment = Alignment.Center) {
+        Box(Modifier.padding(start = 8.dp).size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable { t.query = null }.testTag("search-close"), contentAlignment = Alignment.Center) {
             Icon(MekhaIcons.x, "ปิดการค้นหา", tint = MaterialTheme.colorScheme.onSurface)
         }
     } else Row(verticalAlignment = Alignment.CenterVertically) {
@@ -306,7 +306,7 @@ private fun MenuGrid(t: Till, columns: GridCells) {
             Pill("ทั้งหมด", t.category == null) { t.category = null }
             t.categories.forEach { c -> Pill(c, t.category == c) { t.category = c } }
         }
-        Box(Modifier.padding(start = 8.dp).size(44.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape).clickable { t.query = "" }.testTag("search"), contentAlignment = Alignment.Center) {
+        Box(Modifier.padding(start = 8.dp).size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape).clickable { t.query = "" }.testTag("search"), contentAlignment = Alignment.Center) {
             Icon(MekhaIcons.search, "ค้นหาเมนู", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -439,7 +439,7 @@ private fun CartRow(line: CartLineView, expanded: Boolean, onTap: () -> Unit, on
 
 @Composable
 internal fun StepCircle(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, description, tint = MaterialTheme.colorScheme.onSurface)
     }
 }
