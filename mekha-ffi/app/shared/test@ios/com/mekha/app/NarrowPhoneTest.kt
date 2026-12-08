@@ -8,15 +8,21 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import com.mekha.ffi.MenuItem
+import com.mekha.ffi.OptionChoice
+import com.mekha.ffi.OptionGroup
 import com.mekha.ffi.Period
 import com.mekha.ffi.Plan
 import com.mekha.ffi.Role
@@ -46,7 +52,7 @@ class NarrowPhoneTest {
     /** Nodes past the screen edge, texts squeezed to nothing, short labels that wrap, and buttons under 40dp high
      *  (the tests run at 2x). What a scrolling row or column holds may run past.
      *  (TextLayoutResult.hasVisualOverflow is true for most Thai lines, whose marks rise above the line box.) */
-    private fun overflow(n: SemanticsNode, screen: Float, out: MutableList<String>, height: Float = Float.MAX_VALUE) {
+    private fun overflow(n: SemanticsNode, screen: Float, out: MutableList<String>, height: Float = Float.MAX_VALUE, checkTruncated: Boolean = false) {
         val x = n.positionInWindow.x
         val y = n.positionInWindow.y
         if (x < -1f || x + n.size.width > screen + 1f) out += "${label(n)} spans ${x.toInt()}..${(x + n.size.width).toInt()} of ${screen.toInt()}px"
@@ -55,11 +61,14 @@ class NarrowPhoneTest {
         val layouts = mutableListOf<TextLayoutResult>()
         n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
         layouts.firstOrNull()?.let { t ->
+            val editable = n.config.getOrNull(SemanticsProperties.EditableText) != null
+            val trimmed = t.layoutInput.text.trimEnd().length
             if (n.size.width < 1 || n.size.height < 1) out += "${label(n)} is squeezed to nothing"
             else if (t.size.height > n.size.height + 1) out += "${label(n)} is cut to ${n.size.height} of ${t.size.height}px high"
+            else if (checkTruncated && !editable && t.lineCount == 1 && t.getLineEnd(0, visibleEnd = true) < trimmed) out += "${label(n)} is truncated to ${t.getLineEnd(0, visibleEnd = true)} of $trimmed chars"
             else if (t.lineCount > 1 && t.layoutInput.text.length <= 20) out += "${label(n)} wraps to ${t.lineCount} lines"
         }
-        if (n.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) == null && n.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) == null) n.children.forEach { overflow(it, screen, out, height) }
+        if (n.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) == null && n.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) == null) n.children.forEach { overflow(it, screen, out, height, checkTruncated) }
     }
 
     private fun ComposeUiTest.step(prefix: String, screen: Float, name: String, action: ComposeUiTest.() -> Unit) {
@@ -121,6 +130,111 @@ class NarrowPhoneTest {
         saveScreenshot(onAllNodes(isRoot())[0].captureToImage(), "keypad-${widthPt}x$heightPt.png")
         assertTrue(found.isEmpty(), "keypad at ${widthPt}x${heightPt}pt:\n" + found.distinct().joinToString("\n"))
         kotlin.test.assertEquals(12500L, shop.cart(null).subtotalSatang, "the typed amount reached the cart")
+    }
+
+    /** Setting up and choosing menu options at phone safe-area sizes and tablet size. */
+    @Test
+    fun menuOptionsAt390x763pt() = menuOptions(390, 763)
+
+    @Test
+    fun menuOptionsAt375x647pt() = menuOptions(375, 647)
+
+    @Test
+    fun menuOptionsOnTablet() = menuOptions(1024, 768)
+
+    private fun menuOptions(widthPt: Int, heightPt: Int) = runSkikoComposeUiTest(size = Size(widthPt * 2f, heightPt * 2f), density = Density(2f)) {
+        val screenW = widthPt * 2f
+        val screenH = heightPt * 2f
+        val prefix = "opt-${widthPt}x$heightPt"
+        val dir = "${platformDataDir()}/narrow-opt-${Random.nextLong()}".also { makeDir(it) }
+        AppDirs.data = dir
+        val secrets = MemorySecrets()
+        val shop = Shop.open("$dir/mekha.db", secrets)
+        shop.setPin(Role.OWNER, "123456")
+        shop.saveMenu(
+            MenuItem("latte", "ลาเต้เย็น", 7000, "กาแฟ", null, true, 0),
+            listOf(
+                OptionGroup(
+                    "g1", "ความหวาน", required = true, multiple = false,
+                    items = listOf(
+                        OptionChoice("c1", "หวานน้อย", 0),
+                        OptionChoice("c2", "หวานปกติ", 0),
+                        OptionChoice("c3", "หวานมาก", 500),
+                        OptionChoice("c4", "ไม่หวานเลย", 0),
+                        OptionChoice("c5", "เพิ่มช็อต", 1500),
+                    ),
+                ),
+            ),
+        )
+        listOf("ชา", "ขนมปัง", "เค้ก", "อาหารจานเดียว").forEachIndexed { idx, c ->
+            shop.saveMenu(MenuItem("m-$idx", "เมนู $c", 5000, c, null, true, idx.toLong()), emptyList())
+        }
+
+        val issues = mutableListOf<String>()
+        fun checkTop(tag: String) {
+            waitForIdle()
+            val roots = onAllNodes(isRoot(), useUnmergedTree = true)
+            val nodes = roots.fetchSemanticsNodes()
+            val top = nodes.last()
+            val found = mutableListOf<String>()
+            overflow(top, screenW, found, screenH, checkTruncated = true)
+            issues += found.distinct().map { "$tag: $it" }
+            saveScreenshot(roots[nodes.size - 1].captureToImage(), "$prefix-$tag.png")
+        }
+
+        setContent { App(secrets, FakeFiles()) }
+        "123456".forEach { onNodeWithText(it.toString()).performClick() }
+        waitForIdle()
+
+        // 1. Choosing options on POS must fit without crushing labels or the add button.
+        onNodeWithTag("menu-ลาเต้เย็น").performClick()
+        checkTop("1-add-to-cart")
+        listOf("หวานน้อย", "หวานปกติ", "หวานมาก", "ไม่หวานเลย", "เพิ่มช็อต").forEach { choice ->
+            val node = onNodeWithText(choice, useUnmergedTree = true).fetchSemanticsNode()
+            val found = mutableListOf<String>()
+            overflow(node, screenW, found, screenH, checkTruncated = true)
+            issues += found.distinct().map { "1-add-to-cart: $it" }
+        }
+        runCatching {
+            onNodeWithText("เพิ่มช็อต").performScrollTo().performClick()
+            onNodeWithTag("add-to-cart").performClick()
+            waitForIdle()
+            if (shop.cart(null).subtotalSatang != 8500L) issues += "1-add-to-cart: cart subtotal was ${shop.cart(null).subtotalSatang}, expected 8500"
+        }.onFailure { issues += "1-add-to-cart: ${it.message?.lineSequence()?.firstOrNull()}" }
+
+        // 2. Editing a menu with 5 categories and a 5-choice option group must fit and save.
+        onAllNodesWithText("เมนู")[0].performClick()
+        waitForIdle()
+        onNodeWithText("ลาเต้เย็น").performClick()
+        waitForIdle()
+        if (widthPt < 840) checkTop("2-menu-form")
+        val formCat = onAllNodesWithText("อาหารจานเดียว", useUnmergedTree = true).fetchSemanticsNodes().last()
+        if (formCat.size.width < 1 || formCat.size.height < 1) issues += "2-menu-form: อาหารจานเดียว is squeezed to nothing"
+        runCatching {
+            val all = onAllNodesWithText("อาหารจานเดียว")
+            all[all.fetchSemanticsNodes().size - 1].performScrollTo()
+        }.onFailure { issues += "2-menu-form: อาหารจานเดียว cannot scroll into view" }
+
+        onNodeWithText("ความหวาน").performScrollTo().performClick()
+        checkTop("3-group-dialog-5")
+
+        runCatching {
+            onNodeWithText("เพิ่มตัวเลือก").performScrollTo().performClick()
+            onNodeWithTag("choice-name-5").performScrollTo().performTextInput("นมโอ๊ต")
+            onNodeWithTag("choice-price-5").performScrollTo().performTextInput("20")
+            checkTop("4-group-dialog-6")
+            onAllNodesWithContentDescription("ลบตัวเลือก")[0].performScrollTo().performClick()
+            onNodeWithText("ตกลง").performClick()
+            waitForIdle()
+            onNodeWithText("บันทึก").performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithText("บันทึกแล้ว").assertExists()
+            val saved = shop.menuOptions("latte").single().items.map { it.name to it.priceDeltaSatang }
+            val expected = listOf("หวานปกติ" to 0L, "หวานมาก" to 500L, "ไม่หวานเลย" to 0L, "เพิ่มช็อต" to 1500L, "นมโอ๊ต" to 2000L)
+            if (saved != expected) issues += "4-group-dialog-6: saved $saved, expected $expected"
+        }.onFailure { issues += "4-group-dialog-6: ${it.message?.lineSequence()?.firstOrNull()}" }
+
+        assertTrue(issues.isEmpty(), "menu options at ${widthPt}x${heightPt}pt:\n" + issues.joinToString("\n"))
     }
 
     @Test
