@@ -1,5 +1,6 @@
 package com.mekha.app
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
@@ -9,8 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.mekha.app.ui.CheckoutScreen
 import com.mekha.app.ui.DashboardScreen
+import com.mekha.app.ui.DismissKeyboard
 import com.mekha.app.ui.MainShell
 import com.mekha.app.ui.PosScreen
 import com.mekha.app.ui.MenuScreen
@@ -59,7 +62,7 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
         runCatching { shop.autoBackup(AppDirs.backups) }
         withContext(Dispatchers.Default) { runCatching { shrinkOldPhotos(shop) } }
     }
-    CompositionLocalProvider(LocalFiles provides files) { MekhaTheme {
+    CompositionLocalProvider(LocalFiles provides files) { MekhaTheme { DismissKeyboard(Modifier.fillMaxSize()) {
         when (val g = gate) {
             is Gate.CreateOwnerPin -> PinScreen(
                 shopName = shopName,
@@ -114,6 +117,7 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
                 }
             }
         }
+    }
     }
     }
 }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -38,10 +39,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.key
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.mekha.app.shrinkPhoto
 import com.mekha.app.photoUrl
 import com.mekha.app.LocalFiles
@@ -53,11 +58,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.Category
 import com.mekha.ffi.MekhaException
@@ -374,7 +378,7 @@ private fun GroupDialog(group: OptionGroup, onDismiss: () -> Unit, onDelete: () 
     var multiple by remember { mutableStateOf(group.multiple) }
     var items by remember { mutableStateOf(group.items.map { Triple(it.id, it.name, if (it.priceDeltaSatang == 0L) "" else (it.priceDeltaSatang / 100.0).toString().removeSuffix(".0")) }) }
     var error by remember { mutableStateOf<String?>(null) }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(
             Modifier.dialog(520.dp).windowInsetsPadding(SafeArea).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -425,7 +429,7 @@ private fun GroupDialog(group: OptionGroup, onDismiss: () -> Unit, onDelete: () 
 @Composable
 fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var name by remember { mutableStateOf("") }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(
             Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -439,7 +443,7 @@ fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (Str
 
 @Composable
 fun ConfirmDialog(title: String, body: String, action: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(
             Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -508,11 +512,24 @@ fun Field(label: String, value: String, modifier: Modifier, prefix: String? = nu
         given = value
         if (value != field.text) field = TextFieldValue(value, TextRange(value.length))
     }
+    val touch = LocalFieldTouch.current
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (!inlineLabel) Label(label)
         Row(
             Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(12.dp))
-                .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp),
+                .border(1.5.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                .pointerInput(touch) {
+                    if (touch == null) return@pointerInput
+                    awaitPointerEventScope {
+                        while (true) {
+                            val e = awaitPointerEvent(PointerEventPass.Initial)
+                            if (e.changes.any { it.changedToDownIgnoreConsumed() }) touch.inField = true
+                        }
+                    }
+                }
+                .padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (prefix != null) Text("$prefix ", style = MaterialTheme.typography.bodyLarge, color = Mekha.colors.inkFaint)
@@ -528,7 +545,11 @@ fun Field(label: String, value: String, modifier: Modifier, prefix: String? = nu
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.merge(TextStyle(color = MaterialTheme.colorScheme.onSurface)),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                keyboardOptions = if (secret) KeyboardOptions(keyboardType = KeyboardType.NumberPassword) else if (numeric) KeyboardOptions(keyboardType = KeyboardType.Decimal) else KeyboardOptions.Default,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = if (secret) KeyboardType.NumberPassword else if (numeric) KeyboardType.Decimal else KeyboardType.Text,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { focus.clearFocus(); keyboard?.hide() }),
                 visualTransformation = if (secret) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
                 decorationBox = { input ->
                     Box {

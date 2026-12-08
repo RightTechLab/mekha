@@ -54,8 +54,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.LocalFiles
 import com.mekha.app.Paper
 import com.mekha.app.ui.theme.DisplayFamily
@@ -724,7 +722,7 @@ fun Qr(text: String, modifier: Modifier) {
 private fun DiscountDialog(current: DiscountInput?, onDismiss: () -> Unit, onSave: (DiscountInput?) -> Unit) {
     var percent by remember { mutableStateOf(current?.percent ?: true) }
     var text by remember { mutableStateOf(current?.let { if (it.percent) bpToPercent(it.value.toUInt()) else (it.value / 100.0).toString().removeSuffix(".0") } ?: "") }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("ส่วนลด", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

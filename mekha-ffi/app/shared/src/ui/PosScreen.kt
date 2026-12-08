@@ -50,11 +50,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.graphicsLayer
 import com.mekha.ffi.BillView
-import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.ui.theme.DisplayFamily
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.CartLineView
@@ -198,7 +196,7 @@ private fun CartBar(t: Till, onOpen: () -> Unit, onListBills: () -> Unit, onPay:
 /** A sheet that rises from the bottom and covers most of a phone screen. */
 @Composable
 internal fun Sheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(SafeArea.only(WindowInsetsSides.Top))) {
             Box(Modifier.fillMaxWidth().height(56.dp).clickable(onClick = onDismiss).testTag("close-sheet"))
             Column(
@@ -395,7 +393,7 @@ private fun CartPanel(t: Till, modifier: Modifier, onPickTable: () -> Unit, onLi
 /** Bills whose payment started and did not finish, so the cashier can collect the rest. */
 @Composable
 private fun OpenBills(bills: List<BillView>, onDismiss: () -> Unit, onResume: (String) -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(Modifier.dialog(480.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("บิลค้างจ่าย", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -448,7 +446,7 @@ internal fun StepCircle(icon: androidx.compose.ui.graphics.vector.ImageVector, d
 
 @Composable
 private fun TablePicker(t: Till, onDismiss: () -> Unit, onResume: (String) -> Unit) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("เลือกโต๊ะ", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -475,7 +473,7 @@ private fun AddToCart(menu: MenuItem, groups: List<OptionGroup>, error: String?,
     var note by remember { mutableStateOf("") }
     val delta = groups.flatMap { g -> g.items.filter { it.id in chosen.getValue(g.id) } }.sumOf { it.priceDeltaSatang }
     val ready = groups.none { it.required && chosen.getValue(it.id).isEmpty() }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         BoxWithConstraints(Modifier.dialog(720.dp).windowInsetsPadding(SafeArea)) {
             val narrow = maxWidth < 520.dp
             val cols = when { maxWidth < 460.dp -> 1; maxWidth < 620.dp -> 2; else -> 3 }

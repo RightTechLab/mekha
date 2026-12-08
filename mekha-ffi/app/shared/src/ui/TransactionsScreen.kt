@@ -40,8 +40,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.LocalFiles
 import com.mekha.app.Paper
 import com.mekha.app.ui.theme.Mekha
@@ -348,7 +346,7 @@ private fun VoidDialog(r: HistoryRow, needsPin: Boolean, onDismiss: () -> Unit, 
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     val ready = reason != null && (reason != "อื่นๆ" || detail.isNotBlank()) && (!needsPin || pin.length == 6)
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(Modifier.dialog(600.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(20.dp).testTag("void-dialog"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(48.dp).background(Mekha.colors.errorSoft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icon(MekhaIcons.ban, null, tint = Mekha.colors.error) }

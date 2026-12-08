@@ -28,11 +28,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.Role
 
@@ -132,3 +144,53 @@ val PhoneWidth = 840.dp
 /** A dialog as wide as `max`, or the screen less a margin when the screen is narrower. */
 fun Modifier.dialog(max: androidx.compose.ui.unit.Dp): Modifier =
     padding(horizontal = 12.dp).widthIn(max = max).fillMaxWidth()
+
+class FieldTouch { var inField = false }
+
+val LocalFieldTouch = compositionLocalOf<FieldTouch?> { null }
+
+/** Clears focus and hides the software keyboard on any tap outside a Field, without blocking taps or scrolls. */
+@Composable
+fun DismissKeyboard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val touch = remember { FieldTouch() }
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    CompositionLocalProvider(LocalFieldTouch provides touch) {
+        Box(
+            modifier.pointerInput(focus, keyboard) {
+                val slop = viewConfiguration.touchSlop
+                awaitPointerEventScope {
+                    var down: Offset? = null
+                    var moved = false
+                    while (true) {
+                        val init = awaitPointerEvent(PointerEventPass.Initial)
+                        val first = init.changes.firstOrNull()
+                        if (first != null && first.changedToDownIgnoreConsumed()) {
+                            touch.inField = false
+                            down = first.position
+                            moved = false
+                        } else if (first != null && down != null && (first.position - down).getDistance() > slop) {
+                            moved = true
+                        }
+                        val fin = awaitPointerEvent(PointerEventPass.Final)
+                        if (fin.changes.all { !it.pressed }) {
+                            if (down != null && !moved && !touch.inField && fin.changes.any { it.changedToUpIgnoreConsumed() }) {
+                                focus.clearFocus()
+                                keyboard?.hide()
+                            }
+                            down = null
+                        }
+                    }
+                }
+            },
+        ) { content() }
+    }
+}
+
+/** A dialog window with its own keyboard-dismiss host, because Compose Dialog creates a separate focus tree. */
+@Composable
+fun AppDialog(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        DismissKeyboard { content() }
+    }
+}

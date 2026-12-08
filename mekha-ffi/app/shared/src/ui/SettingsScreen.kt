@@ -35,8 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.LocalFiles
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.MekhaException
@@ -274,7 +272,7 @@ private fun PinDialog(title: String, onDismiss: () -> Unit, onSave: (String) -> 
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     val valid = first.length == 6 && first.all { it.isDigit() }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    AppDialog(onDismiss) {
         Column(
             Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
