@@ -314,55 +314,57 @@ private fun MenuRows(m: MenuManager, compact: Boolean) {
 @Composable
 private fun Form(d: MenuDraft, m: MenuManager, onEditGroup: (OptionGroup) -> Unit, onDelete: () -> Unit) {
     val files = LocalFiles.current
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            MenuPhoto(d.imagePath, Modifier.size(132.dp, 100.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest), 48.dp, "form-photo")
-            Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextAction(MekhaIcons.image, if (d.imagePath == null) "เลือกรูป" else "เปลี่ยนรูป", modifier = Modifier.testTag("pick-photo")) {
-                    files.pickPhoto { bytes ->
-                        if (bytes == null) return@pickPhoto
-                        val jpeg = shrinkPhoto(bytes)
-                        if (jpeg == null) m.message = "เปิดรูปนี้ไม่ได้ ลองรูปอื่น"
-                        else m.draft = m.draft?.copy(imagePath = photoUrl(jpeg))
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                MenuPhoto(d.imagePath, Modifier.size(132.dp, 100.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest), 48.dp, "form-photo")
+                Column(Modifier.padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextAction(MekhaIcons.image, if (d.imagePath == null) "เลือกรูป" else "เปลี่ยนรูป", modifier = Modifier.testTag("pick-photo")) {
+                        files.pickPhoto { bytes ->
+                            if (bytes == null) return@pickPhoto
+                            val jpeg = shrinkPhoto(bytes)
+                            if (jpeg == null) m.message = "เปิดรูปนี้ไม่ได้ ลองรูปอื่น"
+                            else m.draft = m.draft?.copy(imagePath = photoUrl(jpeg))
+                        }
                     }
+                    if (d.imagePath != null) TextAction(MekhaIcons.trash, "ลบรูป", tint = Mekha.colors.error, modifier = Modifier.testTag("remove-photo")) { m.draft = d.copy(imagePath = null) }
                 }
-                if (d.imagePath != null) TextAction(MekhaIcons.trash, "ลบรูป", tint = Mekha.colors.error, modifier = Modifier.testTag("remove-photo")) { m.draft = d.copy(imagePath = null) }
             }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Field("ชื่อเมนู", d.name, Modifier.weight(1f), tag = "menu-name") { m.draft = d.copy(name = it) }
-            Field("ราคา", d.price, Modifier.width(130.dp), prefix = "฿", numeric = true, tag = "menu-price") { m.draft = d.copy(price = it) }
-        }
-        Label("หมวด")
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            m.categories.forEach { c -> Pill(c.name, c.name == d.category) { m.draft = d.copy(category = c.name) } }
-        }
-        Label("กลุ่มตัวเลือก")
-        d.groups.forEach { g ->
-            Column(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)).clickable { onEditGroup(g) }.padding(16.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(g.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Field("ชื่อเมนู", d.name, Modifier.weight(1f), tag = "menu-name") { m.draft = d.copy(name = it) }
+                Field("ราคา", d.price, Modifier.width(130.dp), prefix = "฿", numeric = true, tag = "menu-price") { m.draft = d.copy(price = it) }
+            }
+            Label("หมวด")
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                m.categories.forEach { c -> Pill(c.name, c.name == d.category) { m.draft = d.copy(category = c.name) } }
+            }
+            Label("กลุ่มตัวเลือก")
+            d.groups.forEach { g ->
+                Column(
+                    Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)).clickable { onEditGroup(g) }.padding(16.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(g.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(
+                            "  " + (if (g.required) "บังคับ" else "ไม่บังคับ") + " · " + (if (g.multiple) "หลายข้อ" else "เลือก 1"),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (g.required) Mekha.colors.primaryText else Mekha.colors.inkFaint,
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Icon(MekhaIcons.edit, "แก้กลุ่ม ${g.name}", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     Text(
-                        "  " + (if (g.required) "บังคับ" else "ไม่บังคับ") + " · " + (if (g.multiple) "หลายข้อ" else "เลือก 1"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (g.required) Mekha.colors.primaryText else Mekha.colors.inkFaint,
+                        g.items.joinToString(" · ") { it.name + if (it.priceDeltaSatang > 0) " +${baht(it.priceDeltaSatang)}" else "" },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.weight(1f))
-                    Icon(MekhaIcons.edit, "แก้กลุ่ม ${g.name}", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(
-                    g.items.joinToString(" · ") { it.name + if (it.priceDeltaSatang > 0) " +${baht(it.priceDeltaSatang)}" else "" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
+            TextAction(MekhaIcons.plus, "เพิ่มกลุ่มตัวเลือก") { onEditGroup(OptionGroup(newId(), "", required = false, multiple = false, items = emptyList())) }
         }
-        TextAction(MekhaIcons.plus, "เพิ่มกลุ่มตัวเลือก") { onEditGroup(OptionGroup(newId(), "", required = false, multiple = false, items = emptyList())) }
         m.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (it == "บันทึกแล้ว") Mekha.colors.success else Mekha.colors.error) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(56.dp).clickable(onClick = onDelete), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(56.dp).clip(CircleShape).clickable(onClick = onDelete), contentAlignment = Alignment.Center) {
                 Icon(MekhaIcons.trash, "ลบเมนู", tint = Mekha.colors.error)
             }
             Spacer(Modifier.weight(1f))

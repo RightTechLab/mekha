@@ -226,7 +226,10 @@ class NarrowPhoneTest {
             onAllNodesWithContentDescription("ลบตัวเลือก")[0].performScrollTo().performClick()
             onNodeWithText("ตกลง").performClick()
             waitForIdle()
-            onNodeWithText("บันทึก").performScrollTo().performClick()
+            val saveNode = onNodeWithText("บันทึก").fetchSemanticsNode()
+            val saveBottom = saveNode.positionInWindow.y + saveNode.size.height
+            if (saveBottom > screenH + 1f) issues += "4-group-dialog-6: บันทึก pushed below viewport (${saveBottom.toInt()} > ${screenH.toInt()})"
+            onNodeWithText("บันทึก").performClick()
             waitForIdle()
             onNodeWithText("บันทึกแล้ว").assertExists()
             val saved = shop.menuOptions("latte").single().items.map { it.name to it.priceDeltaSatang }
