@@ -7,11 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -120,7 +123,7 @@ fun DashboardScreen(shop: Shop) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 title(true)
                 filters()
-                Row(Modifier.fillMaxWidth().height(112.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 112.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Sales(d, days, Modifier.weight(1f), phone = true)
                     Average(d, days, Modifier.weight(1f), phone = true)
                 }
@@ -152,11 +155,18 @@ private fun currentLabel(d: Dashboard): String {
 }
 
 @Composable
-private fun Card(title: String, aside: String, modifier: Modifier, content: @Composable () -> Unit) {
-    Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth()) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint, maxLines = 1)
-            Text(aside, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint, maxLines = 1)
+private fun Card(title: String, aside: String, modifier: Modifier, stackHeader: Boolean = false, content: @Composable () -> Unit) {
+    Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (stackHeader && aside.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint, maxLines = 1, softWrap = false)
+                Text(aside, style = MaterialTheme.typography.labelSmall, color = Mekha.colors.inkFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(title, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(aside, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint, maxLines = 1, softWrap = false)
+            }
         }
         content()
     }
@@ -179,7 +189,7 @@ private fun Delta(now: Long, before: Totals?, pick: (Totals) -> Long, days: Int,
 
 @Composable
 private fun Sales(d: Dashboard, days: Int, modifier: Modifier, phone: Boolean) {
-    Card("ยอดขาย", if (d.from == d.to) shortDate(d.to) else "${shortDate(d.from)} ถึง ${shortDate(d.to)}", modifier.fillMaxHeight()) {
+    Card("ยอดขาย", if (d.from == d.to) shortDate(d.to) else "${shortDate(d.from)} ถึง ${shortDate(d.to)}", modifier.fillMaxHeight(), stackHeader = phone && d.from != d.to) {
         Figure(baht(d.now.netSatang), "sales-net", phone)
         Delta(d.now.netSatang, d.before, { it.netSatang }, days, "sales-delta")
     }
@@ -201,13 +211,13 @@ private fun Shares(d: Dashboard, modifier: Modifier) {
             if (total == 0L) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(6.dp)))
             d.byMethod.filter { it.satang > 0 }.forEach { m -> Box(Modifier.weight(m.satang.toFloat()).fillMaxHeight().background(methodTint(m.method), RoundedCornerShape(6.dp))) }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             d.byMethod.forEach { m ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("share-${m.method}")) {
                     Box(Modifier.size(8.dp).background(methodTint(m.method), RoundedCornerShape(2.dp)))
-                    Text(" ${methodName(m.method)} ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(baht(m.satang), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                    Text(" ${if (total == 0L) 0 else m.satang * 100 / total}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(" ${methodName(m.method)} ", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                    Text(baht(m.satang), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+                    Text(" ${if (total == 0L) 0 else m.satang * 100 / total}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                 }
             }
         }

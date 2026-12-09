@@ -8,8 +8,9 @@ use rusqlite::{Connection, OpenFlags, backup::Backup};
 
 use super::{Result, Store, StoreError, migrate};
 
-const TABLES: [&str; 9] =
-    ["menus", "option_groups", "option_items", "orders", "order_items", "transactions", "settings", "tables", "categories"];
+const TABLES: [&str; 10] = [
+    "menus", "option_groups", "option_items", "orders", "order_items", "transactions", "audit_logs", "settings", "tables", "categories",
+];
 
 impl Store {
     /// Writes a consistent copy of the whole store to `path`, which must not exist yet.
@@ -24,8 +25,10 @@ impl Store {
     pub fn restore_from(&mut self, path: impl AsRef<Path>) -> Result<()> {
         let src = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         check_backup(&src)?;
-        self.copy_from(&src)?;
-        migrate::run(&mut self.conn)
+        let mut staged = Connection::open_in_memory()?;
+        Backup::new(&src, &mut staged)?.run_to_completion(256, Duration::ZERO, None)?;
+        migrate::run(&mut staged)?;
+        self.copy_from(&staged)
     }
 
     /// Back to a store as first opened: no menus, bills, tables or settings of its own.

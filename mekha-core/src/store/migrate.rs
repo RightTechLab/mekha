@@ -9,7 +9,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction};
 
 use super::{Result, StoreError};
 
-pub const CURRENT: i64 = 10;
+pub const CURRENT: i64 = 11;
 
 const V1_TABLES: &str = include_str!("legacy_v1.sql");
 
@@ -49,7 +49,8 @@ pub fn run(conn: &mut Connection) -> Result<()> {
         add_column(&tx, "transactions", "service_charge_amount REAL DEFAULT 0")?;
         tx.execute_batch(
             "INSERT OR IGNORE INTO settings (key, value) VALUES ('service_charge_rate', '0');
-             INSERT OR IGNORE INTO settings (key, value) VALUES ('vat_mode', 'included');",
+             INSERT OR IGNORE INTO settings (key, value)
+             SELECT 'vat_mode', CASE WHEN (SELECT value FROM settings WHERE key = 'vat_included') = '0' THEN 'excluded' ELSE 'included' END;",
         )?;
     }
     if version < 5 {
@@ -75,6 +76,9 @@ pub fn run(conn: &mut Connection) -> Result<()> {
     if version < 10 {
         // The old app kept some photos as paths into its own cache, which no longer exist.
         tx.execute_batch("UPDATE menus SET image_path = NULL WHERE image_path NOT LIKE 'data:image/%';")?;
+    }
+    if version < 11 {
+        migrate_legacy_open_and_held(&tx)?;
     }
     tx.pragma_update(None, "user_version", CURRENT)?;
     tx.commit()?;
@@ -119,6 +123,38 @@ fn to_satang(tx: &Transaction) -> Result<()> {
                WHERE is_active = 1 AND category IS NOT NULL AND TRIM(category) != '') m
          WHERE NOT EXISTS (SELECT 1 FROM categories c WHERE lower(c.name) = lower(m.name));",
     )?;
+    Ok(())
+}
+
+fn migrate_legacy_open_and_held(tx: &Transaction) -> Result<()> {
+    tx.execute_batch(
+        "UPDATE orders
+         SET subtotal_satang = COALESCE((SELECT SUM(item_total_satang) FROM order_items WHERE order_id = orders.id), 0),
+             discount_satang = 0,
+             service_charge_satang = 0,
+             vat_satang = 0,
+             total_satang = MAX(
+                 COALESCE((SELECT SUM(item_total_satang) FROM order_items WHERE order_id = orders.id), 0),
+                 COALESCE((SELECT SUM(amount_satang) FROM transactions WHERE order_id = orders.id AND status IN ('pending', 'completed')), 0)
+             ),
+             vat_included = 1
+         WHERE status = 'open' AND total_satang IS NULL;
+         UPDATE tables SET status = 'available', current_order_id = NULL
+         WHERE current_order_id IN (SELECT id FROM orders WHERE status = 'held');",
+    )?;
+    let held: Vec<(String, Option<String>)> = {
+        let mut st = tx.prepare("SELECT id, table_id FROM orders WHERE status = 'held' ORDER BY created_at ASC, rowid ASC")?;
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?
+    };
+    for (id, table_id) in held {
+        let has_draft: i64 = tx.query_row(
+            "SELECT COUNT(*) FROM orders WHERE status = 'draft' AND COALESCE(table_id, '') = COALESCE(?1, '')",
+            [&table_id],
+            |r| r.get(0),
+        )?;
+        let next = if has_draft == 0 { "draft" } else { "voided" };
+        tx.execute("UPDATE orders SET status = ?2, updated_at = datetime('now') WHERE id = ?1", rusqlite::params![id, next])?;
+    }
     Ok(())
 }
 

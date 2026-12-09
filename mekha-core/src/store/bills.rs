@@ -92,10 +92,13 @@ impl Store {
         if line.quantity == 0 {
             return Err(StoreError::Invalid("quantity must be at least 1".into()));
         }
+        if line.unit_price < Satang::ZERO {
+            return Err(StoreError::Invalid("unit price cannot be negative".into()));
+        }
         let tx = self.conn.transaction()?;
         require(&tx, order_id, OrderStatus::Draft, Rejection::NotDraft)?;
         let options = serde_json::to_string(&line.options).expect("options serialize");
-        let unit_total = line.unit_price + line.options.iter().map(|o| Satang::from_baht(o.price_delta)).sum();
+        let unit_total = (line.unit_price + line.options.iter().map(|o| Satang::from_baht(o.price_delta)).sum()).max(Satang::ZERO);
         let same: Option<(String, u32)> = tx
             .query_row(
                 "SELECT id, quantity FROM order_items
@@ -273,6 +276,20 @@ impl Store {
         if !load_bill(&tx, order_id, &head)?.reservations.is_empty() {
             return Err(Rejection::PaymentsActive.into());
         }
+        let existing_draft: Option<String> = tx
+            .query_row(
+                "SELECT id FROM orders WHERE status = 'draft' AND COALESCE(table_id, '') = COALESCE(?1, '') AND id != ?2",
+                params![head.table_id, order_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if let Some(draft_id) = existing_draft {
+            let items: i64 = tx.query_row("SELECT COUNT(*) FROM order_items WHERE order_id = ?1", [&draft_id], |r| r.get(0))?;
+            if items > 0 {
+                return Err(Rejection::DraftExists.into());
+            }
+            tx.execute("DELETE FROM orders WHERE id = ?1", [&draft_id])?;
+        }
         tx.execute(
             "UPDATE orders SET status = 'draft', subtotal_satang = NULL, discount_satang = NULL,
                     service_charge_satang = NULL, vat_satang = NULL, total_satang = NULL, vat_included = NULL,
@@ -305,13 +322,75 @@ impl Store {
         Ok(())
     }
 
+    /// Updates discount and recomputes quote on an open bill with no active payments, preserving split plan.
+    pub fn set_open_discount(&mut self, order_id: &str, discount: Option<Discount>, settings: PricingSettings) -> Result<Quote> {
+        let tx = self.conn.transaction()?;
+        let head = require(&tx, order_id, OrderStatus::Open, Rejection::NotOpen)?;
+        if !load_bill(&tx, order_id, &head)?.reservations.is_empty() {
+            return Err(Rejection::PaymentsActive.into());
+        }
+        let lines = cart_lines(&tx, order_id)?;
+        if lines.is_empty() {
+            return Err(Rejection::EmptyCart.into());
+        }
+        let (kind, value) = match discount {
+            None => (None, None),
+            Some(Discount::Percent(r)) => (Some("percent"), Some(r.0 as i64)),
+            Some(Discount::Fixed(s)) => (Some("fixed"), Some(s.0)),
+        };
+        let q = quote(&lines, discount, settings);
+        tx.execute(
+            "UPDATE orders SET discount_kind = ?2, discount_value = ?3, subtotal_satang = ?4, discount_satang = ?5,
+                    service_charge_satang = ?6, vat_satang = ?7, total_satang = ?8, vat_included = ?9,
+                    updated_at = datetime('now')
+             WHERE id = ?1",
+            params![
+                order_id,
+                kind,
+                value,
+                q.subtotal.0,
+                q.discount.0,
+                q.service_charge.0,
+                q.vat.0,
+                q.total.0,
+                matches!(settings.vat, Vat::Included(_))
+            ],
+        )?;
+        settle(&tx, order_id)?;
+        tx.commit()?;
+        Ok(q)
+    }
+
     /// Takes a payment for `target`. Its amount comes from the bill, never from the caller.
     /// Returns the payment's id.
     pub fn pay(&mut self, order_id: &str, target: &PayTarget, details: &PaymentDetails, cashier: Option<Role>) -> Result<String> {
+        self.pay_expecting(order_id, target, None, details, cashier)
+    }
+
+    /// Like `pay`, but refuses with `Rejection::AmountChanged` if `expected` does not match the
+    /// current target amount, and allocates a QR serial inside the transaction when `serial == 0`.
+    pub fn pay_expecting(
+        &mut self,
+        order_id: &str,
+        target: &PayTarget,
+        expected: Option<Satang>,
+        details: &PaymentDetails,
+        cashier: Option<Role>,
+    ) -> Result<String> {
         let tx = self.conn.transaction()?;
         let head = require(&tx, order_id, OrderStatus::Open, Rejection::NotOpen)?;
         let bill = load_bill(&tx, order_id, &head)?;
         let amount = bill.amount_for(target)?;
+        if expected.is_some_and(|want| want != amount) {
+            return Err(Rejection::AmountChanged.into());
+        }
+        let mut details = details.clone();
+        match &mut details {
+            PaymentDetails::PromptPay { serial, .. } | PaymentDetails::Lightning { serial, .. } if *serial == 0 => {
+                *serial = super::settings::next_serial_in(&tx)?;
+            }
+            _ => {}
+        }
         let quote = head.quote.expect("an open order has a quote");
         let share = |part: Satang| Satang(if bill.total.0 == 0 { 0 } else { div_round_half_up(part.0 as i128 * amount.0 as i128, bill.total.0 as i128) });
         let (person, units) = match target {
@@ -342,7 +421,7 @@ impl Store {
                 units
             ],
         )?;
-        write_method(&tx, &id, details)?;
+        write_method(&tx, &id, &details)?;
         settle(&tx, order_id)?;
         tx.commit()?;
         Ok(id)

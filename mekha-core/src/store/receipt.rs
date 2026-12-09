@@ -32,6 +32,11 @@ impl Store {
         let all = self.transactions_of_order(&order_id)?;
         let active: Vec<&Transaction> =
             all.iter().filter(|t| matches!(t.status, TransactionStatus::Pending | TransactionStatus::Completed)).collect();
+        let legs: Vec<&Transaction> = if payment.status == TransactionStatus::Voided {
+            all.iter().filter(|t| t.status == TransactionStatus::Voided).collect()
+        } else {
+            active.clone()
+        };
         let frozen: Option<[i64; 5]> = self
             .conn
             .query_row(
@@ -42,7 +47,7 @@ impl Store {
             )
             .optional()?;
         // Bills from the old app kept no quote; rebuild it from the items and the payments' shares.
-        let sum = |f: fn(&Transaction) -> Satang| active.iter().map(|t| f(t)).sum::<Satang>();
+        let sum = |f: fn(&Transaction) -> Satang| legs.iter().map(|t| f(t)).sum::<Satang>();
         let bill = match frozen {
             Some([subtotal, discount, service_charge, vat, total]) => Quote {
                 subtotal: Satang(subtotal),
@@ -65,7 +70,7 @@ impl Store {
             vat_included: payment.vat_included,
             items: order.items,
             bill,
-            other_payments: active.into_iter().filter(|t| t.id != payment.id).cloned().collect(),
+            other_payments: legs.into_iter().filter(|t| t.id != payment.id).cloned().collect(),
             payment,
         })
     }

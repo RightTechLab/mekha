@@ -58,3 +58,36 @@ fn a_bad_row_imports_nothing() {
     assert!(store.menus().unwrap().is_empty(), "M2: and the good row before it is not kept");
     assert!(store.import_menu_json("not json").is_err());
 }
+
+#[test]
+fn s7_s23_negative_option_delta_round_trips_and_colliding_option_ids_remap() {
+    use mekha_core::model::{OptionGroup, OptionItem};
+    let mut store = Store::open_in_memory().unwrap();
+    store
+        .save_menu(&Menu { id: "m1".into(), name: "ลาเต้".into(), price: Satang(7_000), category: Some("กาแฟ".into()), image_path: None, available: true, sort_order: 0, created_at: String::new() })
+        .unwrap();
+    store
+        .set_menu_options(
+            "m1",
+            &[OptionGroup {
+                id: "size".into(),
+                menu_id: "m1".into(),
+                name: "แก้ว".into(),
+                required: false,
+                multiple: false,
+                items: vec![OptionItem { id: "own".into(), group_id: "size".into(), name: "นำแก้วมาเอง".into(), price_delta: Satang(-500) }],
+            }],
+        )
+        .unwrap();
+    let exported = store.export_menu_json(false, "2026-12-09T00:00:00Z").unwrap();
+    let mut fresh = Store::open_in_memory().unwrap();
+    fresh.import_menu_json(&exported).unwrap();
+    assert_eq!(fresh.menu_options("m1").unwrap()[0].items[0].price_delta, Satang(-500));
+
+    let colliding = r#"{"menus":[{"id":"m2","name":"มอคค่า","price":80,"category":"กาแฟ"}],
+        "option_groups":[{"id":"size","menu_id":"m2","name":"ขนาด"}],
+        "option_items":[{"id":"own","option_group_id":"size","name":"ใหญ่","price_delta":10}]}"#;
+    let r = store.import_menu_json(colliding).unwrap();
+    assert_eq!((r.menus, r.option_groups, r.option_items), (1, 1, 1));
+    assert_eq!(store.menu_options("m2").unwrap()[0].items[0].name, "ใหญ่");
+}

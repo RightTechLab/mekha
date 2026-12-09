@@ -16,6 +16,14 @@ fn field(text: &str) -> String {
     if text.contains([',', '"', '\n', '\r']) { format!("\"{}\"", text.replace('"', "\"\"")) } else { text.to_string() }
 }
 
+fn safe_text(text: &str) -> String {
+    if matches!(text.bytes().next(), Some(b'=' | b'+' | b'-' | b'@' | b'\t' | b'\r')) {
+        format!("'{text}")
+    } else {
+        text.to_string()
+    }
+}
+
 fn csv(rows: Vec<Vec<String>>) -> String {
     let body: Vec<String> = rows.into_iter().map(|r| r.iter().map(|f| field(f)).collect::<Vec<_>>().join(",")).collect();
     format!("{BOM}{}\r\n", body.join("\r\n"))
@@ -50,7 +58,7 @@ pub fn transactions_csv(txns: &[Transaction]) -> String {
             opt(&t.lightning_preimage),
             opt(&t.order_id),
             t.id.clone(),
-            opt(&t.void_reason),
+            t.void_reason.as_deref().map(safe_text).unwrap_or_default(),
         ]);
     }
     csv(rows)
@@ -64,7 +72,7 @@ pub fn lightning_report_csv(shop_name: &str, range: DateRange, txns: &[Transacti
     let sats: i64 = paid.iter().filter_map(|t| t.amount_sat).sum();
     let mut rows: Vec<Vec<String>> = vec![
         vec!["รายงานยอดชำระ Lightning".into()],
-        vec!["ร้าน".into(), shop_name.into()],
+        vec!["ร้าน".into(), safe_text(shop_name)],
         vec!["ช่วงเวลา".into(), format!("{} ถึง {}", range.from, range.to)],
         vec!["จำนวนรายการ".into(), paid.len().to_string()],
         vec!["ยอดรวม (บาท)".into(), money(total)],
@@ -206,10 +214,17 @@ pub fn receipt_html(r: &crate::store::Receipt) -> String {
         let state = if o.status == TransactionStatus::Pending { " (รอชำระ)" } else { "" };
         payments += &format!("<tr class=muted><td colspan=2>อีกส่วน · {}{state}</td><td class=r>{}</td></tr>", label(o), money_grouped(o.amount));
     }
+    let voided = r.payment.status == TransactionStatus::Voided;
     let covered = r.payment.amount + r.other_payments.iter().map(|o| o.amount).sum::<Satang>();
-    if covered.0 < r.bill.total.0 {
+    if !voided && covered.0 < r.bill.total.0 {
         payments += &format!("<tr class=muted><td colspan=2>ยังไม่ได้ชำระ</td><td class=r>{}</td></tr>", money_grouped(r.bill.total - covered));
     }
+    let void_banner = if voided {
+        let reason = r.payment.void_reason.as_deref().map(|s| format!(" · {}", esc(s))).unwrap_or_default();
+        format!("<div class='center strong'>บิลนี้ถูกยกเลิกแล้ว{reason}</div>")
+    } else {
+        String::new()
+    };
     let number = r.payment.serial_number.map(|n| format!("#{n:04}")).unwrap_or_else(|| r.payment.id.chars().take(8).collect());
     let proof = match (&r.payment.amount_sat, &r.payment.lightning_preimage) {
         (Some(sats), Some(p)) => format!("<div class=muted>{} sats · preimage</div><div class=mono>{}</div>", group(&sats.to_string()), esc(p)),
@@ -226,7 +241,7 @@ pub fn receipt_html(r: &crate::store::Receipt) -> String {
            .strong td {{ font-weight: 600; }}
            td {{ border-bottom: none; padding: 2px 0; }}
          </style></head><body>\
-         <h1>{}</h1><div class='muted center'>{} {} · {number}</div>\
+         <h1>{}</h1><div class='muted center'>{} {} · {number}</div>{void_banner}\
          <table>{items}</table><table>{totals}<tr class=total><td colspan=2>ยอดชำระ</td><td class=r>฿{}</td></tr>{payments}</table>\
          {proof}<div class=footer>ขอบคุณที่อุดหนุน</div></body></html>",
         esc(&r.shop_name),

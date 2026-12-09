@@ -209,3 +209,53 @@ fn the_lightning_pdf_report_has_the_summary_and_escapes_text() {
     assert_eq!(html.matches("<tr><td>2026-11-").count() as u32, paid.count, "one row per completed Lightning payment");
     assert!(html.contains("&lt;ร้าน &amp; &quot;เมฆ&quot;&gt;") && !html.contains("<ร้าน"));
 }
+
+#[test]
+fn s13_s32_s33_split_top_items_voided_receipt_and_safe_csv() {
+    use std::num::NonZeroU32;
+    use mekha_core::checkout::{PayTarget, SplitPlan};
+    use mekha_core::date::Day;
+    use mekha_core::model::{Role, TransactionStatus};
+    use mekha_core::money::{Rate, Satang};
+    use mekha_core::pricing::{PricingSettings, Vat};
+    use mekha_core::store::{NewLine, PaymentDetails};
+
+    let mut store = Store::open_in_memory().unwrap();
+    let settings = PricingSettings { service_charge: Rate::ZERO, vat: Vat::Included(Rate::ZERO) };
+    let o = store.draft_for(None).unwrap();
+    store
+        .add_line(&o, &NewLine { menu_id: None, name: "สเต็ก".into(), unit_price: Satang(100_000), options: vec![], quantity: 1, note: None })
+        .unwrap();
+    store.start_checkout(&o, settings).unwrap();
+    store.set_plan(&o, SplitPlan::Equal { people: NonZeroU32::new(3).unwrap() }).unwrap();
+    let p0 = store.pay(&o, &PayTarget::Person(0), &PaymentDetails::Cash, Some(Role::Owner)).unwrap();
+    let today = DateRange::last_days(1, Day::from_unix(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64));
+    let top_open = store.top_items(today, &[], 10).unwrap();
+    assert_eq!(top_open.len(), 1);
+    assert_eq!(top_open[0].revenue, Satang(33_334));
+
+    let p1 = store.pay(&o, &PayTarget::Person(1), &PaymentDetails::PromptPay { payload: "0002".into(), serial: 1 }, Some(Role::Owner)).unwrap();
+    store.confirm(&p1, None).unwrap();
+    let p2 = store.pay(&o, &PayTarget::Person(2), &PaymentDetails::Lightning { invoice: "lnbc1".into(), verify_url: None, amount_sat: 1000, btc_rate_thb: 3_400_000.0, expires_at: None, serial: 2 }, Some(Role::Owner)).unwrap();
+    store.confirm(&p2, None).unwrap();
+    for m in [PaymentMethod::Cash, PaymentMethod::PromptPay, PaymentMethod::Lightning] {
+        let sum = store.sales_summary(today, &[m]).unwrap();
+        let top = store.top_items(today, &[m], 10).unwrap();
+        assert_eq!(top.len(), 1);
+        assert_eq!(top[0].revenue, sum.total);
+    }
+
+    store.void_bill(&o, "-20 คิดเงินเกิน", Role::Owner).unwrap();
+    let rec = store.receipt(&p0).unwrap();
+    let html = mekha_core::export::receipt_html(&rec);
+    assert!(html.contains("บิลนี้ถูกยกเลิกแล้ว") && !html.contains("ยังไม่ได้ชำระ"));
+
+    let voided = store.transactions(&TransactionFilter { status: Some(TransactionStatus::Voided), ..Default::default() }).unwrap();
+    let csv = transactions_csv(&voided);
+    assert!(csv.contains(",'-20 คิดเงินเกิน"));
+
+    let legacy = Store::open(migrated("void-receipt")).unwrap();
+    let legacy_voided = legacy.transactions(&TransactionFilter { status: Some(TransactionStatus::Voided), ..Default::default() }).unwrap();
+    let lr = legacy.receipt(&legacy_voided[0].id).unwrap();
+    assert!(lr.bill.total.0 >= lr.payment.amount.0);
+}

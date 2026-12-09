@@ -26,6 +26,8 @@ pub fn rejection_text(r: &Rejection) -> String {
         Rejection::MissingChoice(group) => format!("เลือก{group}ก่อน"),
         Rejection::TooManyChoices(group) => format!("{group} เลือกได้ข้อเดียว"),
         Rejection::UnknownOption => "ตัวเลือกนี้ไม่ใช่ของเมนูนี้".into(),
+        Rejection::DraftExists => "มีรายการค้างอยู่ในตะกร้าของโต๊ะนี้แล้ว".into(),
+        Rejection::AmountChanged => "ยอดบิลเปลี่ยนระหว่างรอสร้าง QR กรุณาลองใหม่".into(),
     }
 }
 
@@ -64,6 +66,8 @@ pub struct TableView {
     pub name: String,
     /// The bill this table is paying, until it is paid in full.
     pub open_order_id: Option<String>,
+    /// True when the table has items waiting in its draft cart.
+    pub has_draft: bool,
 }
 
 pub(crate) fn view(store: &Store, order_id: &str) -> Result<CartView, MekhaError> {
@@ -99,13 +103,13 @@ impl Shop {
     }
 
     pub fn tables(&self) -> Result<Vec<TableView>, MekhaError> {
-        Ok(self
-            .store
-            .lock()
-            .unwrap()
+        let store = self.store.lock().unwrap();
+        let drafts = store.tables_with_draft_items()?;
+        Ok(store
             .active_tables()?
             .into_iter()
             .map(|t| TableView {
+                has_draft: drafts.contains(&t.id),
                 open_order_id: t.current_order_id.filter(|_| t.status != mekha_core::model::TableStatus::Available),
                 id: t.id,
                 name: t.name,

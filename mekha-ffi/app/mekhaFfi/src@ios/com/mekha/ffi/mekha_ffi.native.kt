@@ -1410,6 +1410,8 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
+
+
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1883,6 +1885,19 @@ internal object UniffiLib {
     ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_menu_photo(
         `ptr`,
         `menuId`,
+        `photo`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_set_menu_photo_if(
+        `ptr`: Pointer?,
+        `menuId`: RustBufferByValue,
+        `expected`: RustBufferByValue,
+        `photo`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Byte = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_menu_photo_if(
+        `ptr`,
+        `menuId`,
+        `expected`,
         `photo`,
         uniffiCallStatus,
     )
@@ -2592,6 +2607,9 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_set_menu_photo(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_menu_photo(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_set_menu_photo_if(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_menu_photo_if(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_set_pin(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_pin(
@@ -3883,6 +3901,24 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Replaces the photo only if the stored value still equals `expected`.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `setMenuPhotoIf`(`menuId`: kotlin.String, `expected`: kotlin.String?, `photo`: kotlin.String?): kotlin.Boolean {
+        return FfiConverterBoolean.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_menu_photo_if(
+                    it,
+                    FfiConverterString.lower(`menuId`),
+                    FfiConverterOptionalString.lower(`expected`),
+                    FfiConverterOptionalString.lower(`photo`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * Sets a role's PIN. Exactly six digits.
      */
     @Throws(MekhaException::class)
@@ -5036,19 +5072,22 @@ public object FfiConverterTypeTableView: FfiConverterRustBuffer<TableView> {
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
     override fun allocationSize(value: TableView): ULong = (
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`name`) +
-            FfiConverterOptionalString.allocationSize(value.`openOrderId`)
+            FfiConverterOptionalString.allocationSize(value.`openOrderId`) +
+            FfiConverterBoolean.allocationSize(value.`hasDraft`)
     )
 
     override fun write(value: TableView, buf: ByteBuffer) {
         FfiConverterString.write(value.`id`, buf)
         FfiConverterString.write(value.`name`, buf)
         FfiConverterOptionalString.write(value.`openOrderId`, buf)
+        FfiConverterBoolean.write(value.`hasDraft`, buf)
     }
 }
 

@@ -68,7 +68,13 @@ fn backups(dir: &Path) -> Vec<PathBuf> {
 /// "2026-12-04 15:30" from "mekha-2026-12-04-153012-345.db".
 fn when(p: &Path) -> Option<String> {
     let n = p.file_name()?.to_str()?.strip_prefix("mekha-")?.strip_suffix(".db")?;
+    if !n.is_ascii() {
+        return None;
+    }
     let (day, time) = (n.get(..10)?, n.get(11..15)?);
+    if !time.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
     Some(format!("{day} {}:{}", &time[..2], &time[2..]))
 }
 
@@ -163,10 +169,19 @@ impl Shop {
     /// `backup_dir`. A file that is not a Mekha backup changes nothing. Old backups are pruned
     /// only afterwards, since `path` may be one of them.
     pub fn restore(&self, path: String, backup_dir: String) -> Result<(), MekhaError> {
-        self.write_backup(&backup_dir, now_ms())?;
+        let safety = self.write_backup(&backup_dir, now_ms())?;
         let done = self.store.lock().unwrap().restore_from(path);
-        prune(&backup_dir);
-        Ok(done?)
+        match done {
+            Ok(()) => {
+                self.clear_lightning_state();
+                prune(&backup_dir);
+                Ok(())
+            }
+            Err(e) => {
+                let _ = std::fs::remove_file(&safety);
+                Err(e.into())
+            }
+        }
     }
 
     /// Deletes menus, bills, tables, settings and both PINs, after the owner's PIN and a backup
@@ -177,6 +192,7 @@ impl Shop {
         }
         self.backup_now(backup_dir)?;
         self.store.lock().unwrap().wipe()?;
+        self.clear_lightning_state();
         self.remove_pin(Role::Cashier)?;
         self.secrets.remove(crate::shop::pin_key(Role::Owner));
         Ok(())
@@ -289,6 +305,29 @@ mod tests {
         let pins = shop.pin_setup();
         assert!(!pins.owner && !pins.cashier, "back to creating the owner PIN");
         assert_eq!(backups(Path::new(&bdir)).len(), 1, "a backup was taken first");
+    }
+
+    #[test]
+    fn s9_s19_utf8_backup_name_ignored_and_failed_restore_keeps_oldest_backup() {
+        let (shop, dir) = shop("s9-s19");
+        let bdir = dir.join("backups");
+        std::fs::create_dir_all(&bdir).unwrap();
+        std::fs::write(bdir.join("mekha-2026-12-04-1ส.db"), b"").unwrap();
+        assert!(shop.backups(bdir.to_string_lossy().into()).is_empty());
+        let _ = std::fs::remove_file(bdir.join("mekha-2026-12-04-1ส.db"));
+
+        for d in 1..=KEEP {
+            shop.backup_at(&bdir.to_string_lossy(), 1_764_900_000_000 + d as i64 * 86_400_000).unwrap();
+        }
+        let before = backups(&bdir);
+        assert_eq!(before.len(), KEEP);
+        let oldest = before[0].clone();
+
+        let junk = dir.join("junk.db");
+        std::fs::write(&junk, b"junk").unwrap();
+        assert!(shop.restore(junk.to_string_lossy().into(), bdir.to_string_lossy().into()).is_err());
+        assert!(oldest.exists(), "failed restore must not prune existing backups");
+        assert_eq!(backups(&bdir).len(), KEEP);
     }
 
     #[test]

@@ -41,13 +41,13 @@ class KeystoreSecrets(context: Context) : SecretStore {
         prefs.edit().remove(key).apply()
     }
 
-    override fun get(key: String): String? {
+    override fun get(key: String): String? = runCatching {
         val (iv, sealed) = prefs.getString(key, null)?.split(':')?.takeIf { it.size == 2 } ?: return null
         val cipher = Cipher.getInstance(TRANSFORM).apply {
             init(Cipher.DECRYPT_MODE, this@KeystoreSecrets.key, GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
         }
-        return String(cipher.doFinal(Base64.decode(sealed, Base64.NO_WRAP)))
-    }
+        String(cipher.doFinal(Base64.decode(sealed, Base64.NO_WRAP)))
+    }.getOrNull()
 
     private fun b64(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_WRAP)
 

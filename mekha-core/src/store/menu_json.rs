@@ -100,6 +100,14 @@ fn baht(value: f64, what: &str) -> Result<Satang> {
     }
 }
 
+fn baht_signed(value: f64, what: &str) -> Result<Satang> {
+    if value.is_finite() {
+        Ok(Satang::from_baht(value))
+    } else {
+        Err(StoreError::Invalid(format!("{what}: price {value} is not a valid amount")))
+    }
+}
+
 impl Store {
     /// Every menu not deleted, with categories and options; with the tables too if asked.
     pub fn export_menu_json(&self, with_tables: bool, exported_at: &str) -> Result<String> {
@@ -196,20 +204,35 @@ impl Store {
             added.insert(m.id.as_str());
             report.menus += 1;
         }
-        let mut added_groups = std::collections::HashSet::new();
+        let mut group_id_map: std::collections::HashMap<String, String> = std::collections::HashMap::new();
         for g in file.option_groups.iter().filter(|g| added.contains(g.menu_id.as_str())) {
+            let taken: Option<i64> = tx.query_row("SELECT 1 FROM option_groups WHERE id = ?1", [&g.id], |r| r.get(0)).optional()?;
+            let gid = if taken.is_some() {
+                tx.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?
+            } else {
+                g.id.clone()
+            };
             tx.execute(
                 "INSERT INTO option_groups (id, menu_id, name, required, multiple) VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![g.id, g.menu_id, g.name, g.required != 0, g.multiple != 0],
+                params![gid, g.menu_id, g.name, g.required != 0, g.multiple != 0],
             )?;
-            added_groups.insert(g.id.as_str());
+            group_id_map.insert(g.id.clone(), gid);
             report.option_groups += 1;
         }
-        for i in file.option_items.iter().filter(|i| added_groups.contains(i.option_group_id.as_str())) {
-            let delta = baht(i.price_delta, &format!("option {}", i.name))?;
+        for i in &file.option_items {
+            let Some(gid) = group_id_map.get(&i.option_group_id) else {
+                continue;
+            };
+            let delta = baht_signed(i.price_delta, &format!("option {}", i.name))?;
+            let taken: Option<i64> = tx.query_row("SELECT 1 FROM option_items WHERE id = ?1", [&i.id], |r| r.get(0)).optional()?;
+            let iid = if taken.is_some() {
+                tx.query_row("SELECT lower(hex(randomblob(16)))", [], |r| r.get(0))?
+            } else {
+                i.id.clone()
+            };
             tx.execute(
                 "INSERT INTO option_items (id, option_group_id, name, price_delta_satang) VALUES (?1, ?2, ?3, ?4)",
-                params![i.id, i.option_group_id, i.name, delta.0],
+                params![iid, gid, i.name, delta.0],
             )?;
             report.option_items += 1;
         }

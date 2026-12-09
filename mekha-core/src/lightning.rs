@@ -48,6 +48,15 @@ pub fn sats_for(amount: Satang, btc_rate_thb: f64) -> i64 {
 /// Checks the invoice an LNURL server returned for `asked_msat`. `metadata` is the LNURL
 /// `metadata` string: when the invoice commits to a description hash, it must be its SHA-256.
 pub fn check_invoice(bolt11: &str, asked_msat: u64, metadata: &str, now: i64) -> Result<IssuedInvoice, InvoiceProblem> {
+    check_invoice_inner(bolt11, asked_msat, metadata, false, now)
+}
+
+/// Like `check_invoice`, and also requires a `description_hash` matching `committed` (needed for NIP-57 zaps).
+pub fn check_zap_invoice(bolt11: &str, asked_msat: u64, committed: &str, now: i64) -> Result<IssuedInvoice, InvoiceProblem> {
+    check_invoice_inner(bolt11, asked_msat, committed, true, now)
+}
+
+fn check_invoice_inner(bolt11: &str, asked_msat: u64, expected: &str, require_hash: bool, now: i64) -> Result<IssuedInvoice, InvoiceProblem> {
     let invoice = Bolt11Invoice::from_str(bolt11.trim()).map_err(|e| InvoiceProblem::Unreadable(e.to_string()))?;
     if invoice.currency() != Currency::Bitcoin {
         return Err(InvoiceProblem::WrongNetwork(format!("{:?}", invoice.currency())));
@@ -56,10 +65,12 @@ pub fn check_invoice(bolt11: &str, asked_msat: u64, metadata: &str, now: i64) ->
     if got != asked_msat {
         return Err(InvoiceProblem::WrongAmount { asked: asked_msat, got });
     }
-    if let Bolt11InvoiceDescriptionRef::Hash(h) = invoice.description()
-        && h.0 != sha256::Hash::hash(metadata.as_bytes()) {
-            return Err(InvoiceProblem::WrongDescription);
-        }
+    match invoice.description() {
+        Bolt11InvoiceDescriptionRef::Hash(h) if h.0 == sha256::Hash::hash(expected.as_bytes()) => {}
+        Bolt11InvoiceDescriptionRef::Hash(_) => return Err(InvoiceProblem::WrongDescription),
+        Bolt11InvoiceDescriptionRef::Direct(_) if require_hash => return Err(InvoiceProblem::WrongDescription),
+        Bolt11InvoiceDescriptionRef::Direct(_) => {}
+    }
     let expires_at = invoice
         .expires_at()
         .map(|d| d.as_secs() as i64)

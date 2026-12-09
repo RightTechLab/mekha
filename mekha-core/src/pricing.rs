@@ -13,7 +13,8 @@ pub struct CartLine {
 
 impl CartLine {
     pub fn unit_total(&self) -> Satang {
-        self.unit_price + self.option_deltas.iter().copied().sum()
+        let sum = self.unit_price + self.option_deltas.iter().copied().sum();
+        sum.max(Satang::ZERO)
     }
 
     pub fn line_total(&self) -> Satang {
@@ -52,7 +53,7 @@ pub struct Quote {
 }
 
 pub fn quote(lines: &[CartLine], discount: Option<Discount>, settings: PricingSettings) -> Quote {
-    let subtotal: Satang = lines.iter().map(CartLine::line_total).sum();
+    let subtotal: Satang = lines.iter().map(CartLine::line_total).sum::<Satang>().max(Satang::ZERO);
     let discount = match discount {
         None => Satang::ZERO,
         Some(Discount::Percent(rate)) => subtotal.times(rate),
@@ -114,5 +115,17 @@ mod tests {
     fn options_count_per_unit() {
         let l = CartLine { unit_price: Satang(7_000), quantity: 2, option_deltas: vec![Satang(1_500), Satang(500)] };
         assert_eq!(l.line_total(), Satang(18_000));
+    }
+
+    #[test]
+    fn negative_option_delta_clamps_unit_total_to_zero() {
+        let l = CartLine { unit_price: Satang(1_000), quantity: 1, option_deltas: vec![Satang(-2_000)] };
+        assert_eq!(l.unit_total(), Satang::ZERO);
+        let q = quote(
+            &[l],
+            Some(Discount::Fixed(Satang(100))),
+            PricingSettings { service_charge: Rate::ZERO, vat: Vat::Included(Rate(700)) },
+        );
+        assert_eq!((q.subtotal, q.discount, q.total), (Satang::ZERO, Satang::ZERO, Satang::ZERO));
     }
 }

@@ -123,7 +123,7 @@ pub(crate) fn bill_view(store: &mut Store, order_id: &str) -> Result<BillView, M
     let order = store.order(order_id)?.ok_or_else(|| MekhaError::Invalid { reason: "ไม่พบบิล".into() })?;
     let cart = crate::cart::view(store, order_id)?;
     let table_name = match &order.table_id {
-        Some(id) => store.active_tables()?.into_iter().find(|t| &t.id == id).map(|t| t.name),
+        Some(id) => store.all_table_names()?.remove(id),
         None => None,
     };
     let payments = store
@@ -166,14 +166,16 @@ pub(crate) fn bill_view(store: &mut Store, order_id: &str) -> Result<BillView, M
             b.completed().0,
             b.remaining().0,
         ),
-        None => (Plan::Whole, vec![], vec![], 0, q.total.0),
+        None => (Plan::Whole, vec![], vec![], 0, if state.status == OrderStatus::Voided { 0 } else { q.total.0 }),
     };
     Ok(BillView {
         order_id: order_id.into(),
         status: match state.status {
             OrderStatus::Draft => "draft",
+            OrderStatus::Open => "open",
             OrderStatus::Paid => "paid",
-            _ => "open",
+            OrderStatus::Voided => "voided",
+            OrderStatus::Held => "held",
         }
         .into(),
         table_name,
@@ -227,10 +229,15 @@ impl Shop {
     /// Changes the discount of an open bill that has no payments yet, and prices it again.
     pub fn set_bill_discount(&self, order_id: String, discount: Option<DiscountInput>) -> Result<BillView, MekhaError> {
         let mut store = self.store.lock().unwrap();
-        store.back_to_cart(&order_id)?;
-        store.set_discount(&order_id, discount.map(|d| if d.percent { Discount::Percent(Rate(d.value.clamp(0, 10_000) as u32)) } else { Discount::Fixed(Satang(d.value.max(0))) }))?;
         let pricing = store.settings()?.pricing;
-        store.start_checkout(&order_id, pricing)?;
+        let disc = discount.map(|d| {
+            if d.percent {
+                Discount::Percent(Rate(d.value.clamp(0, 10_000) as u32))
+            } else {
+                Discount::Fixed(Satang(d.value.max(0)))
+            }
+        });
+        store.set_open_discount(&order_id, disc, pricing)?;
         bill_view(&mut store, &order_id)
     }
 
@@ -264,9 +271,8 @@ impl Shop {
             Target::Person { index } => *preview.person_amounts.get(*index as usize).unwrap_or(&0),
             Target::Units { indices } => indices.iter().filter_map(|i| preview.unit_prices.get(*i as usize)).sum(),
         };
-        let serial = store.next_serial()?;
-        let details = PaymentDetails::PromptPay { payload: payload(&id, Some(Satang(amount))), serial };
-        store.pay(&order_id, &to_core_target(&target), &details, Some(model::Role::from(cashier)))?;
+        let details = PaymentDetails::PromptPay { payload: payload(&id, Some(Satang(amount))), serial: 0 };
+        store.pay_expecting(&order_id, &to_core_target(&target), Some(Satang(amount)), &details, Some(model::Role::from(cashier)))?;
         bill_view(&mut store, &order_id)
     }
 
@@ -274,6 +280,7 @@ impl Shop {
     pub fn confirm_payment(&self, payment_id: String) -> Result<BillView, MekhaError> {
         let mut store = self.store.lock().unwrap();
         store.confirm(&payment_id, None)?;
+        self.drop_watch(&payment_id);
         let order = order_of(&store, &payment_id)?;
         bill_view(&mut store, &order)
     }
@@ -281,6 +288,7 @@ impl Shop {
     pub fn cancel_payment(&self, payment_id: String) -> Result<BillView, MekhaError> {
         let mut store = self.store.lock().unwrap();
         store.cancel(&payment_id, "ยกเลิกที่หน้าชำระเงิน")?;
+        self.drop_watch(&payment_id);
         let order = order_of(&store, &payment_id)?;
         bill_view(&mut store, &order)
     }
@@ -369,5 +377,24 @@ mod tests {
         assert_eq!(bill.status, "paid");
         assert!(shop.open_bills().unwrap().is_empty());
         assert_eq!(shop.tables().unwrap()[0].open_order_id, None);
+    }
+
+    #[test]
+    fn s2_s21_discount_preserves_split_plan_and_voided_bill_reports_voided() {
+        let shop = shop("s2-s21");
+        shop.set_pin(Role::Owner, "123456".into()).unwrap();
+        let order = shop.cart(None).unwrap().order_id;
+        shop.add_menu_to_cart(order.clone(), "latte".into(), vec![], 2, None).unwrap();
+        shop.start_checkout(order.clone()).unwrap();
+        shop.set_split(order.clone(), Plan::Equal { people: 2 }).unwrap();
+        let after = shop.set_bill_discount(order.clone(), Some(DiscountInput { percent: true, value: 1_000 })).unwrap();
+        assert_eq!(after.plan, Plan::Equal { people: 2 });
+        assert_eq!(after.person_amounts.iter().sum::<i64>(), after.total_satang);
+
+        shop.pay_cash(order.clone(), Target::Person { index: 0 }, Role::Owner).unwrap();
+        shop.pay_cash(order.clone(), Target::Person { index: 1 }, Role::Owner).unwrap();
+        shop.void_bill(order.clone(), "ลูกค้ายกเลิก".into(), Role::Owner, None).unwrap();
+        let bv = shop.bill(order).unwrap();
+        assert_eq!((bv.status.as_str(), bv.remaining_satang), ("voided", 0));
     }
 }

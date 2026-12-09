@@ -35,7 +35,7 @@ actual fun shrinkPhoto(bytes: ByteArray, maxSide: Int): ByteArray? {
     val (w, h) = image.size.useContents { width to height }
     if (w <= 0 || h <= 0) return null
     val scale = min(1.0, maxSide / max(w, h))
-    val (tw, th) = (w * scale).roundToInt().toDouble() to (h * scale).roundToInt().toDouble()
+    val (tw, th) = max(1, (w * scale).roundToInt()).toDouble() to max(1, (h * scale).roundToInt()).toDouble()
     val format = UIGraphicsImageRendererFormat.defaultFormat().apply { this.scale = 1.0; opaque = true }
     val out = UIGraphicsImageRenderer(size = CGSizeMake(tw, th), format = format).imageWithActions { image.drawInRect(CGRectMake(0.0, 0.0, tw, th)) }
     return UIImageJPEGRepresentation(out, 0.7)?.toByteArray()

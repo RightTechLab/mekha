@@ -39,7 +39,8 @@ private const val OLD_PHOTO_CHARS = 400_000
 
 fun shrinkOldPhotos(shop: Shop) {
     shop.menus().filter { (it.imagePath?.length ?: 0) > OLD_PHOTO_CHARS }.forEach { m ->
-        photoBytes(m.imagePath!!)?.let { shrinkPhoto(it) }?.let { shop.setMenuPhoto(m.id, photoUrl(it)) }
+        val original = m.imagePath ?: return@forEach
+        photoBytes(original)?.let { shrinkPhoto(it) }?.let { shop.setMenuPhotoIf(m.id, original, photoUrl(it)) }
     }
 }
 

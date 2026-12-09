@@ -37,7 +37,7 @@ sealed interface Gate {
     /** No owner PIN yet. `first` holds the first entry while it is typed again to confirm. */
     data class CreateOwnerPin(val first: String? = null, val mismatch: Boolean = false) : Gate
     data class Locked(val role: Role) : Gate
-    data class Open(val role: Role, val tab: Tab = Tab.Sell, val paying: String? = null) : Gate
+    data class Open(val role: Role, val tab: Tab = Tab.Sell, val paying: String? = null, val tableId: String? = null) : Gate
 }
 
 private fun lockedGate(shop: Shop): Gate {
@@ -67,8 +67,10 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
     )
     val shopName = remember(gate) { shop.settings().shopName }
     LaunchedEffect(Unit) {
-        runCatching { shop.autoBackup(AppDirs.backups) }
-        withContext(Dispatchers.Default) { runCatching { shrinkOldPhotos(shop) } }
+        withContext(Dispatchers.Default) {
+            runCatching { shop.autoBackup(AppDirs.backups) }
+            runCatching { shrinkOldPhotos(shop) }
+        }
     }
     CompositionLocalProvider(LocalFiles provides files) { MekhaTheme(dark = dark) { DismissKeyboard(Modifier.fillMaxSize()) {
         when (val g = gate) {
@@ -117,7 +119,7 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
             ) { tab ->
                 val owner = g.role == Role.OWNER
                 when (tab) {
-                    Tab.Sell -> PosScreen(shop) { orderId -> gate = g.copy(paying = orderId) }
+                    Tab.Sell -> PosScreen(shop, initialTableId = g.tableId, onTableChange = { gate = g.copy(tableId = it) }) { orderId -> gate = g.copy(paying = orderId) }
                     Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
                     Tab.Menu -> if (owner) MenuScreen(shop) else OwnerOnly()
                     Tab.Overview -> if (owner) DashboardScreen(shop) else OwnerOnly()

@@ -205,3 +205,75 @@ fn a_service_that_ignores_the_zap_still_gets_paid_without_relays() {
     assert!(charge.zap.is_none());
     assert!(!PaymentWatch::start(&charge).is_automatic());
 }
+
+#[test]
+fn s16_s24_s25_s26_watch_rate_limit_empty_relays_direct_desc_and_https_host() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    // S24: empty relays with zap-capable service (no verify) is NOT automatic; with bad verify preimage returns Err
+    let svc_no_verify = lnurl(true, None);
+    let ch = charge(&svc_no_verify, vec![]);
+    assert!(!PaymentWatch::start(&ch).is_automatic());
+
+    // S25: Direct BOLT11 description drops zap so watch does not lie about being automatic
+    let mut direct_srv = Server::new();
+    let svc_key = NostrKeys::from_secret([2; 32]).unwrap();
+    direct_srv
+        .mock("GET", "/p")
+        .with_body(json!({"tag":"payRequest","callback":format!("{}/cb", direct_srv.url()),"minSendable":1_000,"maxSendable":100_000_000,"metadata":META,"allowsNostr":true,"nostrPubkey":svc_key.public_key()}).to_string())
+        .create();
+    let key = SecretKey::from_slice(&[0x42; 32]).unwrap();
+    let direct_pr = InvoiceBuilder::new(Currency::Bitcoin)
+        .description("Plain description".into())
+        .payment_hash(sha256::Hash::hash(&PREIMAGE))
+        .payment_secret(PaymentSecret([9; 32]))
+        .amount_milli_satoshis(5_200_000)
+        .duration_since_epoch(SystemTime::now().duration_since(UNIX_EPOCH).unwrap())
+        .expiry_time(Duration::from_secs(600))
+        .min_final_cltv_expiry_delta(144)
+        .build_signed(|h| Secp256k1::new().sign_ecdsa_recoverable(h, &key))
+        .unwrap()
+        .to_string();
+    direct_srv.mock("GET", "/cb").match_query(Matcher::Any).with_body(json!({"pr": direct_pr}).to_string()).create();
+    let setup = ZapSetup { keys: NostrKeys::from_secret([1; 32]).unwrap(), relays: vec!["wss://relay.example".into()] };
+    let direct_charge = LnurlClient::for_url(format!("{}/p", direct_srv.url())).charge(Satang(17_680), RATE, now(), Some(&setup)).unwrap();
+    assert!(direct_charge.zap.is_none());
+    assert!(!PaymentWatch::start(&direct_charge).is_automatic());
+
+    // S26: plaintext external host starting with http://localhost.evil.example is refused
+    let mut evil_srv = Server::new();
+    evil_srv
+        .mock("GET", "/p")
+        .with_body(json!({"tag":"payRequest","callback":"http://localhost.evil.example/cb","minSendable":1_000,"maxSendable":100_000_000,"metadata":META}).to_string())
+        .create();
+    assert!(LnurlClient::for_url(format!("{}/p", evil_srv.url())).prefetch().is_err());
+
+    // S16: verify-only watch respects wait interval instead of busy-loop flooding
+    let mut flood_srv = Server::new();
+    flood_srv
+        .mock("GET", "/p")
+        .with_body(json!({"tag":"payRequest","callback":format!("{}/cb", flood_srv.url()),"minSendable":1_000,"maxSendable":100_000_000,"metadata":META}).to_string())
+        .create();
+    let vurl = format!("{}/verify", flood_srv.url());
+    flood_srv
+        .mock("GET", "/cb")
+        .match_query(Matcher::Any)
+        .with_body(json!({"pr": invoice(5_200_000, META), "verify": vurl}).to_string())
+        .create();
+    let hits = Arc::new(AtomicUsize::new(0));
+    let hits2 = hits.clone();
+    flood_srv
+        .mock("GET", "/verify")
+        .with_body_from_request(move |_| {
+            hits2.fetch_add(1, Ordering::SeqCst);
+            br#"{"status":"OK","settled":false}"#.to_vec()
+        })
+        .create();
+    let ch2 = LnurlClient::for_url(format!("{}/p", flood_srv.url())).charge(Satang(17_680), RATE, now(), None).unwrap();
+    let watch = PaymentWatch::start(&ch2);
+    let started = Instant::now();
+    while started.elapsed() < Duration::from_millis(250) {
+        assert_eq!(watch.check(Duration::from_millis(200)).unwrap(), Verified::Pending);
+    }
+    assert!(hits.load(Ordering::SeqCst) <= 3, "expected <= 3 verify hits in 250ms, got {}", hits.load(Ordering::SeqCst));
+}

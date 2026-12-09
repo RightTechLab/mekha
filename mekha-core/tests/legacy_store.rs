@@ -68,8 +68,16 @@ fn migration_keeps_every_row_and_converts_money() {
         let n: i64 = conn.query_row(&format!("SELECT COUNT(*) FROM main.{table}"), [], |r| r.get(0)).unwrap();
         let expected = if table == "settings" { expected - 1 } else { expected }; // vat_included is gone
         assert_eq!(n, expected, "{table} row count");
-        // v10 drops the old app's cache paths in menus.image_path; old_photo_paths_are_dropped_... checks that.
-        let cols = shared_columns(&conn, &table).into_iter().filter(|c| !(table == "menus" && c == "image_path")).collect::<Vec<_>>().join(", ");
+        // v10 drops cache paths in menus.image_path; v11 converts legacy held orders to draft and frees their table.
+        let cols = shared_columns(&conn, &table)
+            .into_iter()
+            .filter(|c| {
+                !(table == "menus" && c == "image_path")
+                    && !(table == "orders" && (c == "status" || c == "updated_at"))
+                    && !(table == "tables" && (c == "status" || c == "current_order_id"))
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
         let lost: i64 = conn
             .query_row(
                 &format!(
@@ -241,4 +249,68 @@ fn old_photo_paths_are_dropped_and_photos_in_the_row_kept() {
     assert!(matches!(store.save_menu(&m), Err(StoreError::Invalid(_))));
     assert!(store.set_menu_photo(&m.id, Some("https://example.com/x.jpg")).is_err());
     store.set_menu_photo(&m.id, None).unwrap();
+}
+
+#[test]
+fn s8_failed_restore_leaves_live_db_untouched_and_requires_audit_logs() {
+    let dir = scratch("s8");
+    let path = migrated_copy(&dir);
+    let mut live = Store::open(&path).unwrap();
+    let before = live.transactions(&TransactionFilter::default()).unwrap().len();
+    assert!(before > 0);
+
+    let bad = dir.join("bad-v6.db");
+    drop(Store::open(&bad).unwrap());
+    Connection::open(&bad).unwrap().execute_batch("PRAGMA user_version = 6;").unwrap();
+    assert!(live.restore_from(&bad).is_err());
+    assert_eq!(live.transactions(&TransactionFilter::default()).unwrap().len(), before);
+
+    let no_audit = dir.join("no-audit.db");
+    drop(Store::open(&no_audit).unwrap());
+    Connection::open(&no_audit).unwrap().execute_batch("DROP TABLE audit_logs;").unwrap();
+    assert!(matches!(live.restore_from(&no_audit), Err(StoreError::NotABackup(_))));
+}
+
+#[test]
+fn s10_legacy_open_order_settles_and_held_table_is_freed() {
+    let dir = scratch("s10");
+    let v6 = dir.join("open-v6.db");
+    {
+        let conn = Connection::open(&v6).unwrap();
+        conn.execute_batch(include_str!("../src/store/legacy_v1.sql")).unwrap();
+        conn.execute_batch(
+            "PRAGMA user_version = 6;
+             INSERT INTO tables (id, name, status, current_order_id, sort_order, is_active) VALUES ('t5', 'โต๊ะ 5', 'occupied', 'o1', 1, 1);
+             INSERT INTO orders (id, table_id, status) VALUES ('o1', 't5', 'open');
+             INSERT INTO order_items (id, order_id, menu_id, menu_name, unit_price, quantity, selected_options, item_total)
+             VALUES ('oi1', 'o1', NULL, 'กาแฟ', 100.0, 1, '[]', 100.0);
+             INSERT INTO transactions (id, order_id, payment_method, amount_thb, status)
+             VALUES ('tx1', 'o1', 'promptpay', 100.0, 'pending');",
+        )
+        .unwrap();
+    }
+    let mut store = Store::open(&v6).unwrap();
+    assert_eq!(store.bill_state("o1").unwrap().quote.unwrap().total, Satang(10_000));
+    assert_eq!(store.confirm("tx1", None).unwrap(), mekha_core::model::OrderStatus::Paid);
+    assert_eq!(store.active_tables().unwrap()[0].status, mekha_core::model::TableStatus::Available);
+
+    let migrated = Store::open(migrated_copy(&dir)).unwrap();
+    assert!(migrated.active_tables().unwrap().iter().all(|t| t.status == mekha_core::model::TableStatus::Available));
+}
+
+#[test]
+fn s11_v1_vat_excluded_migrates_to_excluded() {
+    let dir = scratch("s11");
+    let v1 = dir.join("v1.db");
+    {
+        let conn = Connection::open(&v1).unwrap();
+        conn.execute_batch(include_str!("../src/store/legacy_v1.sql")).unwrap();
+        conn.execute_batch(
+            "PRAGMA user_version = 1;
+             INSERT OR REPLACE INTO settings (key, value) VALUES ('vat_rate', '7'), ('vat_included', '0');",
+        )
+        .unwrap();
+    }
+    let store = Store::open(&v1).unwrap();
+    assert_eq!(store.settings().unwrap().pricing.vat, Vat::Excluded(Rate(700)));
 }

@@ -64,11 +64,11 @@ import com.mekha.ffi.Shop
 import com.mekha.ffi.parseBaht
 
 /** The till: which cart is shown, what the keypad holds, and the menu it sells. */
-class Till(private val shop: Shop) {
+class Till(private val shop: Shop, initialTableId: String? = null, private val onTableChange: (String?) -> Unit = {}) {
     val tablesOn = shop.settings().tablesEnabled
     var tables by mutableStateOf(if (tablesOn) shop.tables() else emptyList())
-    var tableId by mutableStateOf<String?>(null)
-    var cart by mutableStateOf(shop.cart(null))
+    var tableId by mutableStateOf(initialTableId?.takeIf { id -> tablesOn && tables.any { it.id == id } })
+    var cart by mutableStateOf(shop.cart(tableId))
     val openBills = shop.openBills()
     var menus by mutableStateOf(shop.menusOnSale())
     var keypad by mutableStateOf(false)
@@ -92,6 +92,7 @@ class Till(private val shop: Shop) {
 
     fun switchTable(id: String?) {
         tableId = id
+        onTableChange(id)
         cart = shop.cart(id)
         tables = shop.tables()
     }
@@ -131,8 +132,8 @@ class Till(private val shop: Shop) {
 }
 
 @Composable
-fun PosScreen(shop: Shop, onPay: (orderId: String) -> Unit) {
-    val t = remember { Till(shop) }
+fun PosScreen(shop: Shop, initialTableId: String? = null, onTableChange: (String?) -> Unit = {}, onPay: (orderId: String) -> Unit) {
+    val t = remember { Till(shop, initialTableId, onTableChange) }
     var picking by remember { mutableStateOf(false) }
     var listing by remember { mutableStateOf(false) }
     var cartOpen by remember { mutableStateOf(false) }
@@ -458,6 +459,7 @@ private fun TablePicker(t: Till, onDismiss: () -> Unit, onResume: (String) -> Un
                     ListRow(selected = table.id == t.tableId, onClick = { if (bill != null) onResume(bill) else { t.switchTable(table.id); onDismiss() } }) {
                         Text(table.name, Modifier.weight(1f).testTag("table-${table.name}"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                         if (bill != null) Text("ค้างจ่าย · เปิดบิล", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.pending)
+                        else if (table.hasDraft) Text("มีรายการในตะกร้า", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

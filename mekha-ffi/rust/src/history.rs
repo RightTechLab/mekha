@@ -104,9 +104,11 @@ impl Shop {
     /// Payments of a period, newest first. `methods` empty means every method. Voided and cancelled
     /// payments are left out unless `include_voided`.
     pub fn history(&self, period: Period, methods: Vec<String>, include_voided: bool) -> Result<History, MekhaError> {
-        let store = self.store.lock().unwrap();
+        let mut store = self.store.lock().unwrap();
+        let now_secs = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
+        store.expire_overdue(now_secs)?;
         let all = store.transactions(&TransactionFilter { range: Some(range(&period, today())), ..Default::default() })?;
-        let tables: HashMap<String, String> = store.active_tables()?.into_iter().map(|t| (t.id, t.name)).collect();
+        let tables: HashMap<String, String> = store.all_table_names()?;
         let mut orders: HashMap<String, (String, Option<String>)> = HashMap::new();
         let mut by_method: Vec<MethodShare> = vec![];
         let (mut net, mut bills, mut voids, mut void_satang) = (0, BTreeSet::new(), BTreeSet::new(), 0);
@@ -179,7 +181,10 @@ impl Shop {
         if role == Role::Cashier && !owner_pin.is_some_and(|pin| self.unlock(Role::Owner, pin)) {
             return Err(MekhaError::Invalid { reason: "PIN เจ้าของร้านไม่ถูกต้อง".into() });
         }
-        Ok(self.store.lock().unwrap().void_bill(&order_id, &reason, model::Role::from(role))?)
+        let mut store = self.store.lock().unwrap();
+        store.void_bill(&order_id, &reason, model::Role::from(role))?;
+        self.drop_watches_for_order(&order_id, &store);
+        Ok(())
     }
 
     pub fn audit(&self, order_id: String) -> Result<Vec<AuditView>, MekhaError> {
@@ -261,5 +266,18 @@ mod tests {
         assert!(shown.rows.iter().filter(|r| r.status == "voided").all(|r| r.void_reason.as_deref() == Some("ลูกค้ายกเลิก")));
         let audit = shop.audit(first).unwrap();
         assert_eq!((audit.len(), audit[0].by, audit[0].reason.as_deref()), (1, Some(Role::Cashier), Some("ลูกค้ายกเลิก")));
+
+        // S34: retired table keeps its table_name in history
+        let mut s = shop.settings().unwrap();
+        s.tables_enabled = true;
+        s.table_count = 2;
+        shop.save_settings(s.clone()).unwrap();
+        let o2 = shop.cart(Some("table-2".into())).unwrap().order_id;
+        shop.add_menu_to_cart(o2.clone(), "latte".into(), vec![], 1, None).unwrap();
+        shop.start_checkout(o2.clone()).unwrap();
+        shop.pay_cash(o2, Target::Remaining, Role::Owner).unwrap();
+        s.table_count = 1;
+        shop.save_settings(s).unwrap();
+        assert_eq!(shop.history(Period::Today, vec![], false).unwrap().rows[0].table_name.as_deref(), Some("โต๊ะ 2"));
     }
 }

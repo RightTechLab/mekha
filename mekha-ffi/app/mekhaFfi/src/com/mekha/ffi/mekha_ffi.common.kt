@@ -360,6 +360,12 @@ public interface ShopInterface {
     public fun `setMenuPhoto`(`menuId`: kotlin.String, `photo`: kotlin.String?)
     
     /**
+     * Replaces the photo only if the stored value still equals `expected`.
+     */
+    @Throws(MekhaException::class)
+    public fun `setMenuPhotoIf`(`menuId`: kotlin.String, `expected`: kotlin.String?, `photo`: kotlin.String?): kotlin.Boolean
+    
+    /**
      * Sets a role's PIN. Exactly six digits.
      */
     @Throws(MekhaException::class)
@@ -640,6 +646,12 @@ public expect open class Shop: Disposable, ShopInterface {
      */
     @Throws(MekhaException::class)
     public override fun `setMenuPhoto`(`menuId`: kotlin.String, `photo`: kotlin.String?)
+    
+    /**
+     * Replaces the photo only if the stored value still equals `expected`.
+     */
+    @Throws(MekhaException::class)
+    public override fun `setMenuPhotoIf`(`menuId`: kotlin.String, `expected`: kotlin.String?, `photo`: kotlin.String?): kotlin.Boolean
     
     /**
      * Sets a role's PIN. Exactly six digits.
@@ -1219,7 +1231,11 @@ public data class TableView (
     /**
      * The bill this table is paying, until it is paid in full.
      */
-    var `openOrderId`: kotlin.String?
+    var `openOrderId`: kotlin.String?, 
+    /**
+     * True when the table has items waiting in its draft cart.
+     */
+    var `hasDraft`: kotlin.Boolean
 ) {
     public companion object
 }

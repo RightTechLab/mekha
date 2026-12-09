@@ -239,10 +239,13 @@ impl LnurlClient {
             .ok_or_else(|| NetError::BadResponse { url: url.clone(), reason: "no pr".into() })?;
         // A zap invoice commits to the zap request; a plain one to the LNURL metadata. A service that
         // ignored the zap request still gets paid, but no receipt will come, so the zap is dropped.
-        let committed = zap.as_ref().map_or(p.metadata.as_str(), |z| z.request.json.as_str());
-        let (invoice, zap) = match check_invoice(pr, msat, committed, now) {
-            Err(InvoiceProblem::WrongDescription) if zap.is_some() => (check_invoice(pr, msat, &p.metadata, now)?, None),
-            checked => (checked?, zap),
+        let (invoice, zap) = match &zap {
+            Some(z) => match crate::lightning::check_zap_invoice(pr, msat, &z.request.json, now) {
+                Ok(inv) => (inv, zap),
+                Err(InvoiceProblem::WrongDescription) => (check_invoice(pr, msat, &p.metadata, now)?, None),
+                Err(e) => return Err(e.into()),
+            },
+            None => (check_invoice(pr, msat, &p.metadata, now)?, None),
         };
         let verify = body.get("verify").and_then(Value::as_str).map(str::to_string);
         if let Some(v) = &verify {
@@ -302,10 +305,22 @@ fn percent_encode(s: &str) -> String {
         .collect()
 }
 
+pub(crate) fn is_loopback_url(url: &str, scheme: &str) -> bool {
+    let Some(rest) = url.strip_prefix(scheme).and_then(|s| s.strip_prefix("://")) else {
+        return false;
+    };
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    let host = if let Some(inner) = authority.strip_prefix('[') {
+        inner.split(']').next().unwrap_or("")
+    } else {
+        authority.split(':').next().unwrap_or("")
+    };
+    matches!(host, "localhost" | "127.0.0.1" | "::1")
+}
+
 /// LUD-06 callbacks must be HTTPS. Plain HTTP is allowed only to this machine, for tests.
 pub(crate) fn require_https(url: &str) -> Result<()> {
-    let local = url.starts_with("http://127.0.0.1") || url.starts_with("http://localhost");
-    if url.starts_with("https://") || local {
+    if url.starts_with("https://") || is_loopback_url(url, "http") {
         Ok(())
     } else {
         Err(NetError::BadResponse { url: url.to_string(), reason: "not https".into() })

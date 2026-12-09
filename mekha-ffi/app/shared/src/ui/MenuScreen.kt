@@ -152,15 +152,16 @@ class MenuManager(private val shop: Shop) {
         reload()
     }
 
-    fun addCategory(name: String) {
-        try {
-            shop.saveCategory(Category(newId(), name.trim(), null, (categories.maxOfOrNull { it.sortOrder } ?: -1) + 1))
-            reload()
-            selected = name.trim()
-            message = null
-        } catch (e: MekhaException) {
-            message = e.text
-        }
+    fun addCategory(name: String): String? = try {
+        shop.saveCategory(Category(newId(), name.trim(), null, (categories.maxOfOrNull { it.sortOrder } ?: -1) + 1))
+        reload()
+        selected = name.trim()
+        message = null
+        null
+    } catch (e: MekhaException) {
+        val text = if (e.text.contains("already exists", ignoreCase = true)) "มีหมวดหมู่นี้อยู่แล้ว" else e.text
+        message = text
+        text
     }
 }
 
@@ -185,6 +186,7 @@ fun MenuScreen(shop: Shop) {
             m.categories.forEach { c -> Pill(c.name, c.name == m.selected) { m.selected = c.name; m.draft = null } }
             Pill("+ เพิ่มหมวด", false) { addingCategory = true }
         }
+        if (m.draft == null) m.message?.let { Text(it, Modifier.testTag("menu-message"), style = MaterialTheme.typography.bodyMedium, color = if (it == "บันทึกแล้ว") Mekha.colors.success else Mekha.colors.error) }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             if (m.categories.isEmpty()) Empty("เพิ่มหมวดก่อน แล้วค่อยเพิ่มเมนูในหมวดนั้น")
             else if (m.shown.isEmpty()) Empty("หมวดนี้ยังไม่มีเมนู")
@@ -195,19 +197,24 @@ fun MenuScreen(shop: Shop) {
             Text("จัดการเมนู", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Text("  ${m.menus.size} เมนู · ${m.categories.size} หมวด", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
             Spacer(Modifier.weight(1f))
+            if (m.draft == null) m.message?.let { Text(it, Modifier.padding(end = 16.dp).testTag("menu-message"), style = MaterialTheme.typography.bodyMedium, color = if (it == "บันทึกแล้ว") Mekha.colors.success else Mekha.colors.error) }
             OutlineButton(MekhaIcons.plus, "เมนูใหม่", enabled = m.selected != null) { m.newMenu() }
         }
         Row(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, bottom = 24.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Panel(Modifier.width(if (compact) 180.dp else 220.dp)) {
                 PanelHeader("หมวดหมู่", null)
-                CategoryRows(m)
-                TextAction(MekhaIcons.plus, "เพิ่มหมวด") { addingCategory = true }
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    CategoryRows(m)
+                    TextAction(MekhaIcons.plus, "เพิ่มหมวด") { addingCategory = true }
+                }
             }
             Panel(Modifier.weight(1f)) {
                 PanelHeader("${m.selected ?: "ยังไม่มีหมวด"} · ${m.shown.size} เมนู", "ขาย")
-                if (m.categories.isEmpty()) Empty("เพิ่มหมวดก่อน แล้วค่อยเพิ่มเมนูในหมวดนั้น")
-                else if (m.shown.isEmpty()) Empty("หมวดนี้ยังไม่มีเมนู")
-                MenuRows(m, compact)
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (m.categories.isEmpty()) Empty("เพิ่มหมวดก่อน แล้วค่อยเพิ่มเมนูในหมวดนั้น")
+                    else if (m.shown.isEmpty()) Empty("หมวดนี้ยังไม่มีเมนู")
+                    MenuRows(m, compact)
+                }
             }
             Panel(Modifier.width(if (compact) 360.dp else 440.dp)) {
                 val d = m.draft
@@ -225,7 +232,11 @@ fun MenuScreen(shop: Shop) {
     if (phoneDraft != null && phoneLayout) Sheet(onDismiss = { m.draft = null }) {
         Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { Form(phoneDraft, m, onEditGroup = { editingGroup = it }, onDelete = { confirmDelete = true }) }
     }
-    if (addingCategory) NameDialog("เพิ่มหมวด", "ชื่อหมวด", onDismiss = { addingCategory = false }) { m.addCategory(it); addingCategory = false }
+    if (addingCategory) NameDialog("เพิ่มหมวด", "ชื่อหมวด", onDismiss = { addingCategory = false }) { name ->
+        val err = m.addCategory(name)
+        if (err == null) addingCategory = false
+        err
+    }
     editingGroup?.let { g ->
         GroupDialog(g, onDismiss = { editingGroup = null }, onDelete = {
             m.draft = m.draft?.copy(groups = m.draft!!.groups.filter { it.id != g.id }); editingGroup = null
@@ -429,16 +440,18 @@ private fun GroupDialog(group: OptionGroup, onDismiss: () -> Unit, onDelete: () 
 }
 
 @Composable
-fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+fun NameDialog(title: String, label: String, onDismiss: () -> Unit, onSave: (String) -> String?) {
     var name by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
     AppDialog(onDismiss) {
         Column(
             Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-            Field(label, name, Modifier.fillMaxWidth(), tag = "dialog-name") { name = it }
-            PrimaryButton("เพิ่ม", Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { onSave(name) }
+            Field(label, name, Modifier.fillMaxWidth(), tag = "dialog-name") { name = it; error = null }
+            error?.let { Text(it, Modifier.testTag("dialog-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
+            PrimaryButton("เพิ่ม", Modifier.fillMaxWidth(), enabled = name.isNotBlank()) { error = onSave(name) }
         }
     }
 }
@@ -538,7 +551,7 @@ fun Field(label: String, value: String, modifier: Modifier, prefix: String? = nu
             BasicTextField(
                 field,
                 { next ->
-                    val text = if (digits == null) next.text else next.text.filter(Char::isDigit).take(digits)
+                    val text = if (digits == null) next.text else next.text.filter { it in '0'..'9' }.take(digits)
                     val changed = text != field.text
                     field = if (text == next.text) next else TextFieldValue(text, TextRange(text.length))
                     if (changed) onChange(text)

@@ -79,36 +79,12 @@ impl Store {
     }
 
     pub fn save_settings(&self, s: &Settings) -> Result<()> {
-        let (mode, vat) = match s.pricing.vat {
-            Vat::Included(r) => ("included", r),
-            Vat::Excluded(r) => ("excluded", r),
-        };
-        self.set_setting("shop_name", s.shop_name.trim())?;
-        self.set_setting("vat_rate", &percent(vat))?;
-        self.set_setting("vat_mode", mode)?;
-        self.set_setting("service_charge_rate", &percent(s.pricing.service_charge))?;
-        self.set_setting("tables_enabled", if s.tables_enabled { "1" } else { "0" })?;
-        self.set_setting("pin_enabled", if s.pin_enabled { "1" } else { "0" })?;
-        self.set_setting("color_scheme", s.theme.as_str())?;
-        if let Some(at) = &s.last_backup_at {
-            self.set_setting("last_backup_at", at)?;
-        }
-        for (key, value) in [("tax_id", &s.tax_id), ("promptpay_id", &s.promptpay_id), ("ln_address", &s.lightning_address)] {
-            match value.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
-                Some(v) => self.set_setting(key, v)?,
-                None => {
-                    self.conn.execute("DELETE FROM settings WHERE key = ?1", [key])?;
-                }
-            }
-        }
-        Ok(())
+        save_settings_in(&self.conn, s)
     }
 
     /// The next number printed under a QR code. Counts up across restarts.
     pub fn next_serial(&self) -> Result<i64> {
-        let next = self.setting("qr_serial_counter")?.and_then(|v| v.parse::<i64>().ok()).unwrap_or(0) + 1;
-        self.set_setting("qr_serial_counter", &next.to_string())?;
-        Ok(next)
+        next_serial_in(&self.conn)
     }
 
     fn setting(&self, key: &str) -> Result<Option<String>> {
@@ -119,10 +95,48 @@ impl Store {
     }
 
     fn set_setting(&self, key: &str, value: &str) -> Result<()> {
-        self.conn
-            .execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", params![key, value])?;
-        Ok(())
+        set_setting_in(&self.conn, key, value)
     }
+}
+
+pub(crate) fn save_settings_in(conn: &rusqlite::Connection, s: &Settings) -> Result<()> {
+    let (mode, vat) = match s.pricing.vat {
+        Vat::Included(r) => ("included", r),
+        Vat::Excluded(r) => ("excluded", r),
+    };
+    set_setting_in(conn, "shop_name", s.shop_name.trim())?;
+    set_setting_in(conn, "vat_rate", &percent(vat))?;
+    set_setting_in(conn, "vat_mode", mode)?;
+    set_setting_in(conn, "service_charge_rate", &percent(s.pricing.service_charge))?;
+    set_setting_in(conn, "tables_enabled", if s.tables_enabled { "1" } else { "0" })?;
+    set_setting_in(conn, "pin_enabled", if s.pin_enabled { "1" } else { "0" })?;
+    set_setting_in(conn, "color_scheme", s.theme.as_str())?;
+    if let Some(at) = &s.last_backup_at {
+        set_setting_in(conn, "last_backup_at", at)?;
+    }
+    for (key, value) in [("tax_id", &s.tax_id), ("promptpay_id", &s.promptpay_id), ("ln_address", &s.lightning_address)] {
+        match value.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+            Some(v) => set_setting_in(conn, key, v)?,
+            None => {
+                conn.execute("DELETE FROM settings WHERE key = ?1", [key])?;
+            }
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn next_serial_in(conn: &rusqlite::Connection) -> Result<i64> {
+    let cur: Option<String> = conn
+        .query_row("SELECT value FROM settings WHERE key = 'qr_serial_counter'", [], |r| r.get(0))
+        .optional()?;
+    let next = cur.and_then(|v| v.parse::<i64>().ok()).unwrap_or(0) + 1;
+    set_setting_in(conn, "qr_serial_counter", &next.to_string())?;
+    Ok(next)
+}
+
+fn set_setting_in(conn: &rusqlite::Connection, key: &str, value: &str) -> Result<()> {
+    conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)", params![key, value])?;
+    Ok(())
 }
 
 fn rate(text: &str, key: &str) -> Result<Rate> {

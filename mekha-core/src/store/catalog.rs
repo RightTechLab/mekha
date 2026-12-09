@@ -64,6 +64,9 @@ impl Store {
 
     /// Inserts or replaces a menu, and creates its category when the name is new.
     pub fn save_menu(&self, m: &Menu) -> Result<()> {
+        if m.price < Satang::ZERO {
+            return Err(StoreError::Invalid("menu price cannot be negative".into()));
+        }
         check_photo(m.image_path.as_deref())?;
         if let Some(name) = &m.category {
             self.ensure_category(name)?;
@@ -83,6 +86,26 @@ impl Store {
         check_photo(photo)?;
         self.conn.execute("UPDATE menus SET image_path = ?2 WHERE id = ?1", params![id, photo])?;
         Ok(())
+    }
+
+    /// Replaces a menu's photo only when the stored photo still equals `expected`.
+    pub fn set_menu_photo_if(&self, id: &str, expected: Option<&str>, photo: Option<&str>) -> Result<bool> {
+        check_photo(photo)?;
+        let changed = self.conn.execute(
+            "UPDATE menus SET image_path = ?3 WHERE id = ?1 AND image_path IS ?2",
+            params![id, expected, photo],
+        )?;
+        Ok(changed > 0)
+    }
+
+    pub fn tables_with_draft_items(&self) -> Result<std::collections::HashSet<String>> {
+        let mut st = self.conn.prepare(
+            "SELECT DISTINCT o.table_id FROM orders o
+             JOIN order_items oi ON oi.order_id = o.id
+             WHERE o.status = 'draft' AND o.table_id IS NOT NULL",
+        )?;
+        let ids = st.query_map([], |r| r.get::<_, String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(ids.into_iter().collect())
     }
 
     /// Puts a menu on sale or takes it off, without deleting it.
@@ -167,12 +190,38 @@ impl Store {
         if clash.is_some() {
             return Err(StoreError::Invalid(format!("a category named {name:?} already exists")));
         }
-        self.conn.execute(
-            "INSERT INTO categories (id, name, color, sort_order) VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT(id) DO UPDATE SET name = ?2, color = ?3, sort_order = ?4",
-            params![c.id, name, c.color, c.sort_order],
-        )?;
-        Ok(())
+        let old_name: Option<String> = self
+            .conn
+            .query_row("SELECT name FROM categories WHERE id = ?1", [&c.id], |r| r.get(0))
+            .optional()?;
+        self.conn.execute_batch("SAVEPOINT save_category")?;
+        let res = (|| -> Result<()> {
+            self.conn.execute(
+                "INSERT INTO categories (id, name, color, sort_order) VALUES (?1, ?2, ?3, ?4)
+                 ON CONFLICT(id) DO UPDATE SET name = ?2, color = ?3, sort_order = ?4",
+                params![c.id, name, c.color, c.sort_order],
+            )?;
+            if let Some(prev) = old_name.as_deref()
+                && !prev.eq_ignore_ascii_case(name)
+                && prev != name
+            {
+                self.conn.execute(
+                    "UPDATE menus SET category = ?1 WHERE lower(TRIM(category)) = lower(?2)",
+                    params![name, prev],
+                )?;
+            }
+            Ok(())
+        })();
+        match res {
+            Ok(()) => {
+                self.conn.execute_batch("RELEASE SAVEPOINT save_category")?;
+                Ok(())
+            }
+            Err(e) => {
+                let _ = self.conn.execute_batch("ROLLBACK TO SAVEPOINT save_category; RELEASE SAVEPOINT save_category;");
+                Err(e)
+            }
+        }
     }
 
     /// Puts categories in the order given; ids not listed keep their place after them.
@@ -215,6 +264,14 @@ impl Store {
         Ok(())
     }
 
+    pub fn all_table_names(&self) -> Result<std::collections::HashMap<String, String>> {
+        let mut st = self.conn.prepare("SELECT id, name FROM tables")?;
+        let pairs = st
+            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(pairs.into_iter().collect())
+    }
+
     pub fn active_tables(&self) -> Result<Vec<Table>> {
         let mut st = self.conn.prepare(
             "SELECT id, name, sort_order, status, current_order_id FROM tables
@@ -249,33 +306,84 @@ impl Store {
     /// back) at the end, and the last ones are retired. Refused while a table to retire has a bill.
     pub fn set_table_count(&mut self, count: u32) -> Result<()> {
         let tx = self.conn.transaction()?;
-        let active: Vec<(String, String)> = {
-            let mut st = tx.prepare("SELECT id, status FROM tables WHERE is_active = 1 ORDER BY sort_order, name")?;
-            st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?
-        };
-        let count = count as usize;
-        if let Some((_, busy)) = active.iter().skip(count).find(|(_, status)| status != "available") {
-            return Err(StoreError::Invalid(format!("a table that would be removed is {busy}")));
-        }
-        for (id, _) in active.iter().skip(count) {
-            tx.execute("UPDATE tables SET is_active = 0 WHERE id = ?1", [id])?;
-        }
-        for n in active.len()..count {
-            let id = format!("table-{}", n + 1);
-            tx.execute(
-                "INSERT INTO tables (id, name, sort_order) VALUES (?1, ?2, ?3)
-                 ON CONFLICT(id) DO UPDATE SET is_active = 1, status = 'available', current_order_id = NULL, sort_order = ?3",
-                params![id, format!("โต๊ะ {}", n + 1), n as i64],
-            )?;
-        }
+        set_table_count_in(&tx, count)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Saves settings and updates active table count atomically in one transaction.
+    pub fn save_settings_and_tables(&mut self, s: &super::Settings, table_count: u32) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        super::settings::save_settings_in(&tx, s)?;
+        set_table_count_in(&tx, table_count)?;
         tx.commit()?;
         Ok(())
     }
 
     pub fn deactivate_table(&self, id: &str) -> Result<()> {
+        let status: Option<String> = self
+            .conn
+            .query_row("SELECT status FROM tables WHERE id = ?1", [id], |r| r.get(0))
+            .optional()?;
+        if let Some(s) = status.as_deref()
+            && s != "available"
+        {
+            return Err(StoreError::Invalid(format!("a table that would be removed is {s}")));
+        }
         self.conn.execute("UPDATE tables SET is_active = 0 WHERE id = ?1", [id])?;
         Ok(())
     }
+}
+
+pub(crate) fn set_table_count_in(tx: &rusqlite::Connection, count: u32) -> Result<()> {
+    let active: Vec<(String, String)> = {
+        let mut st = tx.prepare("SELECT id, status FROM tables WHERE is_active = 1 ORDER BY sort_order, name")?;
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?
+    };
+    let count = count as usize;
+    if let Some((_, busy)) = active.iter().skip(count).find(|(_, status)| status != "available") {
+        return Err(StoreError::Invalid(format!("a table that would be removed is {busy}")));
+    }
+    for (id, _) in active.iter().skip(count) {
+        tx.execute("UPDATE tables SET is_active = 0 WHERE id = ?1", [id])?;
+    }
+    if count > active.len() {
+        let mut active_ids: std::collections::HashSet<String> = active.iter().map(|(id, _)| id.clone()).collect();
+        let inactive: Vec<String> = {
+            let mut st = tx.prepare("SELECT id FROM tables WHERE is_active = 0 ORDER BY sort_order, name")?;
+            st.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?
+        };
+        let mut need = count - active.len();
+        let mut next_sort = active.len() as i64;
+        for id in inactive {
+            if need == 0 {
+                break;
+            }
+            tx.execute(
+                "UPDATE tables SET is_active = 1, status = 'available', current_order_id = NULL, sort_order = ?2 WHERE id = ?1",
+                params![id, next_sort],
+            )?;
+            active_ids.insert(id);
+            next_sort += 1;
+            need -= 1;
+        }
+        let mut num = 1usize;
+        while need > 0 {
+            let id = format!("table-{num}");
+            num += 1;
+            if active_ids.contains(&id) {
+                continue;
+            }
+            tx.execute(
+                "INSERT INTO tables (id, name, sort_order) VALUES (?1, ?2, ?3)",
+                params![id, format!("โต๊ะ {}", num - 1), next_sort],
+            )?;
+            active_ids.insert(id);
+            next_sort += 1;
+            need -= 1;
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -307,6 +415,30 @@ mod tests {
         store.reorder_categories(&ids).unwrap();
         assert_eq!(store.categories().unwrap().iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["ขนม", "กาแฟ"]);
         assert_eq!(names(&store), ["ครัวซองต์", "ลาเต้", "อเมริกาโน่", "น้ำเปล่า"]);
+    }
+
+    #[test]
+    fn s12_s22_category_rename_cascades_and_set_table_count_preserves_occupied() {
+        let mut store = Store::open_in_memory().unwrap();
+        store.save_menu(&latte()).unwrap();
+        store.save_menu(&Menu { id: "m2".into(), name: "ขนม".into(), category: Some("ขนม".into()), ..latte() }).unwrap();
+        let c1 = store.categories().unwrap().into_iter().find(|c| c.name == "กาแฟ").unwrap();
+        store.save_category(&Category { name: "เครื่องดื่ม".into(), ..c1.clone() }).unwrap();
+        assert_eq!(store.menu("m1").unwrap().unwrap().category.as_deref(), Some("เครื่องดื่ม"));
+        assert!(store.delete_category(&c1.id).is_err());
+
+        store.set_table_count(2).unwrap();
+        let o1 = store.draft_for(Some("table-2")).unwrap();
+        store.add_line(&o1, &crate::store::NewLine { menu_id: None, name: "ลาเต้".into(), unit_price: Satang(5_000), options: vec![], quantity: 1, note: None }).unwrap();
+        store.start_checkout(&o1, crate::pricing::PricingSettings { service_charge: crate::money::Rate::ZERO, vat: crate::pricing::Vat::Included(crate::money::Rate::ZERO) }).unwrap();
+        assert!(store.deactivate_table("table-2").is_err());
+        store.deactivate_table("table-1").unwrap();
+        store.set_table_count(2).unwrap();
+        let tables = store.active_tables().unwrap();
+        assert_eq!(tables.len(), 2);
+        let t2 = tables.iter().find(|t| t.id == "table-2").unwrap();
+        assert_eq!(t2.status, TableStatus::Occupied);
+        assert_eq!(t2.current_order_id.as_deref(), Some(o1.as_str()));
     }
 
     #[test]

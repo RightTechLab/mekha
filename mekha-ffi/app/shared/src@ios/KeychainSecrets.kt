@@ -25,6 +25,8 @@ import platform.Foundation.dataUsingEncoding
 import platform.Security.SecItemAdd
 import platform.Security.SecItemCopyMatching
 import platform.Security.SecItemDelete
+import platform.Security.SecItemUpdate
+import platform.Security.errSecDuplicateItem
 import platform.Security.errSecSuccess
 import platform.Security.kSecAttrAccessible
 import platform.Security.kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -53,16 +55,24 @@ class KeychainSecrets(private val service: String = "com.pos.mekha") : SecretSto
     }
 
     override fun put(key: String, value: String) {
-        val delete = query(key) { _, _ -> }
-        SecItemDelete(delete)
-        CFRelease(delete)
         val data = (value as NSString).dataUsingEncoding(NSUTF8StringEncoding)!!
         val add = query(key) { d, bridge ->
             CFDictionaryAddValue(d, kSecValueData, bridge(data))
             CFDictionaryAddValue(d, kSecAttrAccessible, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly)
         }
-        val status = SecItemAdd(add, null)
+        var status = SecItemAdd(add, null)
         CFRelease(add)
+        if (status == errSecDuplicateItem) {
+            val match = query(key) { _, _ -> }
+            val attrs = CFDictionaryCreateMutable(null, 0, kCFTypeDictionaryKeyCallBacks.ptr, kCFTypeDictionaryValueCallBacks.ptr)
+            val retainedData = CFBridgingRetain(data)
+            CFDictionaryAddValue(attrs, kSecValueData, retainedData)
+            CFDictionaryAddValue(attrs, kSecAttrAccessible, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly)
+            status = SecItemUpdate(match, attrs)
+            CFRelease(retainedData)
+            CFRelease(attrs)
+            CFRelease(match)
+        }
         check(status == errSecSuccess) { "Keychain refused to store $key (OSStatus $status)" }
     }
 

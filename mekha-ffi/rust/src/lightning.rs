@@ -27,6 +27,7 @@ pub(crate) struct LightningState {
     clients: Mutex<HashMap<String, Arc<LnurlClient>>>,
     rates: Mutex<Option<Arc<RateSource>>>,
     watches: Mutex<HashMap<String, Arc<Mutex<PaymentWatch>>>>,
+    nostr_key_lock: Mutex<()>,
     /// Tests point these at a local server instead of the address's domain and CoinGecko.
     #[cfg(test)]
     pub(crate) urls: Mutex<Option<(String, String)>>,
@@ -51,7 +52,27 @@ fn invalid(reason: impl ToString) -> MekhaError {
 }
 
 impl Shop {
+    pub(crate) fn drop_watch(&self, payment_id: &str) {
+        self.lightning.watches.lock().unwrap().remove(payment_id);
+    }
+
+    pub(crate) fn drop_watches_for_order(&self, order_id: &str, store: &mekha_core::store::Store) {
+        if let Ok(txns) = store.transactions_of_order(order_id) {
+            let mut watches = self.lightning.watches.lock().unwrap();
+            for t in txns {
+                watches.remove(&t.id);
+            }
+        }
+    }
+
+    pub(crate) fn clear_lightning_state(&self) {
+        self.lightning.watches.lock().unwrap().clear();
+        self.lightning.clients.lock().unwrap().clear();
+        *self.lightning.rates.lock().unwrap() = None;
+    }
+
     fn nostr_keys(&self) -> Result<NostrKeys, MekhaError> {
+        let _guard = self.lightning.nostr_key_lock.lock().unwrap();
         if let Some(hex) = self.secrets.get(NOSTR_KEY.into()) {
             let bytes: Vec<u8> = (0..hex.len()).step_by(2).filter_map(|i| u8::from_str_radix(hex.get(i..i + 2)?, 16).ok()).collect();
             if let Some(keys) = bytes.try_into().ok().and_then(NostrKeys::from_secret) {
@@ -112,16 +133,15 @@ impl Shop {
         let zap = ZapSetup { keys: self.nostr_keys()?, relays: RELAYS.map(String::from).to_vec() };
         let charge = self.lnurl(&address)?.charge(Satang(amount), rate, now(), Some(&zap)).map_err(|e| invalid(format!("ขอ invoice ไม่ได้: {e}")))?;
         let mut store = self.store.lock().unwrap();
-        let serial = store.next_serial()?;
         let details = PaymentDetails::Lightning {
             invoice: charge.invoice.bolt11.clone(),
             verify_url: charge.verify_url.clone(),
             amount_sat: charge.amount_sat,
             btc_rate_thb: rate,
             expires_at: Some(charge.invoice.expires_at),
-            serial,
+            serial: 0,
         };
-        let payment_id = store.pay(&order_id, &crate::checkout::to_core_target(&target), &details, Some(model::Role::from(cashier)))?;
+        let payment_id = store.pay_expecting(&order_id, &crate::checkout::to_core_target(&target), Some(Satang(amount)), &details, Some(model::Role::from(cashier)))?;
         self.lightning.watches.lock().unwrap().insert(payment_id, Arc::new(Mutex::new(PaymentWatch::start(&charge))));
         bill_view(&mut store, &order_id)
     }
@@ -130,12 +150,19 @@ impl Shop {
     /// as completed with its preimage. After an app restart there is no watch, and the cashier
     /// confirms by hand.
     pub fn watch_lightning(&self, payment_id: String, wait_ms: u32) -> Result<LightningStatus, MekhaError> {
-        let status = self.store.lock().unwrap().transaction(&payment_id)?.map(|t| t.status);
+        let status = {
+            let mut store = self.store.lock().unwrap();
+            store.expire_overdue(now())?;
+            store.transaction(&payment_id)?.map(|t| t.status)
+        };
         match status {
             Some(model::TransactionStatus::Pending) => {}
-            Some(model::TransactionStatus::Completed) => return Ok(LightningStatus::Paid),
+            Some(model::TransactionStatus::Completed) => {
+                self.drop_watch(&payment_id);
+                return Ok(LightningStatus::Paid);
+            }
             _ => {
-                self.lightning.watches.lock().unwrap().remove(&payment_id);
+                self.drop_watch(&payment_id);
                 return Ok(LightningStatus::Over);
             }
         }
@@ -147,11 +174,31 @@ impl Shop {
         };
         match seen {
             Ok(Verified::Settled { preimage }) => {
-                self.store.lock().unwrap().confirm(&payment_id, preimage.as_deref())?;
-                self.lightning.watches.lock().unwrap().remove(&payment_id);
-                Ok(LightningStatus::Paid)
+                self.drop_watch(&payment_id);
+                match self.store.lock().unwrap().confirm(&payment_id, preimage.as_deref()) {
+                    Ok(_) => Ok(LightningStatus::Paid),
+                    Err(mekha_core::store::StoreError::Rejected(mekha_core::checkout::Rejection::NotPending)) => Ok(LightningStatus::Over),
+                    Err(e) => Err(e.into()),
+                }
             }
-            Ok(Verified::Pending) | Err(_) => Ok(LightningStatus::Pending { automatic }),
+            Ok(Verified::Pending) | Err(_) => {
+                let expired = {
+                    let mut store = self.store.lock().unwrap();
+                    store.expire_overdue(now())?;
+                    store.transaction(&payment_id)?.map(|t| t.status)
+                };
+                match expired {
+                    Some(model::TransactionStatus::Completed) => {
+                        self.drop_watch(&payment_id);
+                        Ok(LightningStatus::Paid)
+                    }
+                    Some(model::TransactionStatus::Pending) => Ok(LightningStatus::Pending { automatic }),
+                    _ => {
+                        self.drop_watch(&payment_id);
+                        Ok(LightningStatus::Over)
+                    }
+                }
+            }
         }
     }
 }
@@ -243,5 +290,117 @@ mod tests {
         let bill = shop.bill(order).unwrap();
         assert_eq!(bill.status, "paid");
         assert_eq!(shop.watch_lightning(p.id, 0).unwrap(), LightningStatus::Paid, "asking again stays paid");
+        assert!(shop.lightning.watches.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn s1_s15_s17_s18_lightning_toctou_expiry_watch_cleanup_and_cancel_race() {
+        use std::sync::Barrier;
+
+        let mut server = Server::new();
+        let meta = r#"[["text/plain","mekha"]]"#;
+        server
+            .mock("GET", "/p")
+            .with_body(json!({"tag":"payRequest","callback":format!("{}/cb", server.url()),"minSendable":1_000,"maxSendable":1_000_000_000,"metadata":meta}).to_string())
+            .create();
+        server.mock("GET", "/rate").with_body(r#"{"bitcoin":{"thb":3400000}}"#).create();
+
+        // S1: TOCTOU discount while /cb in flight is refused
+        let hit = Arc::new(Barrier::new(2));
+        let rel = Arc::new(Barrier::new(2));
+        let (h2, r2) = (hit.clone(), rel.clone());
+        let pr_long = invoice(2_500_000, meta);
+        let cb1 = server
+            .mock("GET", "/cb")
+            .match_query(Matcher::Any)
+            .with_body_from_request(move |_| {
+                h2.wait();
+                r2.wait();
+                json!({"pr": pr_long}).to_string().into_bytes()
+            })
+            .create();
+
+        let dir = std::env::temp_dir().join(format!("mekha-ffi-ln-s1-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let shop = Shop::open(dir.join("mekha.db").to_string_lossy().into(), Arc::new(Secrets::default())).unwrap();
+        shop.set_pin(Role::Owner, "123456".into()).unwrap();
+        *shop.lightning.urls.lock().unwrap() = Some((format!("{}/p", server.url()), format!("{}/rate", server.url())));
+        let mut s = shop.settings().unwrap();
+        s.lightning_address = Some("mekha@example.com".into());
+        shop.save_settings(s).unwrap();
+        shop.save_menu(MenuItem { id: "latte".into(), name: "ลาเต้".into(), price_satang: 8_500, category: None, image_path: None, available: true, sort_order: 0 }, vec![]).unwrap();
+        let o1 = shop.cart(None).unwrap().order_id;
+        shop.add_menu_to_cart(o1.clone(), "latte".into(), vec![], 1, None).unwrap();
+        shop.start_checkout(o1.clone()).unwrap();
+
+        let shop_t = shop.clone();
+        let o1_t = o1.clone();
+        let handle = std::thread::spawn(move || shop_t.open_lightning(o1_t, Target::Remaining, Role::Cashier));
+        hit.wait();
+        shop.set_bill_discount(o1.clone(), Some(crate::DiscountInput { percent: false, value: 5_000 })).unwrap();
+        rel.wait();
+        assert!(handle.join().unwrap().is_err(), "S1: TOCTOU amount change must be rejected");
+        assert!(shop.lightning.watches.lock().unwrap().is_empty());
+        cb1.remove();
+
+        // S17 + S18: cancel_payment drops watch; cancel during verify returns Over cleanly
+        let hit_v = Arc::new(Barrier::new(2));
+        let rel_v = Arc::new(Barrier::new(2));
+        let (hv2, rv2) = (hit_v.clone(), rel_v.clone());
+        let cb2 = server
+            .mock("GET", "/cb")
+            .match_query(Matcher::Any)
+            .with_body(json!({"pr": invoice(2_500_000, meta), "verify": format!("{}/verify", server.url())}).to_string())
+            .create();
+        let v_mock = server
+            .mock("GET", "/verify")
+            .with_body_from_request(move |_| {
+                hv2.wait();
+                rv2.wait();
+                format!(r#"{{"status":"OK","settled":true,"preimage":"{}"}}"#, "07".repeat(32)).into_bytes()
+            })
+            .create();
+
+        shop.set_bill_discount(o1.clone(), None).unwrap();
+        let b2 = shop.open_lightning(o1.clone(), Target::Remaining, Role::Owner).unwrap();
+        let p2 = b2.payments.last().unwrap().id.clone();
+        let shop_w = shop.clone();
+        let p2_w = p2.clone();
+        let wh = std::thread::spawn(move || shop_w.watch_lightning(p2_w, 50));
+        hit_v.wait();
+        shop.cancel_payment(p2.clone()).unwrap();
+        rel_v.wait();
+        assert_eq!(wh.join().unwrap().unwrap(), LightningStatus::Over);
+        assert!(shop.lightning.watches.lock().unwrap().is_empty());
+        cb2.remove();
+        v_mock.remove();
+
+        // S15: expired invoice transitions to Over in watch_lightning and expired in history
+        let key = SecretKey::from_slice(&[0x42; 32]).unwrap();
+        let short_pr = InvoiceBuilder::new(Currency::Bitcoin)
+            .description_hash(sha256::Hash::hash(meta.as_bytes()))
+            .payment_hash(sha256::Hash::hash(&[7; 32]))
+            .payment_secret(PaymentSecret([9; 32]))
+            .amount_milli_satoshis(2_500_000)
+            .duration_since_epoch(SystemTime::now().duration_since(UNIX_EPOCH).unwrap())
+            .expiry_time(Duration::from_secs(1))
+            .min_final_cltv_expiry_delta(144)
+            .build_signed(|h| Secp256k1::new().sign_ecdsa_recoverable(h, &key))
+            .unwrap()
+            .to_string();
+        server
+            .mock("GET", "/cb")
+            .match_query(Matcher::Any)
+            .with_body(json!({"pr": short_pr, "verify": format!("{}/verify", server.url())}).to_string())
+            .create();
+        server.mock("GET", "/verify").with_body(r#"{"status":"OK","settled":false}"#).create();
+        let b3 = shop.open_lightning(o1, Target::Remaining, Role::Owner).unwrap();
+        let p3 = b3.payments.last().unwrap().id.clone();
+        std::thread::sleep(Duration::from_secs(2));
+        assert_eq!(shop.watch_lightning(p3.clone(), 50).unwrap(), LightningStatus::Over);
+        let hist = shop.history(crate::history::Period::Today, vec![], true).unwrap();
+        assert_eq!(hist.rows.iter().find(|r| r.id == p3).unwrap().status, "expired");
+        assert!(shop.lightning.watches.lock().unwrap().is_empty());
     }
 }

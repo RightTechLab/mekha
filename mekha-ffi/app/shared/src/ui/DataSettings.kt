@@ -6,10 +6,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -66,7 +70,7 @@ internal fun LightningReportDialog(shop: Shop, files: Files, say: (Boolean, Stri
 
 @OptIn(kotlin.time.ExperimentalTime::class)
 @Composable
-internal fun DataGroup(shop: Shop, files: Files, say: (Boolean, String) -> Unit, onReset: () -> Unit) {
+internal fun DataGroup(shop: Shop, files: Files, say: (Boolean, String) -> Unit, onReset: () -> Unit, onImported: () -> Unit = {}) {
     var saved by remember { mutableStateOf(shop.backups(AppDirs.backups)) }
     var exporting by remember { mutableStateOf(false) }
     var restoring by remember { mutableStateOf(false) }
@@ -77,6 +81,7 @@ internal fun DataGroup(shop: Shop, files: Files, say: (Boolean, String) -> Unit,
                 files.pick(FileKind.Json) { path ->
                     if (path != null) attempt(say) {
                         val r = shop.importMenuJson(readTextFile(path))
+                        onImported()
                         say(true, "นำเข้า ${r.menus} เมนู" + (if (r.skippedMenus > 0u) " ข้าม ${r.skippedMenus} ที่มีอยู่แล้ว" else "") + (if (r.tables > 0u) " โต๊ะ ${r.tables}" else ""))
                     }
                 }
@@ -129,13 +134,15 @@ private fun RestoreDialog(saved: List<BackupFile>, onDismiss: () -> Unit, onPick
     Sheetlike("กู้คืนจากไฟล์", onDismiss) {
         if (saved.isEmpty()) Empty("ยังไม่มีไฟล์สำรองในเครื่อง")
         else Label("ไฟล์สำรองในเครื่อง")
-        saved.forEachIndexed { i, b ->
-            Row(
-                Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp)).clickable { onPick(b) }.padding(horizontal = 16.dp).testTag("backup-$i"),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(shortDate(b.at.take(10)) + " " + b.at.drop(11), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-                if (i == 0) Text("ล่าสุด", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            saved.forEachIndexed { i, b ->
+                Row(
+                    Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp)).clickable { onPick(b) }.padding(horizontal = 16.dp).testTag("backup-$i"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(shortDate(b.at.take(10)) + " " + b.at.drop(11), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                    if (i == 0) Text("ล่าสุด", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
+                }
             }
         }
         OutlineButton(MekhaIcons.upload, "เลือกไฟล์อื่น", Modifier.fillMaxWidth().testTag("restore-pick"), onClick = onPickFile)
@@ -192,10 +199,10 @@ private fun WipeDialog(onDismiss: () -> Unit, onWipe: (pin: String) -> String?) 
 
 /** A centred dialog card with a title, matching the app's other dialogs. */
 @Composable
-private fun Sheetlike(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+private fun Sheetlike(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     AppDialog(onDismiss) {
         Column(
-            Modifier.dialog(460.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).padding(24.dp),
+            Modifier.dialog(460.dp).windowInsetsPadding(SafeArea).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)

@@ -27,6 +27,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,10 +53,13 @@ import kotlinx.coroutines.withContext
 /** Percent text ("7", "7.5") as basis points, or null. */
 fun percentToBp(text: String): UInt? {
     val t = text.trim()
-    if (t.isEmpty() || t.count { it == '.' } > 1 || t.any { !it.isDigit() && it != '.' }) return null
+    if (t.isEmpty() || t.count { it == '.' } > 1 || t.any { it !in '0'..'9' && it != '.' }) return null
     val (whole, frac) = t.split('.').let { it[0] to it.getOrElse(1) { "" } }
-    if (frac.length > 2) return null
-    return ((whole.ifEmpty { "0" }.toUInt()) * 100u + frac.padEnd(2, '0').toUInt()).takeIf { it <= 10_000u }
+    if ((whole.isEmpty() && frac.isEmpty()) || whole.length > 3 || frac.length > 2) return null
+    val w = whole.ifEmpty { "0" }.toUIntOrNull() ?: return null
+    val f = frac.padEnd(2, '0').toUIntOrNull() ?: return null
+    if (w > 100u) return null
+    return (w * 100u + f).takeIf { it <= 10_000u }
 }
 
 fun bpToPercent(bp: UInt): String = if (bp % 100u == 0u) "${bp / 100u}" else "${bp / 100u}.${(bp % 100u).toString().padStart(2, '0').trimEnd('0')}"
@@ -101,6 +105,10 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
     var reporting by remember { mutableStateOf(false) }
     val say: (Boolean, String) -> Unit = { ok, text -> status = ok to text }
 
+    val latest = remember { arrayOf(form, saved) }
+    latest[0] = form
+    latest[1] = saved
+
     LaunchedEffect(form) {
         if (form == saved) return@LaunchedEffect
         delay(600)
@@ -110,7 +118,19 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
             saved = form
             true to "บันทึกแล้ว"
         } catch (e: MekhaException) {
+            val actual = SettingsForm.of(shop.settings())
+            if (form.tableCount != actual.tableCount) {
+                form = form.copy(tableCount = actual.tableCount)
+                saved = actual
+            }
             false to e.text
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            val cur = latest[0]
+            val prev = latest[1]
+            if (cur != prev) cur.toSettings()?.let { runCatching { shop.saveSettings(it) } }
         }
     }
     LaunchedEffect(saved.lightning) {
@@ -189,8 +209,8 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
     val tables: @Composable () -> Unit = {
         Group("ระบบโต๊ะ") {
             ToggleRow("เปิดระบบโต๊ะ", form.tablesOn, "tables-on") { form = form.copy(tablesOn = it, tableCount = if (it && form.tableCount == 0) 6 else form.tableCount) }
-            if (form.tablesOn) Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("จำนวนโต๊ะ", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+            if (form.tablesOn) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("จำนวนโต๊ะ", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
                 Stepper(form.tableCount, { form = form.copy(tableCount = (form.tableCount - 1).coerceAtLeast(0)) }, { form = form.copy(tableCount = form.tableCount + 1) })
             }
         }
@@ -206,11 +226,14 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
                 Text(" เจ้าของร้าน", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.weight(1f))
-            status?.let { (ok, text) -> Text(text, style = MaterialTheme.typography.bodyMedium, color = if (ok) Mekha.colors.success else Mekha.colors.error, modifier = Modifier.testTag("settings-status")) }
+            if (!phone) status?.let { (ok, text) -> Text(text, style = MaterialTheme.typography.bodyMedium, color = if (ok) Mekha.colors.success else Mekha.colors.error, modifier = Modifier.testTag("settings-status")) }
+        }
+        if (phone) status?.let { (ok, text) ->
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = if (ok) Mekha.colors.success else Mekha.colors.error, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).testTag("settings-status"))
         }
         // Tablet: three columns of cards. Phone: the same cards in one scrolling column.
         BoxWithConstraints(Modifier.fillMaxSize().padding(start = if (phone) 16.dp else 24.dp, end = if (phone) 16.dp else 24.dp, bottom = 24.dp)) {
-            val data: @Composable () -> Unit = { DataGroup(shop, files, say, onReset) }
+            val data: @Composable () -> Unit = { DataGroup(shop, files, say, onReset, onImported = { val s = SettingsForm.of(shop.settings()); form = s; saved = s }) }
             val danger: @Composable () -> Unit = { DangerGroup(shop, say, onReset) }
             val columns = listOf(listOf(shopInfo, taxes), listOf(payments, users), listOf(appearance, tables, data, danger))
             if (maxWidth < PhoneWidth) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -226,7 +249,15 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
     if (reporting) LightningReportDialog(shop, files, say) { reporting = false }
     pinFor?.let { role ->
         PinDialog(if (role == Role.OWNER) "PIN เจ้าของร้านใหม่" else "PIN แคชเชียร์", onDismiss = { pinFor = null }) { pin ->
-            shop.setPin(role, pin); pins = shop.pinSetup(); pinFor = null; status = true to "ตั้ง PIN แล้ว"
+            try {
+                shop.setPin(role, pin)
+                pins = shop.pinSetup()
+                pinFor = null
+                status = true to "ตั้ง PIN แล้ว"
+                null
+            } catch (e: MekhaException) {
+                e.text
+            }
         }
     }
 }
@@ -288,20 +319,22 @@ private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, de
 }
 
 @Composable
-private fun PinDialog(title: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+private fun PinDialog(title: String, onDismiss: () -> Unit, onSave: (String) -> String?) {
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
-    val valid = first.length == 6 && first.all { it.isDigit() }
+    var error by remember { mutableStateOf<String?>(null) }
+    val valid = first.length == 6 && first.all { it in '0'..'9' }
     AppDialog(onDismiss) {
         Column(
             Modifier.dialog(420.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-            Field("PIN 6 หลัก", first, Modifier.fillMaxWidth(), numeric = true, digits = 6, tag = "pin-first") { first = it }
-            Field("ใส่อีกครั้ง", second, Modifier.fillMaxWidth(), numeric = true, digits = 6, tag = "pin-second") { second = it }
+            Field("PIN 6 หลัก", first, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "pin-first") { first = it; error = null }
+            Field("ใส่อีกครั้ง", second, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "pin-second") { second = it; error = null }
             if (second.length == 6 && second != first) Text("PIN ไม่ตรงกัน", color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium)
-            PrimaryButton("บันทึก PIN", Modifier.fillMaxWidth(), enabled = valid && first == second) { onSave(first) }
+            error?.let { Text(it, Modifier.testTag("pin-error"), color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
+            PrimaryButton("บันทึก PIN", Modifier.fillMaxWidth(), enabled = valid && first == second) { error = onSave(first) }
         }
     }
 }

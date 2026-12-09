@@ -82,6 +82,10 @@ pub enum Rejection {
     TooManyChoices(String),
     #[error("that option is not one of this menu's")]
     UnknownOption,
+    #[error("a non-empty cart already exists for this table")]
+    DraftExists,
+    #[error("the bill amount changed while preparing payment")]
+    AmountChanged,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

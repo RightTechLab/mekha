@@ -477,3 +477,18 @@ fn v3_a_void_needs_a_reason_and_happens_once() {
     shop.s().add_line(&cart, &line("น้ำ", 1_000, 1)).unwrap();
     assert_eq!(rejected(shop.s().void_bill(&cart, "ตะกร้า", Role::Owner)), Rejection::NotVoidable, "a cart is emptied, not voided");
 }
+
+#[test]
+fn s6_back_to_cart_replaces_empty_draft_and_refuses_non_empty_draft() {
+    let mut shop = Shop::new("s6");
+    let o1 = shop.t07_bill(None);
+    let empty_draft = shop.s().draft_for(None).unwrap();
+    assert_ne!(o1, empty_draft);
+    shop.s().back_to_cart(&o1).unwrap();
+    assert_eq!(shop.s().bill_state(&o1).unwrap().status, OrderStatus::Draft);
+
+    shop.s().start_checkout(&o1, SETTINGS).unwrap();
+    let busy_draft = shop.s().draft_for(None).unwrap();
+    shop.s().add_line(&busy_draft, &line("น้ำ", 1_000, 1)).unwrap();
+    assert_eq!(rejected(shop.s().back_to_cart(&o1)), Rejection::DraftExists);
+}

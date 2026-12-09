@@ -126,31 +126,35 @@ impl Store {
         let mut st = self.conn.prepare(&format!(
             "WITH counted AS (
                  SELECT order_id, SUM(amount_satang) AS got FROM transactions
-                 WHERE {cond} AND order_id IN (SELECT id FROM orders WHERE status = 'paid') GROUP BY order_id
+                 WHERE {cond} GROUP BY order_id
              ), received AS (
-                 SELECT order_id, SUM(amount_satang) AS got FROM transactions
-                 WHERE status = 'completed' AND order_id IN (SELECT order_id FROM counted) GROUP BY order_id
+                 SELECT t.order_id, MAX(COALESCE(o.total_satang, 0), SUM(t.amount_satang)) AS got
+                 FROM transactions t
+                 JOIN orders o ON o.id = t.order_id
+                 WHERE t.status = 'completed' AND t.order_id IN (SELECT order_id FROM counted)
+                 GROUP BY t.order_id
              ), listed AS (
                  SELECT order_id, SUM(item_total_satang) AS listed FROM order_items
                  WHERE order_id IN (SELECT order_id FROM counted) GROUP BY order_id
              )
              SELECT oi.menu_id, COALESCE(MAX(m.name), MAX(oi.menu_name)),
                     SUM(oi.quantity * 1.0 * c.got / NULLIF(r.got, 0)) AS units,
-                    COALESCE(SUM(CAST(ROUND(oi.item_total_satang * 1.0 * c.got / NULLIF(l.listed, 0)) AS INTEGER)), 0)
+                    COALESCE(SUM(CAST(ROUND(oi.item_total_satang * 1.0 * c.got / NULLIF(l.listed, 0)) AS INTEGER)), 0) AS rev
              FROM order_items oi
              JOIN counted c ON c.order_id = oi.order_id
              JOIN received r ON r.order_id = oi.order_id
              JOIN listed l ON l.order_id = oi.order_id
              LEFT JOIN menus m ON m.id = oi.menu_id
              GROUP BY COALESCE(oi.menu_id, 'name:' || oi.menu_name)
-             HAVING CAST(ROUND(units) AS INTEGER) > 0
-             ORDER BY units DESC, 2
+             HAVING rev > 0 OR units > 0
+             ORDER BY units DESC, rev DESC, 2
              LIMIT {limit}"
         ))?;
         Ok(st
             .query_map(refs(&args).as_slice(), |r| {
                 let units: f64 = r.get::<_, Option<f64>>(2)?.unwrap_or(0.0);
-                Ok(TopItem { menu_id: r.get(0)?, name: r.get(1)?, quantity: units.round() as u32, revenue: Satang(r.get(3)?) })
+                let qty = if units > 0.0 { (units.round() as u32).max(1) } else { 0 };
+                Ok(TopItem { menu_id: r.get(0)?, name: r.get(1)?, quantity: qty, revenue: Satang(r.get(3)?) })
             })?
             .collect::<rusqlite::Result<_>>()?)
     }

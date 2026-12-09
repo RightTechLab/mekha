@@ -159,8 +159,7 @@ impl Shop {
         current.tables_enabled = s.tables_enabled;
         current.promptpay_id = promptpay_id;
         current.lightning_address = lightning_address;
-        store.save_settings(&current)?;
-        store.set_table_count(s.table_count)?;
+        store.save_settings_and_tables(&current, s.table_count)?;
         Ok(())
     }
 
@@ -255,6 +254,27 @@ mod tests {
 
         let reopened = Shop::open(path.to_string_lossy().into(), secrets).unwrap();
         assert_eq!(reopened.theme().unwrap(), ThemeMode::System);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn s20_save_settings_is_atomic_when_table_count_fails() {
+        let path = std::env::temp_dir().join(format!("mekha-ffi-s20-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let shop = Shop::open(path.to_string_lossy().into(), Arc::new(Secrets::default())).unwrap();
+        let mut s = shop.settings().unwrap();
+        s.tables_enabled = true;
+        s.table_count = 2;
+        shop.save_settings(s.clone()).unwrap();
+        shop.save_menu(crate::MenuItem { id: "latte".into(), name: "ลาเต้".into(), price_satang: 5_000, category: None, image_path: None, available: true, sort_order: 0 }, vec![]).unwrap();
+        let o = shop.cart(Some("table-2".into())).unwrap().order_id;
+        shop.add_menu_to_cart(o.clone(), "latte".into(), vec![], 1, None).unwrap();
+        shop.start_checkout(o).unwrap();
+
+        s.shop_name = "ShouldRollback".into();
+        s.table_count = 1;
+        assert!(shop.save_settings(s).is_err());
+        assert_eq!(shop.settings().unwrap().shop_name, "Mekha");
         let _ = std::fs::remove_file(&path);
     }
 }

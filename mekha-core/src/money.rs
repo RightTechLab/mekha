@@ -75,7 +75,9 @@ impl Sum for Satang {
 
 impl fmt::Display for Satang {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "฿{}.{:02}", self.0 / 100, self.0 % 100)
+        let sign = if self.0 < 0 { "-" } else { "" };
+        let abs = self.0.unsigned_abs();
+        write!(f, "{sign}฿{}.{:02}", abs / 100, abs % 100)
     }
 }
 
@@ -101,5 +103,7 @@ mod tests {
         assert_eq!(Satang::from_baht(0.1 + 0.2), Satang(30));
         assert_eq!(Rate::from_percent(12.5), Rate(1_250));
         assert_eq!(Satang(38_850).to_string(), "฿388.50");
+        assert_eq!(Satang(-150).to_string(), "-฿1.50");
+        assert_eq!(Satang(-50).to_string(), "-฿0.50");
     }
 }

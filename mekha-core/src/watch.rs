@@ -7,14 +7,14 @@ use std::net::{TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
 use tungstenite::stream::MaybeTlsStream;
 use tungstenite::{Message, WebSocket};
 
 use crate::lightning::{IssuedInvoice, Verified, read_verify};
-use crate::net::{Http, LightningCharge, NetError, ZapCharge, refused, require_https};
+use crate::net::{Http, LightningCharge, NetError, ZapCharge, is_loopback_url, refused, require_https};
 use crate::nostr::check_receipt;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
@@ -30,6 +30,7 @@ pub struct PaymentWatch {
     relays: Option<Receiver<Verified>>,
     stop: Arc<AtomicBool>,
     settled: Mutex<Option<Verified>>,
+    last_verify: Mutex<Option<Instant>>,
 }
 
 impl PaymentWatch {
@@ -37,7 +38,7 @@ impl PaymentWatch {
     /// `check` is not missed.
     pub fn start(charge: &LightningCharge) -> PaymentWatch {
         let stop = Arc::new(AtomicBool::new(false));
-        let relays = charge.zap.as_ref().map(|zap| {
+        let relays = charge.zap.as_ref().filter(|z| !z.request.relays.is_empty()).map(|zap| {
             let (tx, rx) = mpsc::channel();
             for relay in &zap.request.relays {
                 let (relay, zap, invoice, tx, stop) = (relay.clone(), zap.clone(), charge.invoice.clone(), tx.clone(), stop.clone());
@@ -52,6 +53,7 @@ impl PaymentWatch {
             relays,
             stop,
             settled: Mutex::new(None),
+            last_verify: Mutex::new(None),
         }
     }
 
@@ -71,6 +73,16 @@ impl PaymentWatch {
                 return Ok(self.settle(v));
             }
         if let Some(url) = &self.verify_url {
+            if self.relays.is_none() && !wait.is_zero() {
+                let sleep_for = self.last_verify.lock().unwrap().and_then(|at| wait.checked_sub(at.elapsed()));
+                if let Some(d) = sleep_for {
+                    std::thread::sleep(d);
+                    if self.stop.load(Ordering::Relaxed) {
+                        return Ok(self.settled.lock().unwrap().clone().unwrap_or(Verified::Pending));
+                    }
+                }
+            }
+            *self.last_verify.lock().unwrap() = Some(Instant::now());
             let asked = require_https(url).and_then(|_| self.http.get_json(url)).and_then(|body| {
                 refused(&body)?;
                 Ok(read_verify(&body, &self.invoice)?)
@@ -135,7 +147,7 @@ fn listen(relay: &str, zap: &ZapCharge, invoice: &IssuedInvoice, found: &Sender<
 }
 
 fn connect(relay: &str) -> Result<WebSocket<MaybeTlsStream<TcpStream>>, String> {
-    let local = relay.starts_with("ws://127.0.0.1") || relay.starts_with("ws://localhost");
+    let local = is_loopback_url(relay, "ws");
     if !relay.starts_with("wss://") && !local {
         return Err(format!("{relay}: relays must use wss://"));
     }

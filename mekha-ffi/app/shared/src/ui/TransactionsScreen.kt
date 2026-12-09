@@ -9,15 +9,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -168,8 +171,13 @@ private fun Summary(h: History, compact: Boolean, phone: Boolean) {
                 Tile("ยอดสุทธิ", Modifier.weight(2f)) { Text(baht(h.netSatang, decimals = true), Modifier.testTag("net"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false) }
                 Tile("บิล", Modifier.weight(1f)) { Text("${h.billCount}", Modifier.testTag("bill-count"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface) }
             }
-            Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tile("ยกเลิก", Modifier.weight(1f)) { Text("${h.voidCount} · " + baht(h.voidSatang, decimals = true), Modifier.testTag("void-count"), style = MaterialTheme.typography.titleMedium, color = Mekha.colors.voided, maxLines = 1) }
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Tile("ยกเลิก", Modifier.weight(1f)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("${h.voidCount}", Modifier.testTag("void-count"), style = MaterialTheme.typography.titleMedium, color = Mekha.colors.voided, maxLines = 1, softWrap = false)
+                        Text(baht(h.voidSatang, decimals = true), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.voided, maxLines = 1, softWrap = false)
+                    }
+                }
                 MethodShares(h, Modifier.weight(2f))
             }
         }
@@ -196,11 +204,11 @@ private fun MethodShares(h: History, modifier: Modifier) {
             Row(Modifier.fillMaxWidth().height(12.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(6.dp))) {
                 h.byMethod.forEach { m -> Box(Modifier.weight(m.satang.coerceAtLeast(1).toFloat()).fillMaxHeight().background(methodTint(m.method))) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 h.byMethod.forEach { m ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(8.dp).background(methodTint(m.method), RoundedCornerShape(2.dp)))
-                        Text(" ${if (m.method == "lightning") "LN" else methodName(m.method)} ${m.satang * 100 / total}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text(" ${if (m.method == "lightning") "LN" else methodName(m.method)} ${m.satang * 100 / total}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                     }
                 }
             }
@@ -347,25 +355,27 @@ private fun VoidDialog(r: HistoryRow, needsPin: Boolean, onDismiss: () -> Unit, 
     var error by remember { mutableStateOf<String?>(null) }
     val ready = reason != null && (reason != "อื่นๆ" || detail.isNotBlank()) && (!needsPin || pin.length == 6)
     AppDialog(onDismiss) {
-        Column(Modifier.dialog(600.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(20.dp).testTag("void-dialog"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).background(Mekha.colors.errorSoft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icon(MekhaIcons.ban, null, tint = Mekha.colors.error) }
-                Column(Modifier.padding(start = 16.dp)) {
-                    Text("ยกเลิกบิลนี้?", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-                    Text("ทุกส่วนของบิลถูกยกเลิกพร้อมกัน บิลยังอยู่ในประวัติ แต่ไม่นับในยอดขายและรายงาน", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.dialog(600.dp).windowInsetsPadding(SafeArea).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).padding(20.dp).testTag("void-dialog"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(48.dp).background(Mekha.colors.errorSoft, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icon(MekhaIcons.ban, null, tint = Mekha.colors.error) }
+                    Column(Modifier.padding(start = 16.dp)) {
+                        Text("ยกเลิกบิลนี้?", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                        Text("ทุกส่วนของบิลถูกยกเลิกพร้อมกัน บิลยังอยู่ในประวัติ แต่ไม่นับในยอดขายและรายงาน", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
-            }
-            Label("เหตุผล (บังคับ)")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { reasons.forEach { Pill(it, reason == it) { reason = it } } }
-            Field("รายละเอียดเพิ่ม" + if (reason == "อื่นๆ") " (บังคับ)" else "", detail, Modifier.fillMaxWidth(), tag = "void-detail") { detail = it }
-            if (needsPin) {
-                Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(MekhaIcons.lock, null, tint = MaterialTheme.colorScheme.onSurface)
-                    Text("  ต้องใช้ PIN เจ้าของร้าน แคชเชียร์ยกเลิกบิลเองไม่ได้", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                Label("เหตุผล (บังคับ)")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { reasons.forEach { Pill(it, reason == it) { reason = it } } }
+                Field("รายละเอียดเพิ่ม" + if (reason == "อื่นๆ") " (บังคับ)" else "", detail, Modifier.fillMaxWidth(), tag = "void-detail") { detail = it }
+                if (needsPin) {
+                    Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(MekhaIcons.lock, null, tint = MaterialTheme.colorScheme.onSurface)
+                        Text("  ต้องใช้ PIN เจ้าของร้าน แคชเชียร์ยกเลิกบิลเองไม่ได้", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                    Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), secret = true, digits = 6, tag = "owner-pin") { pin = it }
                 }
-                Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), secret = true, digits = 6, tag = "owner-pin") { pin = it }
+                error?.let { Text(it, Modifier.testTag("void-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
             }
-            error?.let { Text(it, Modifier.testTag("void-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextAction(MekhaIcons.x, "ไม่ยกเลิก", onClick = onDismiss)
                 Row(
