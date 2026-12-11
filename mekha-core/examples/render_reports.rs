@@ -37,8 +37,9 @@ fn main() {
     shop.add_line(&order, &line("ครัวซองต์เนยสด", 7_500, 1)).unwrap();
     shop.add_line(&order, &NewLine { note: Some("ไม่เผ็ด".into()), ..line("ข้าวกะเพราไก่", 9_000, 1) }).unwrap();
     shop.add_line(&order, &line("ชาไทยเย็น", 5_500, 1)).unwrap();
-    shop.set_discount(&order, Some(Discount::Fixed(Satang(2_000)))).unwrap();
-    shop.start_checkout(&order, PricingSettings { service_charge: Rate(500), vat: Vat::Included(Rate(700)) }).unwrap();
+    let pricing = PricingSettings { service_charge: Rate(500), vat: Vat::Included(Rate(700)) };
+    shop.start_checkout(&order, pricing).unwrap();
+    shop.set_open_discount(&order, Some(Discount::Fixed(Satang(2_000))), pricing).unwrap();
     shop.set_plan(&order, SplitPlan::Equal { people: NonZeroU32::new(4).unwrap() }).unwrap();
     shop.pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, None).unwrap();
     let ln = shop

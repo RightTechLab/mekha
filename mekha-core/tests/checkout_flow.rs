@@ -62,8 +62,8 @@ impl Shop {
         for (name, price, qty) in [("ลาเต้เย็น", 8_500, 2), ("ครัวซองต์เนยสด", 7_500, 1), ("ข้าวกะเพราไก่", 9_000, 1), ("ชาไทยเย็น", 5_500, 1)] {
             self.s().add_line(&order, &line(name, price, qty)).unwrap();
         }
-        self.s().set_discount(&order, Some(Discount::Fixed(Satang(2_000)))).unwrap();
-        let q = self.s().start_checkout(&order, SETTINGS).unwrap();
+        self.s().start_checkout(&order, SETTINGS).unwrap();
+        let q = self.s().set_open_discount(&order, Some(Discount::Fixed(Satang(2_000))), SETTINGS).unwrap();
         assert_eq!(q.total, Satang(38_850));
         order
     }
@@ -300,8 +300,7 @@ fn back_to_cart_reopens_editing_and_frees_the_table() {
 fn a_free_bill_is_paid_at_checkout() {
     let mut shop = Shop::new("free");
     let order = shop.s().draft_for(None).unwrap();
-    shop.s().add_line(&order, &line("ชิมฟรี", 5_000, 1)).unwrap();
-    shop.s().set_discount(&order, Some(Discount::Percent(Rate(10_000)))).unwrap();
+    shop.s().add_line(&order, &line("ชิมฟรี", 0, 1)).unwrap();
     assert_eq!(shop.s().start_checkout(&order, SETTINGS).unwrap().total, Satang::ZERO);
     assert_eq!(shop.s().bill_state(&order).unwrap().status, OrderStatus::Paid);
 }

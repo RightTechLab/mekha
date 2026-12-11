@@ -203,23 +203,6 @@ impl Store {
         Ok(())
     }
 
-    pub fn set_discount(&mut self, order_id: &str, discount: Option<Discount>) -> Result<()> {
-        let tx = self.conn.transaction()?;
-        require(&tx, order_id, OrderStatus::Draft, Rejection::NotDraft)?;
-        let (kind, value) = match discount {
-            None => (None, None),
-            Some(Discount::Percent(r)) => (Some("percent"), Some(r.0 as i64)),
-            Some(Discount::Fixed(s)) => (Some("fixed"), Some(s.0)),
-        };
-        tx.execute(
-            "UPDATE orders SET discount_kind = ?2, discount_value = ?3 WHERE id = ?1",
-            params![order_id, kind, value],
-        )?;
-        touch(&tx, order_id)?;
-        tx.commit()?;
-        Ok(())
-    }
-
     /// Freezes the cart's quote with today's settings and opens the bill for payment, paid in one
     /// go (`SplitPlan::Whole`). A bill that comes to zero is paid at once.
     pub fn start_checkout(&mut self, order_id: &str, settings: PricingSettings) -> Result<Quote> {
