@@ -404,6 +404,49 @@ mod tests {
     }
 
     #[test]
+    fn p2_concurrent_callers_get_one_nostr_key() {
+        /// Slow to read, so callers without the lock would all see no key and each make one.
+        #[derive(Default)]
+        struct SlowSecrets {
+            inner: Secrets,
+            puts: Mutex<usize>,
+        }
+        impl SecretStore for SlowSecrets {
+            fn put(&self, key: String, value: String) {
+                *self.puts.lock().unwrap() += 1;
+                self.inner.put(key, value);
+            }
+            fn get(&self, key: String) -> Option<String> {
+                std::thread::sleep(Duration::from_millis(30));
+                self.inner.get(key)
+            }
+            fn remove(&self, key: String) {
+                self.inner.remove(key);
+            }
+        }
+
+        let path = std::env::temp_dir().join(format!("mekha-ffi-ln-p2-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let secrets = Arc::new(SlowSecrets::default());
+        let shop = Shop::open(path.to_string_lossy().into(), secrets.clone()).unwrap();
+        let start = Arc::new(std::sync::Barrier::new(8));
+        let keys: Vec<String> = (0..8)
+            .map(|_| {
+                let (shop, start) = (shop.clone(), start.clone());
+                std::thread::spawn(move || {
+                    start.wait();
+                    shop.nostr_keys().unwrap().public_key()
+                })
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|h| h.join().unwrap())
+            .collect();
+        assert!(keys.iter().all(|k| *k == keys[0]), "every caller gets the same key");
+        assert_eq!(*secrets.puts.lock().unwrap(), 1, "the key is stored once");
+    }
+
+    #[test]
     fn s1_s15_s17_s18_lightning_toctou_expiry_watch_cleanup_and_cancel_race() {
         use std::sync::Barrier;
 
