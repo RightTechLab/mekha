@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use mekha_core::model::TransactionStatus;
+use mekha_core::model::{Menu, TransactionStatus};
 use mekha_core::date::DateRange;
 use mekha_core::money::{Rate, Satang};
 use mekha_core::pricing::{PricingSettings, Vat};
@@ -314,4 +314,20 @@ fn s11_v1_vat_excluded_migrates_to_excluded() {
     }
     let store = Store::open(&v1).unwrap();
     assert_eq!(store.settings().unwrap().pricing.vat, Vat::Excluded(Rate(700)));
+}
+
+#[test]
+fn p4_shrinking_an_old_photo_never_overwrites_a_newer_one() {
+    let store = Store::open_in_memory().unwrap();
+    let mut m = Menu { id: "latte".into(), name: "ลาเต้".into(), price: Satang(8_500), category: None, image_path: Some("data:image/jpeg;base64,OLD".into()), available: true, sort_order: 0, created_at: String::new() };
+    store.save_menu(&m).unwrap();
+    m.image_path = Some("data:image/jpeg;base64,NEW".into());
+    store.save_menu(&m).unwrap();
+
+    let swapped = store.set_menu_photo_if("latte", Some("data:image/jpeg;base64,OLD"), Some("data:image/jpeg;base64,SHRUNK")).unwrap();
+    assert!(!swapped, "the photo changed since it was read");
+    assert_eq!(store.menus().unwrap()[0].image_path.as_deref(), Some("data:image/jpeg;base64,NEW"));
+
+    assert!(store.set_menu_photo_if("latte", Some("data:image/jpeg;base64,NEW"), Some("data:image/jpeg;base64,SHRUNK")).unwrap());
+    assert_eq!(store.menus().unwrap()[0].image_path.as_deref(), Some("data:image/jpeg;base64,SHRUNK"));
 }
