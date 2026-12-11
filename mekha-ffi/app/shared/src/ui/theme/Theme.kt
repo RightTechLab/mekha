@@ -6,7 +6,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+
+/** Lock OS font scaling to 1:1 so the POS UI never looks zoomed or clips under iOS/Android Dynamic Type. */
+const val APP_FONT_SCALE = 1.0f
 
 val MekhaShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),  // radius-sm
@@ -24,11 +29,23 @@ object MekhaDimens {
 }
 
 @Composable
-fun MekhaTheme(dark: Boolean = true /* dark is the default; pass isSystemInDarkTheme() to follow the OS */, content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalMekhaColors provides if (dark) MekhaDarkExtended else MekhaLightExtended) {
+fun MekhaTheme(
+    dark: Boolean = true, /* dark is the default; pass isSystemInDarkTheme() to follow the OS */
+    compact: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val baseDensity = LocalDensity.current
+    val lockedDensity = Density(
+        density = baseDensity.density,
+        fontScale = APP_FONT_SCALE,
+    )
+    CompositionLocalProvider(
+        LocalDensity provides lockedDensity,
+        LocalMekhaColors provides if (dark) MekhaDarkExtended else MekhaLightExtended,
+    ) {
         MaterialTheme(
             colorScheme = if (dark) MekhaDarkColors else MekhaLightColors,
-            typography = mekhaTypography(),
+            typography = mekhaTypography(compact = compact),
             shapes = MekhaShapes,
             content = content,
         )

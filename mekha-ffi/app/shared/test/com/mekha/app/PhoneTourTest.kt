@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.mekha.ffi.MenuItem
 import com.mekha.ffi.Role
 import com.mekha.ffi.SecretStore
@@ -73,7 +74,7 @@ class PhoneTourTest {
         step("8-settings") { onNodeWithTag("close-sheet").performClick(); onNodeWithText("ตั้งค่า").performClick() }
         step("9-overview") { onNodeWithText("ภาพรวม").performClick() }
         onNodeWithText("ตั้งค่า").performClick()
-        onNodeWithText("จ").performClick()
+        onNodeWithTag("lock-app").performScrollTo().performClick()
         onNodeWithText("ใส่ PIN เพื่อเริ่มขาย").assertExists()
     }
 }

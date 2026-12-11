@@ -1,6 +1,7 @@
 package com.mekha.app
 
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onAllNodesWithText
@@ -37,7 +38,8 @@ class MenuFlowTest {
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ตะกร้า").assertExists() }.isSuccess }
 
         onAllNodesWithText("เมนู")[0].performClick()
-        onNodeWithText("เพิ่มหมวดก่อน แล้วค่อยเพิ่มเมนูในหมวดนั้น").assertExists()
+        onNodeWithText("ยังไม่มีเมนู กด เมนูใหม่ เพื่อเริ่มสร้าง").assertExists()
+        onNodeWithText("เมนูใหม่").assertIsEnabled()
         onNodeWithText("เพิ่มหมวด").performClick()
         onNodeWithTag("dialog-name").performTextInput("กาแฟ")
         onNodeWithText("เพิ่ม").performClick()

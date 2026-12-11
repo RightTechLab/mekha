@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
@@ -33,7 +34,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -42,8 +42,11 @@ import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.mekha.app.ui.theme.Mekha
@@ -58,6 +61,11 @@ enum class Tab(val label: String, val icon: () -> ImageVector) {
     Settings("ตั้งค่า", { MekhaIcons.settings }),
 }
 
+fun Tab.allowedFor(role: Role): Boolean = when (this) {
+    Tab.Sell, Tab.Sales -> true
+    Tab.Menu, Tab.Overview, Tab.Settings -> role == Role.OWNER
+}
+
 /** The status bar, notch and home indicator. Not the keyboard: iOS slides the view up for a focused field. */
 val SafeArea: WindowInsets
     @Composable get() = WindowInsets.systemBars.union(WindowInsets.displayCutout)
@@ -65,6 +73,7 @@ val SafeArea: WindowInsets
 /** Tablet: nav rail on the left (the bottom edge belongs to each screen's pay button). Phone: bottom bar. */
 @Composable
 fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, content: @Composable (Tab) -> Unit) {
+    val tabs = Tab.entries.filter { it.allowedFor(role) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Mekha.colors.groundBrush)) {
         if (maxWidth >= PhoneWidth) {
             Row(Modifier.fillMaxSize()) {
@@ -76,9 +85,24 @@ fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, co
                 ) {
                     MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(48.dp))
                     Spacer(Modifier.height(16.dp))
-                    Tab.entries.forEach { NavItem(it, it == tab) { onTab(it) } }
+                    tabs.forEach { NavItem(it, it == tab) { onTab(it) } }
                     Spacer(Modifier.weight(1f))
-                    Avatar(role, onLock)
+                    Column(
+                        Modifier.width(88.dp).heightIn(min = 72.dp).clickable(onClick = onLock).padding(vertical = 4.dp).testTag("lock-app"),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    ) {
+                        Box(Modifier.width(56.dp).height(32.dp), contentAlignment = Alignment.Center) {
+                            Icon(MekhaIcons.logout, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        FitText(
+                            "ล็อกเครื่อง",
+                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            minFontSize = 10.sp,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
                 Box(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(SafeArea.only(WindowInsetsSides.Vertical + WindowInsetsSides.End))) { content(tab) }
             }
@@ -91,9 +115,7 @@ fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, co
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Tab.entries.forEach { NavItem(it, it == tab, Modifier.weight(1f)) { onTab(it) } }
-                    // Every screen, not only the till: a phone left on Settings must still lock in one tap.
-                    Box(Modifier.padding(horizontal = 8.dp)) { Avatar(role, onLock) }
+                    tabs.forEach { NavItem(it, it == tab, Modifier.weight(1f)) { onTab(it) } }
                 }
             }
         }
@@ -103,30 +125,23 @@ fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, co
 @Composable
 private fun NavItem(tab: Tab, current: Boolean, modifier: Modifier = Modifier.width(88.dp), onClick: () -> Unit) {
     Column(
-        modifier.height(72.dp).clickable(onClick = onClick),
+        modifier.heightIn(min = 64.dp).clickable(onClick = onClick).padding(horizontal = 2.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         Box(
-            Modifier.width(56.dp).height(32.dp).background(if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape),
+            Modifier.width(52.dp).height(30.dp).background(if (current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Icon(tab.icon(), null, tint = if (current) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(
+        FitText(
             tab.label,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = if (current) FontWeight.SemiBold else FontWeight.Medium,
+            style = MaterialTheme.typography.bodySmall.copy(fontWeight = if (current) FontWeight.SemiBold else FontWeight.Medium),
             color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            minFontSize = 10.sp,
+            textAlign = TextAlign.Center,
         )
-    }
-}
-
-/** Who is signed in. Tapping it locks the till. */
-@Composable
-internal fun Avatar(role: Role, onLock: () -> Unit) {
-    Box(Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).clickable(onClick = onLock), contentAlignment = Alignment.Center) {
-        Text(if (role == Role.OWNER) "จ" else "ค", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

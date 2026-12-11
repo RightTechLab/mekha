@@ -18,6 +18,7 @@ import platform.UIKit.UIGraphicsBeginPDFPage
 import platform.UIKit.UIGraphicsEndPDFContext
 import platform.UIKit.UIGraphicsGetPDFContextBounds
 import platform.UIKit.UIMarkupTextPrintFormatter
+import platform.UIKit.UIPasteboard
 import platform.UIKit.UIPrintPageRenderer
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
@@ -140,5 +141,9 @@ class IosFiles : Files {
         delegate = d
         picker.delegate = d
         host.presentViewController(picker, animated = true, completion = null)
+    }
+
+    override fun copyText(text: String) {
+        UIPasteboard.generalPasteboard.string = text
     }
 }

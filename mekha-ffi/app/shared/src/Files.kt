@@ -20,6 +20,9 @@ interface Files {
 
     /** Lets the user choose one file. `onPicked` gets a readable local path, or null if they cancel. */
     fun pick(kind: FileKind, onPicked: (String?) -> Unit)
+
+    /** Copies plain text to the system clipboard. */
+    fun copyText(text: String)
 }
 
 val LocalFiles = staticCompositionLocalOf<Files> { error("App provides Files") }

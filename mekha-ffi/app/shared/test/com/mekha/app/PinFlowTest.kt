@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -40,7 +41,7 @@ class PinFlowTest {
         waitUntil(timeoutMillis = 5_000) { onAllText("ตะกร้า") }
         assertTrue(secrets.map.getValue("pin.owner").startsWith("\$argon2id\$"))
 
-        onNodeWithText("จ").performClick()
+        onNodeWithTag("lock-app").performClick()
         onNodeWithText("ใส่ PIN เพื่อเริ่มขาย").assertExists()
         saveScreenshot(onRoot().captureToImage(), "p6-pin-locked.png")
         type("999999")

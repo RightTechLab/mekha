@@ -39,6 +39,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mekha.app.LocalFiles
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.Dashboard
@@ -135,7 +136,7 @@ fun DashboardScreen(shop: Shop) {
             Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 title(false)
                 filters()
-                Row(Modifier.fillMaxWidth().height(156.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 156.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     Sales(d, days, Modifier.weight(1f), phone = false)
                     Average(d, days, Modifier.weight(1f), phone = false)
                     Shares(d, Modifier.weight(1.6f).fillMaxHeight())
@@ -174,10 +175,12 @@ private fun Card(title: String, aside: String, modifier: Modifier, stackHeader: 
 
 @Composable
 private fun Figure(text: String, tag: String, phone: Boolean) {
-    Text(
-        text, Modifier.testTag(tag),
+    FitText(
+        text,
+        Modifier.fillMaxWidth().testTag(tag),
         style = if (phone) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineLarge,
-        color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false,
+        color = MaterialTheme.colorScheme.onSurface,
+        minFontSize = 14.sp,
     )
 }
 
@@ -237,7 +240,7 @@ private fun Bars(d: Dashboard, modifier: Modifier) {
     val ticks = (0 until n step every).filter { it == 0 || n - 1 - it >= every / 2 }.toSet() + (n - 1)
     Canvas(modifier.testTag("bars")) {
         val left = 36.dp.toPx()
-        val bottom = size.height - 20.dp.toPx()
+        val bottom = size.height - 24.dp.toPx()
         val ceiling = 8.dp.toPx()
         for (i in 0..3) {
             val y = bottom - (bottom - ceiling) * i / 3

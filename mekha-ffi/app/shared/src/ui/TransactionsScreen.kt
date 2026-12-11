@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mekha.app.LocalFiles
 import com.mekha.app.Paper
 import com.mekha.app.ui.theme.Mekha
@@ -53,6 +55,7 @@ import com.mekha.ffi.MekhaException
 import com.mekha.ffi.Period
 import com.mekha.ffi.Role
 import com.mekha.ffi.Shop
+import kotlinx.coroutines.delay
 
 private val periods = listOf("วันนี้" to Period.Today, "เมื่อวาน" to Period.Yesterday, "7 วัน" to Period.LastDays(7u), "30 วัน" to Period.LastDays(30u))
 private val methodsShown = listOf("cash", "promptpay", "lightning")
@@ -100,7 +103,7 @@ class Ledger(private val shop: Shop, private val role: Role) {
 }
 
 @Composable
-fun TransactionsScreen(shop: Shop, role: Role, onOpenBill: (String) -> Unit) {
+fun TransactionsScreen(shop: Shop, role: Role, onLock: () -> Unit = {}, onOpenBill: (String) -> Unit) {
     val l = remember { Ledger(shop, role) }
     val files = LocalFiles.current
     val receipt: (HistoryRow) -> Unit = { r -> files.sharePdf(shop.receiptHtml(r.id), "receipt-" + (r.serial?.toString()?.padStart(4, '0') ?: r.id.take(8)), Paper.Receipt) }
@@ -111,7 +114,10 @@ fun TransactionsScreen(shop: Shop, role: Role, onOpenBill: (String) -> Unit) {
         phone = maxWidth < PhoneWidth
         Column(Modifier.fillMaxSize().padding(if (phone) 16.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(if (phone) 12.dp else 16.dp)) {
             if (phone) {
-                Text("ธุรกรรม", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("ธุรกรรม", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                    if (role == Role.CASHIER) OutlineButton(MekhaIcons.logout, "ออกจากระบบ", Modifier.heightIn(min = 44.dp).testTag("lock-app"), onClick = onLock)
+                }
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     periods.forEach { (label, p) -> Pill(label, l.period == p) { l.period = p; l.refresh() } }
                 }
@@ -150,15 +156,15 @@ fun TransactionsScreen(shop: Shop, role: Role, onOpenBill: (String) -> Unit) {
 @Composable
 internal fun DotPill(text: String, dot: Color?, selected: Boolean, tag: String, onClick: () -> Unit) {
     Row(
-        Modifier.height(44.dp)
+        Modifier.heightIn(min = 44.dp)
             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
             .border(1.5.dp, if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outlineVariant, CircleShape)
-            .clickable(onClick = onClick).padding(horizontal = 18.dp).testTag(tag),
+            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (dot != null) Box(Modifier.size(8.dp).background(dot, CircleShape))
         else Icon(MekhaIcons.ban, null, Modifier.size(18.dp), tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("  $text", style = MaterialTheme.typography.labelLarge, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("  $text", style = MaterialTheme.typography.labelLarge, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
     }
 }
 
@@ -167,15 +173,15 @@ private fun Summary(h: History, compact: Boolean, phone: Boolean) {
     if (phone) {
         // Phone: net and bills on one line, voids and the method bar on the next.
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Tile("ยอดสุทธิ", Modifier.weight(2f)) { Text(baht(h.netSatang, decimals = true), Modifier.testTag("net"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false) }
-                Tile("บิล", Modifier.weight(1f)) { Text("${h.billCount}", Modifier.testTag("bill-count"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface) }
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Tile("ยอดสุทธิ", Modifier.weight(2f)) { FitText(baht(h.netSatang, decimals = true), Modifier.testTag("net"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 13.sp) }
+                Tile("บิล", Modifier.weight(1f)) { FitText("${h.billCount}", Modifier.testTag("bill-count"), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 13.sp) }
             }
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 84.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Tile("ยกเลิก", Modifier.weight(1f)) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("${h.voidCount}", Modifier.testTag("void-count"), style = MaterialTheme.typography.titleMedium, color = Mekha.colors.voided, maxLines = 1, softWrap = false)
-                        Text(baht(h.voidSatang, decimals = true), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.voided, maxLines = 1, softWrap = false)
+                        FitText("${h.voidCount}", Modifier.testTag("void-count"), style = MaterialTheme.typography.titleMedium, color = Mekha.colors.voided, minFontSize = 13.sp)
+                        FitText(baht(h.voidSatang, decimals = true), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.voided, minFontSize = 10.sp)
                     }
                 }
                 MethodShares(h, Modifier.weight(2f))
@@ -183,13 +189,13 @@ private fun Summary(h: History, compact: Boolean, phone: Boolean) {
         }
         return
     }
-    Row(Modifier.fillMaxWidth().height(if (compact) 104.dp else 120.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Tile("ยอดสุทธิ", Modifier.weight(1.4f)) { Text(baht(h.netSatang, decimals = true), Modifier.testTag("net"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false) }
-        Tile("บิล", Modifier.weight(0.7f)) { Text("${h.billCount}", Modifier.testTag("bill-count"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface) }
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = if (compact) 104.dp else 120.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Tile("ยอดสุทธิ", Modifier.weight(1.4f)) { FitText(baht(h.netSatang, decimals = true), Modifier.testTag("net"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, minFontSize = 16.sp) }
+        Tile("บิล", Modifier.weight(0.7f)) { FitText("${h.billCount}", Modifier.testTag("bill-count"), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface, minFontSize = 16.sp) }
         Tile("ยกเลิก", Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text("${h.voidCount}", Modifier.testTag("void-count"), style = MaterialTheme.typography.headlineMedium, color = Mekha.colors.voided)
-                Text("  · " + baht(h.voidSatang, decimals = true), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.voided, maxLines = 1)
+                Text("${h.voidCount}", Modifier.testTag("void-count"), style = MaterialTheme.typography.headlineMedium, color = Mekha.colors.voided, maxLines = 1, softWrap = false)
+                FitText("  · " + baht(h.voidSatang, decimals = true), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.voided, minFontSize = 12.sp)
             }
         }
         MethodShares(h, Modifier.weight(1.6f))
@@ -248,8 +254,8 @@ private fun struck(status: String) = status != "completed" && status != "pending
 private fun Line(r: HistoryRow, selected: Boolean, compact: Boolean, phone: Boolean, onClick: () -> Unit) {
     if (phone) {
         Row(
-            Modifier.fillMaxWidth().height(72.dp).background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent, RoundedCornerShape(12.dp))
-                .clickable(onClick = onClick).padding(horizontal = 12.dp).testTag("row-${r.id}"),
+            Modifier.fillMaxWidth().heightIn(min = 72.dp).background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent, RoundedCornerShape(12.dp))
+                .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp).testTag("row-${r.id}"),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.size(32.dp).background(methodTint(r.method), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
@@ -272,8 +278,8 @@ private fun Line(r: HistoryRow, selected: Boolean, compact: Boolean, phone: Bool
         return
     }
     Row(
-        Modifier.fillMaxWidth().height(72.dp).background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent, RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick).padding(horizontal = 16.dp).testTag("row-${r.id}"),
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).background(if (selected) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp).testTag("row-${r.id}"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.width(72.dp)) {
@@ -300,7 +306,7 @@ private fun Line(r: HistoryRow, selected: Boolean, compact: Boolean, phone: Bool
 }
 
 @Composable
-private fun Detail(r: HistoryRow?, audit: List<AuditView>, modifier: Modifier, onVoid: (HistoryRow) -> Unit, onOpenBill: (String) -> Unit, onReceipt: (HistoryRow) -> Unit) {
+internal fun Detail(r: HistoryRow?, audit: List<AuditView>, modifier: Modifier, onVoid: (HistoryRow) -> Unit, onOpenBill: (String) -> Unit, onReceipt: (HistoryRow) -> Unit) {
     Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(16.dp)).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (r == null) {
             Empty("แตะรายการเพื่อดูรายละเอียด")
@@ -312,7 +318,7 @@ private fun Detail(r: HistoryRow?, audit: List<AuditView>, modifier: Modifier, o
                 r.tableName?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint) }
             }
             StatusBadge(r.status)
-            Text(baht(r.amountSatang, decimals = true), Modifier.testTag("detail-amount"), style = MaterialTheme.typography.displaySmall.copy(textDecoration = if (struck(r.status)) TextDecoration.LineThrough else null), color = MaterialTheme.colorScheme.onSurface, maxLines = 1, softWrap = false)
+            FitText(baht(r.amountSatang, decimals = true), Modifier.testTag("detail-amount"), style = MaterialTheme.typography.displaySmall.copy(textDecoration = if (struck(r.status)) TextDecoration.LineThrough else null), color = MaterialTheme.colorScheme.onSurface, minFontSize = 20.sp)
             if (r.items.isNotEmpty()) Text(r.items, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             MoneyRow("วิธีชำระ", methodName(r.method) + (r.amountSat?.let { " · $it sats" } ?: ""))
             r.person?.let { MoneyRow("ส่วนของ", "คนที่ ${it + 1u}") }
@@ -325,15 +331,54 @@ private fun Detail(r: HistoryRow?, audit: List<AuditView>, modifier: Modifier, o
                     Text("${if (a.by == Role.OWNER) "เจ้าของร้าน" else "แคชเชียร์"} · ${a.at}", Modifier.testTag("voided-by"), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.voided)
                 }
             }
-            val qr = r.promptpayPayload ?: r.lightningInvoice?.uppercase()
-            if (qr != null) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Qr(qr, Modifier.size(180.dp).testTag("history-qr")) }
+            val files = LocalFiles.current
+            val lightningInvoice = r.lightningInvoice?.takeIf { it.isNotBlank() && r.promptpayPayload == null }
+            val qr = r.promptpayPayload ?: lightningInvoice?.uppercase()
+            if (qr != null) {
+                if (lightningInvoice != null) {
+                    var copied by remember(r.id) { mutableStateOf(false) }
+                    val copyInvoice = { files.copyText(lightningInvoice); copied = true }
+                    LaunchedEffect(r.id, copied) {
+                        if (copied) {
+                            delay(2_000)
+                            copied = false
+                        }
+                    }
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Qr(qr, Modifier.size(180.dp).clickable(onClick = copyInvoice).testTag("history-qr"))
+                        Row(
+                            Modifier.clickable(onClick = copyInvoice).let { if (copied) it.testTag("history-lightning-copied") else it },
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                if (copied) MekhaIcons.check else MekhaIcons.copy,
+                                null,
+                                Modifier.size(16.dp),
+                                tint = if (copied) Mekha.colors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                if (copied) "คัดลอก invoice แล้ว" else "แตะที่ QR เพื่อคัดลอก invoice",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (copied) Mekha.colors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Qr(qr, Modifier.size(180.dp).testTag("history-qr")) }
+                }
+            }
         }
         val orderId = r.orderId
         if (r.status == "completed") OutlineButton(MekhaIcons.receipt, "ใบเสร็จ", Modifier.fillMaxWidth().testTag("receipt")) { onReceipt(r) }
         if (orderId != null && r.status == "pending") OutlineButton(MekhaIcons.right, "เปิดบิลนี้เก็บเงินต่อ", Modifier.fillMaxWidth().testTag("open-from-history")) { onOpenBill(orderId) }
         if (orderId != null && (r.status == "completed" || r.status == "pending")) {
             Row(
-                Modifier.fillMaxWidth().height(56.dp).border(1.5.dp, Mekha.colors.error, RoundedCornerShape(12.dp)).clickable { onVoid(r) }.testTag("void"),
+                Modifier.fillMaxWidth().heightIn(min = 56.dp).border(1.5.dp, Mekha.colors.error, RoundedCornerShape(12.dp)).clickable { onVoid(r) }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("void"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
             ) {
@@ -379,9 +424,9 @@ private fun VoidDialog(r: HistoryRow, needsPin: Boolean, onDismiss: () -> Unit, 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextAction(MekhaIcons.x, "ไม่ยกเลิก", onClick = onDismiss)
                 Row(
-                    Modifier.weight(1f).height(56.dp).border(1.5.dp, if (ready) Mekha.colors.error else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                    Modifier.weight(1f).heightIn(min = 56.dp).border(1.5.dp, if (ready) Mekha.colors.error else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                         .clickable(enabled = ready) { error = onVoid(listOfNotNull(reason, detail.trim().ifEmpty { null }).joinToString(" · "), if (needsPin) pin else null) }
-                        .padding(horizontal = 12.dp).testTag("confirm-void"),
+                        .padding(horizontal = 12.dp, vertical = 8.dp).testTag("confirm-void"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center,
                 ) {

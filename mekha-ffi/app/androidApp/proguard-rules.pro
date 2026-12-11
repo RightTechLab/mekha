@@ -8,3 +8,6 @@
 
 # UniFFI generated bindings (JNA interfaces, structs, callbacks, and @Structure.FieldOrder metadata).
 -keep class com.mekha.ffi.** { *; }
+
+# Keep android.print callback shims in their package for PrintDocumentAdapter access.
+-keep class android.print.** { *; }

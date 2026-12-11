@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -137,7 +138,7 @@ private fun RestoreDialog(saved: List<BackupFile>, onDismiss: () -> Unit, onPick
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             saved.forEachIndexed { i, b ->
                 Row(
-                    Modifier.fillMaxWidth().height(56.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp)).clickable { onPick(b) }.padding(horizontal = 16.dp).testTag("backup-$i"),
+                    Modifier.fillMaxWidth().heightIn(min = 52.dp).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(12.dp)).clickable { onPick(b) }.padding(horizontal = 16.dp, vertical = 10.dp).testTag("backup-$i"),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(shortDate(b.at.take(10)) + " " + b.at.drop(11), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
@@ -159,7 +160,7 @@ internal fun DangerGroup(shop: Shop, say: (Boolean, String) -> Unit, onReset: ()
         Text("โซนอันตราย", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.error)
         Text("ลบเมนู ธุรกรรม และการตั้งค่าทั้งหมดในเครื่องนี้ กู้คืนไม่ได้ถ้าไม่มีไฟล์สำรอง", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         Box(
-            Modifier.fillMaxWidth().height(56.dp).border(1.5.dp, Mekha.colors.error, RoundedCornerShape(12.dp)).clickable { wiping = true }.testTag("wipe"),
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).border(1.5.dp, Mekha.colors.error, RoundedCornerShape(12.dp)).clickable { wiping = true }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("wipe"),
             contentAlignment = Alignment.Center,
         ) { Text("ล้างข้อมูลทั้งหมด", style = MaterialTheme.typography.labelLarge, color = Mekha.colors.error) }
     }
@@ -182,15 +183,17 @@ private fun WipeDialog(onDismiss: () -> Unit, onWipe: (pin: String) -> String?) 
     var error by remember { mutableStateOf<String?>(null) }
     val ready = pin.length == 6 && word.trim() == WIPE_WORD
     Sheetlike("ล้างข้อมูลทั้งหมด", onDismiss) {
-        Text("เมนู บิล โต๊ะ การตั้งค่า และ PIN จะถูกลบ แอปจะเริ่มใหม่ที่การตั้ง PIN เจ้าของร้าน ข้อมูลตอนนี้ถูกสำรองไว้ในเครื่องก่อนลบ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "wipe-pin") { pin = it; error = null }
-        Field("พิมพ์ \"$WIPE_WORD\" เพื่อยืนยัน", word, Modifier.fillMaxWidth(), tag = "wipe-word") { word = it; error = null }
-        error?.let { Text(it, Modifier.testTag("wipe-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("เมนู บิล โต๊ะ การตั้งค่า และ PIN จะถูกลบ แอปจะเริ่มใหม่ที่การตั้ง PIN เจ้าของร้าน ข้อมูลตอนนี้ถูกสำรองไว้ในเครื่องก่อนลบ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "wipe-pin") { pin = it; error = null }
+            Field("พิมพ์ \"$WIPE_WORD\" เพื่อยืนยัน", word, Modifier.fillMaxWidth(), tag = "wipe-word") { word = it; error = null }
+            error?.let { Text(it, Modifier.testTag("wipe-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlineButton(null, "ยกเลิก", Modifier.weight(1f), onClick = onDismiss)
             Box(
-                Modifier.weight(1f).height(56.dp).background(if (ready) Mekha.colors.error else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp))
-                    .clickable(enabled = ready) { error = onWipe(pin) }.testTag("wipe-go"),
+                Modifier.weight(1f).heightIn(min = 52.dp).background(if (ready) Mekha.colors.error else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(12.dp))
+                    .clickable(enabled = ready) { error = onWipe(pin) }.padding(horizontal = 12.dp, vertical = 8.dp).testTag("wipe-go"),
                 contentAlignment = Alignment.Center,
             ) { Text("ล้างข้อมูล", style = MaterialTheme.typography.labelLarge, color = if (ready) MaterialTheme.colorScheme.surface else Mekha.colors.inkDisabled) }
         }

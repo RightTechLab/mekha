@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -97,13 +99,13 @@ fun PinScreen(
         Row(Modifier.fillMaxSize()) {
             if (wide) Brand(shopName, now, Modifier.weight(1f).fillMaxHeight().padding(64.dp))
             Column(
-                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f)).fillMaxHeight().padding(vertical = 32.dp * fit),
+                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f)).fillMaxHeight().padding(horizontal = 16.dp, vertical = 24.dp * fit),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(28.dp * fit, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.spacedBy(24.dp * fit, Alignment.CenterVertically),
             ) {
-                if (!wide) MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(56.dp))
+                if (!wide) MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(56.dp * fit.coerceAtLeast(0.75f)))
                 if (roles.size > 1) RoleSwitch(roles, role, onRole)
-                Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+                FitText(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 18.sp, textAlign = TextAlign.Center)
                 Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     repeat(PIN_LENGTH) { i ->
                         val on = i < pin.length
@@ -158,11 +160,11 @@ private fun RoleSwitch(roles: List<Role>, role: Role, onRole: (Role) -> Unit) {
         roles.forEach { r ->
             val selected = r == role
             Box(
-                Modifier.height(48.dp)
+                Modifier.heightIn(min = 44.dp)
                     .clip(CircleShape)
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
                     .clickable { onRole(r) }
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -192,7 +194,14 @@ private fun Keypad(fit: Float, press: (String) -> Unit) {
                             Modifier.size(keySize).clip(CircleShape).border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape).clickable { press(key) },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(key, fontFamily = DisplayFamily(), fontWeight = FontWeight.Medium, fontSize = 36.sp, color = MaterialTheme.colorScheme.onSurface)
+                            FitText(
+                                key,
+                                style = TextStyle(fontFamily = DisplayFamily(), fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxFontSize = (36f * fit).coerceIn(20f, 36f).sp,
+                                minFontSize = 16.sp,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     }
                 }

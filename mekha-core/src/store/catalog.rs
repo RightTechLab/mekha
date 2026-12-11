@@ -202,7 +202,6 @@ impl Store {
                 params![c.id, name, c.color, c.sort_order],
             )?;
             if let Some(prev) = old_name.as_deref()
-                && !prev.eq_ignore_ascii_case(name)
                 && prev != name
             {
                 self.conn.execute(
@@ -504,5 +503,18 @@ mod tests {
         store.save_category(&c).unwrap();
         assert!(store.save_category(&Category { id: "c2".into(), name: "bakery".into(), ..c.clone() }).is_err());
         store.save_category(&Category { color: Some("#FF5FA2".into()), ..c }).unwrap();
+    }
+
+    #[test]
+    fn ascii_case_only_category_rename_cascades_to_menus() {
+        let store = Store::open_in_memory().unwrap();
+        store.save_menu(&Menu { id: "m1".into(), category: Some("coffee".into()), ..latte() }).unwrap();
+        let c = store.categories().unwrap().into_iter().find(|c| c.name == "coffee").unwrap();
+        store.save_category(&Category { name: "Coffee".into(), ..c.clone() }).unwrap();
+        let cats = store.categories().unwrap();
+        assert_eq!(cats.len(), 1);
+        assert_eq!(cats[0].id, c.id);
+        assert_eq!(cats[0].name, "Coffee");
+        assert_eq!(store.menu("m1").unwrap().unwrap().category.as_deref(), Some("Coffee"));
     }
 }

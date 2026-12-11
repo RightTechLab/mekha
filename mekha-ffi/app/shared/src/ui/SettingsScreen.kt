@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -94,7 +95,7 @@ data class SettingsForm(
 }
 
 @Composable
-fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, onReset: () -> Unit) {
+fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, onReset: () -> Unit, onLock: () -> Unit = {}) {
     val files = LocalFiles.current
     var form by remember { mutableStateOf(SettingsForm.of(shop.settings())) }
     var saved by remember { mutableStateOf(form) }
@@ -204,6 +205,7 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
             if (pins.cashier) TextAction(MekhaIcons.trash, "ลบ PIN แคชเชียร์", tint = Mekha.colors.error) {
                 shop.removePin(Role.CASHIER); pins = shop.pinSetup(); status = true to "ลบ PIN แคชเชียร์แล้ว"
             }
+            ActionRow("ล็อกเครื่อง / เปลี่ยนผู้ใช้", "กลับไปหน้าใส่ PIN", "ล็อกเครื่อง", MekhaIcons.logout, "lock-app") { onLock() }
         }
     }
     val tables: @Composable () -> Unit = {
@@ -218,7 +220,7 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val phone = maxWidth < PhoneWidth
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = if (phone) 16.dp else 24.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = if (phone) 16.dp else 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("ตั้งค่า", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.width(12.dp))
             Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -275,7 +277,7 @@ internal fun Group(title: String, content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun ToggleRow(label: String, on: Boolean, tag: String, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         Switch(
             on,
@@ -293,7 +295,7 @@ private fun ToggleRow(label: String, on: Boolean, tag: String, onChange: (Boolea
 
 @Composable
 internal fun ActionRow(title: String, detail: String, action: String, icon: androidx.compose.ui.graphics.vector.ImageVector = MekhaIcons.key, tag: String? = null, onClick: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -1,7 +1,9 @@
 package com.mekha.app.ui
 
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -15,10 +17,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,24 +35,40 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import com.mekha.app.MenuPhoto
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.graphicsLayer
@@ -60,8 +80,11 @@ import com.mekha.ffi.CartView
 import com.mekha.ffi.MekhaException
 import com.mekha.ffi.MenuItem
 import com.mekha.ffi.OptionGroup
+import com.mekha.ffi.Role
 import com.mekha.ffi.Shop
 import com.mekha.ffi.parseBaht
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 
 /** The till: which cart is shown, what the keypad holds, and the menu it sells. */
 class Till(private val shop: Shop, initialTableId: String? = null, private val onTableChange: (String?) -> Unit = {}) {
@@ -132,7 +155,45 @@ class Till(private val shop: Shop, initialTableId: String? = null, private val o
 }
 
 @Composable
-fun PosScreen(shop: Shop, initialTableId: String? = null, onTableChange: (String?) -> Unit = {}, onPay: (orderId: String) -> Unit) {
+internal fun FitText(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.bodyLarge,
+    color: Color = Color.Unspecified,
+    maxFontSize: TextUnit = if (style.fontSize.isSpecified) style.fontSize else 16.sp,
+    minFontSize: TextUnit = 12.sp,
+    textAlign: TextAlign = style.textAlign,
+) {
+    val resolvedColor = color.takeOrElse { style.color.takeOrElse { LocalContentColor.current } }
+    val minSize = if (minFontSize.value <= maxFontSize.value) minFontSize else maxFontSize
+    BasicText(
+        text = text,
+        modifier = modifier,
+        style = style.copy(
+            color = resolvedColor,
+            lineHeight = TextUnit.Unspecified,
+            textAlign = textAlign,
+        ),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+        autoSize = TextAutoSize.StepBased(
+            minFontSize = minSize,
+            maxFontSize = maxFontSize,
+            stepSize = 1.sp,
+        ),
+    )
+}
+
+@Composable
+fun PosScreen(
+    shop: Shop,
+    role: Role = Role.OWNER,
+    initialTableId: String? = null,
+    onTableChange: (String?) -> Unit = {},
+    onLock: () -> Unit = {},
+    onPay: (orderId: String) -> Unit,
+) {
     val t = remember { Till(shop, initialTableId, onTableChange) }
     var picking by remember { mutableStateOf(false) }
     var listing by remember { mutableStateOf(false) }
@@ -141,10 +202,24 @@ fun PosScreen(shop: Shop, initialTableId: String? = null, onTableChange: (String
         if (maxWidth < PhoneWidth) {
             // Design M01: one column, the cart folded into a bar above the nav.
             Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(32.dp))
-                    Text("  ขาย", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-                    if (t.tablesOn) OutlineButton(MekhaIcons.table, t.tableName, Modifier.height(48.dp).testTag("table-chip")) { picking = true }
+                    Text("ขาย", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (t.tablesOn) OutlineButton(MekhaIcons.table, t.tableName, Modifier.heightIn(min = 44.dp).testTag("table-chip")) { picking = true }
+                    if (role == Role.CASHIER) {
+                        if (t.tablesOn) {
+                            Box(
+                                Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+                                    .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                                    .clickable(onClick = onLock).testTag("lock-app"),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(MekhaIcons.logout, "ออกจากระบบ", tint = MaterialTheme.colorScheme.onSurface)
+                            }
+                        } else {
+                            OutlineButton(MekhaIcons.logout, "ออกจากระบบ", Modifier.heightIn(min = 44.dp).testTag("lock-app"), onClick = onLock)
+                        }
+                    }
                 }
                 Segmented(listOf(MekhaIcons.pos to "กรอกยอด", MekhaIcons.menu to "เลือกเมนู"), if (t.keypad) 0 else 1, Modifier.fillMaxWidth()) { t.keypad = it == 0 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) { if (t.keypad) Keypad(t, compact = true) else MenuGrid(t, columns = GridCells.Fixed(2)) }
@@ -182,11 +257,11 @@ private fun CartBar(t: Till, onOpen: () -> Unit, onListBills: () -> Unit, onPay:
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (t.openBills.isNotEmpty()) OpenBillsBanner(t, Modifier, onListBills)
-        Row(Modifier.fillMaxWidth().height(48.dp).clickable(onClick = onOpen).padding(horizontal = 12.dp).testTag("cart-bar"), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(28.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
-                Text("${t.cart.units}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 6.dp).testTag("cart-bar"), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.defaultMinSize(minWidth = 28.dp, minHeight = 28.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp)).padding(horizontal = 6.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
+                Text("${t.cart.units}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary, maxLines = 1, softWrap = false)
             }
-            Text("  ตะกร้า · ดูรายการ", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("  ตะกร้า · ดูรายการ", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(MekhaIcons.down, null, Modifier.graphicsLayer(rotationZ = 180f), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         t.error?.let { if (t.choosing == null) Text(it, Modifier.padding(horizontal = 12.dp), color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
@@ -197,14 +272,99 @@ private fun CartBar(t: Till, onOpen: () -> Unit, onListBills: () -> Unit, onPay:
 /** A sheet that rises from the bottom and covers most of a phone screen. */
 @Composable
 internal fun Sheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    val offsetY = remember { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    val dismissPx = with(density) { 120.dp.toPx() }
+    val flingPx = with(density) { 800.dp.toPx() }
+    var sheetHeight by remember { mutableStateOf(0f) }
+    var dismissing by remember { mutableStateOf(false) }
+
+    fun dragBy(delta: Float) {
+        if (dismissing) return
+        val next = (offsetY.value + delta).coerceAtLeast(0f)
+        scope.launch(start = CoroutineStart.UNDISPATCHED) { offsetY.snapTo(next) }
+    }
+
+    fun settle(velocityY: Float) {
+        if (dismissing) return
+        if (offsetY.value > dismissPx || (offsetY.value > 0f && velocityY > flingPx)) {
+            dismissing = true
+            scope.launch {
+                offsetY.animateTo(sheetHeight.coerceAtLeast(dismissPx * 2))
+                currentOnDismiss()
+            }
+        } else if (offsetY.value > 0f) {
+            scope.launch { offsetY.animateTo(0f) }
+        }
+    }
+
+    val nestedScrollConnection = remember(dismissPx, flingPx) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (dismissing) return available
+                if (offsetY.value > 0f && available.y < 0f) {
+                    val next = (offsetY.value + available.y).coerceAtLeast(0f)
+                    val consumed = next - offsetY.value
+                    scope.launch(start = CoroutineStart.UNDISPATCHED) { offsetY.snapTo(next) }
+                    return Offset(0f, consumed)
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (dismissing) return available
+                if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                    dragBy(available.y)
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (offsetY.value > 0f) {
+                    settle(available.y)
+                    return available
+                }
+                return Velocity.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                if (offsetY.value > 0f) {
+                    settle(available.y)
+                    return available
+                }
+                return Velocity.Zero
+            }
+        }
+    }
+
     AppDialog(onDismiss) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(SafeArea.only(WindowInsetsSides.Top))) {
             Box(Modifier.fillMaxWidth().height(56.dp).clickable(onClick = onDismiss).testTag("close-sheet"))
             Column(
-                Modifier.fillMaxWidth().weight(1f).background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
+                Modifier.fillMaxWidth().weight(1f)
+                    .onSizeChanged { sheetHeight = it.height.toFloat() }
+                    .graphicsLayer { translationY = offsetY.value }
+                    .nestedScroll(nestedScrollConnection)
+                    .draggable(
+                        orientation = Orientation.Vertical,
+                        state = rememberDraggableState { delta -> dragBy(delta) },
+                        onDragStopped = { velocity -> settle(velocity) },
+                    )
+                    .background(MaterialTheme.colorScheme.surfaceContainer, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
                     .windowInsetsPadding(SafeArea.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
             ) {
-                Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.fillMaxWidth().height(32.dp).testTag("sheet-handle")
+                        .draggable(
+                            orientation = Orientation.Vertical,
+                            state = rememberDraggableState { delta -> dragBy(delta) },
+                            onDragStopped = { velocity -> settle(velocity) },
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Box(Modifier.width(40.dp).height(4.dp).background(MaterialTheme.colorScheme.outline, CircleShape))
                 }
                 content()
@@ -220,12 +380,17 @@ internal fun Segmented(items: List<Pair<androidx.compose.ui.graphics.vector.Imag
         items.forEachIndexed { i, (icon, label) ->
             val on = i == selected
             Row(
-                (if (fill) Modifier.weight(1f) else Modifier).height(48.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, CircleShape).clickable { onSelect(i) }.padding(horizontal = 24.dp),
+                (if (fill) Modifier.weight(1f) else Modifier).heightIn(min = 44.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, CircleShape).clickable { onSelect(i) }.padding(horizontal = if (fill) 10.dp else 20.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             ) {
                 Icon(icon, null, tint = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(label, style = MaterialTheme.typography.labelLarge, color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                FitText(
+                    label,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    minFontSize = 12.sp,
+                )
             }
         }
     }
@@ -239,18 +404,20 @@ private fun Keypad(t: Till, compact: Boolean) {
     // The keys take the height the amount and note leave, between a size a finger can hit and their full size.
     // A phone too short even for that scrolls instead of squeezing them.
     BoxWithConstraints(Modifier.fillMaxHeight()) {
-    val keyHeight = ((maxHeight - top - gap * 4) / 4).coerceIn(44.dp, if (compact) 60.dp else 88.dp)
+    val keyHeight = ((maxHeight - top - gap * 4) / 4).coerceIn(48.dp, if (compact) 60.dp else 88.dp)
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(gap)) {
         Column(Modifier.onSizeChanged { top = with(density) { it.height.toDp() } }, verticalArrangement = Arrangement.spacedBy(gap)) {
-            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(16.dp)).padding(horizontal = 24.dp, vertical = if (compact) 12.dp else 16.dp)) {
+            Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLowest, RoundedCornerShape(16.dp)).padding(horizontal = if (compact) 16.dp else 24.dp, vertical = if (compact) 12.dp else 16.dp)) {
                 if (!compact) Row { Label("ยอดที่กรอก"); Spacer(Modifier.weight(1f)); Label("THB") }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (compact) Label("ยอดที่กรอก")
-                    Text(
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (compact) Text("ยอดที่กรอก", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint, maxLines = 1, softWrap = false)
+                    FitText(
                         "฿" + (t.amount.ifEmpty { "0" }),
                         Modifier.weight(1f).testTag("keypad-amount"),
                         style = if (compact) MaterialTheme.typography.displaySmall else MaterialTheme.typography.displayMedium,
                         color = MaterialTheme.colorScheme.onSurface,
+                        maxFontSize = if (compact) 36.sp else 48.sp,
+                        minFontSize = 18.sp,
                         textAlign = TextAlign.End,
                     )
                 }
@@ -261,7 +428,7 @@ private fun Keypad(t: Till, compact: Boolean) {
             Column(Modifier.weight(3f), verticalArrangement = Arrangement.spacedBy(gap)) {
                 listOf(listOf("7", "8", "9"), listOf("4", "5", "6"), listOf("1", "2", "3"), listOf("00", "0", ".")).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { key -> Key(key, Modifier.weight(1f).height(keyHeight)) { if (key == "00") { t.press("0"); t.press("0") } else t.press(key) } }
+                        row.forEach { key -> Key(key, compact, Modifier.weight(1f).height(keyHeight)) { if (key == "00") { t.press("0"); t.press("0") } else t.press(key) } }
                     }
                 }
             }
@@ -269,17 +436,31 @@ private fun Keypad(t: Till, compact: Boolean) {
                 Box(Modifier.fillMaxWidth().height(keyHeight).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.press("⌫") }, contentAlignment = Alignment.Center) {
                     Icon(MekhaIcons.backspace, "ลบตัวเลข", tint = MaterialTheme.colorScheme.onSurface)
                 }
-                Box(Modifier.fillMaxWidth().height(keyHeight).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.amount = "" }, contentAlignment = Alignment.Center) {
-                    Text("ล้าง", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Box(Modifier.fillMaxWidth().height(keyHeight).border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.amount = "" }.padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                    FitText(
+                        "ล้าง",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxFontSize = 18.sp,
+                        minFontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                    )
                 }
                 Column(
                     Modifier.fillMaxWidth().height(keyHeight * 2 + gap).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp))
-                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.addAmount() },
+                        .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp)).clickable { t.addAmount() }.padding(horizontal = 6.dp, vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Icon(MekhaIcons.plus, null, tint = MaterialTheme.colorScheme.onSurface)
-                    Text("เพิ่มลงตะกร้า", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+                    Icon(MekhaIcons.plus, null, Modifier.size(if (compact) 20.dp else 24.dp), tint = MaterialTheme.colorScheme.onSurface)
+                    Text(
+                        "เพิ่มลงตะกร้า",
+                        style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -288,9 +469,16 @@ private fun Keypad(t: Till, compact: Boolean) {
 }
 
 @Composable
-private fun Key(key: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Text(key, fontFamily = DisplayFamily(), fontWeight = FontWeight.Medium, fontSize = 36.sp, color = MaterialTheme.colorScheme.onSurface)
+private fun Key(key: String, compact: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+        FitText(
+            key,
+            style = TextStyle(fontFamily = DisplayFamily(), fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxFontSize = if (compact) 28.sp else 36.sp,
+            minFontSize = 16.sp,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -327,13 +515,26 @@ private fun MenuGrid(t: Till, columns: GridCells) {
                         44.dp,
                         "photo-${menu.name}",
                     )
-                    Column(Modifier.padding(16.dp)) {
-                        Text(menu.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
-                        Text(baht(menu.priceSatang), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            menu.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            minLines = 2,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        FitText(
+                            baht(menu.priceSatang),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxFontSize = 18.sp,
+                            minFontSize = 13.sp,
+                        )
                     }
                 }
-                if (count > 0) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(36.dp).background(MaterialTheme.colorScheme.primary, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("$count", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary)
+                if (count > 0) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).defaultMinSize(minWidth = 32.dp, minHeight = 32.dp).background(MaterialTheme.colorScheme.primary, CircleShape).padding(horizontal = 6.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
+                    Text("$count", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -358,20 +559,27 @@ private fun OpenBillsBanner(t: Till, modifier: Modifier, onListBills: () -> Unit
 private fun PayButton(t: Till, height: androidx.compose.ui.unit.Dp, onPay: (String) -> Unit) {
     val enabled = t.cart.lines.isNotEmpty()
     Row(
-        Modifier.fillMaxWidth().height(height).background(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
-            .clickable(enabled = enabled) { onPay(t.cart.orderId) }.padding(horizontal = 24.dp).testTag("pay"),
+        Modifier.fillMaxWidth().heightIn(min = height).background(if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
+            .clickable(enabled = enabled) { onPay(t.cart.orderId) }.padding(horizontal = 20.dp, vertical = 8.dp).testTag("pay"),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val ink = if (enabled) MaterialTheme.colorScheme.onPrimary else Mekha.colors.inkDisabled
-        Text("ชำระเงิน", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = ink)
-        Text(baht(t.cart.subtotalSatang, decimals = true), style = MaterialTheme.typography.displaySmall.copy(fontSize = 30.sp), color = ink, maxLines = 1, softWrap = false)
+        FitText("ชำระเงิน", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = ink, minFontSize = 14.sp)
+        FitText(
+            baht(t.cart.subtotalSatang, decimals = true),
+            style = MaterialTheme.typography.displaySmall,
+            color = ink,
+            maxFontSize = if (height < 72.dp) 26.sp else 30.sp,
+            minFontSize = 16.sp,
+        )
     }
 }
 
 @Composable
 private fun CartPanel(t: Till, modifier: Modifier, onPickTable: () -> Unit, onListBills: () -> Unit, onPay: (String) -> Unit) {
     Column(modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
-        Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 24.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("ตะกร้า", style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             Text("  ${t.cart.units} รายการ", style = MaterialTheme.typography.labelMedium, color = Mekha.colors.inkFaint)
             Spacer(Modifier.weight(1f))

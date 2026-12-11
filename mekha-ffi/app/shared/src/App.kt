@@ -2,6 +2,7 @@ package com.mekha.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
@@ -16,6 +17,7 @@ import com.mekha.app.ui.CheckoutScreen
 import com.mekha.app.ui.DashboardScreen
 import com.mekha.app.ui.DismissKeyboard
 import com.mekha.app.ui.MainShell
+import com.mekha.app.ui.PhoneWidth
 import com.mekha.app.ui.PosScreen
 import com.mekha.app.ui.MenuScreen
 import com.mekha.app.ui.OwnerOnly
@@ -23,6 +25,7 @@ import com.mekha.app.ui.SettingsScreen
 import com.mekha.app.ui.PinScreen
 import com.mekha.app.ui.Tab
 import com.mekha.app.ui.TransactionsScreen
+import com.mekha.app.ui.allowedFor
 import com.mekha.app.ui.theme.MekhaTheme
 import com.mekha.ffi.OldApp
 import com.mekha.ffi.Role
@@ -72,7 +75,9 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
             runCatching { shrinkOldPhotos(shop) }
         }
     }
-    CompositionLocalProvider(LocalFiles provides files) { MekhaTheme(dark = dark) { DismissKeyboard(Modifier.fillMaxSize()) {
+    CompositionLocalProvider(LocalFiles provides files) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            MekhaTheme(dark = dark, compact = maxWidth < PhoneWidth) { DismissKeyboard(Modifier.fillMaxSize()) {
         when (val g = gate) {
             is Gate.CreateOwnerPin -> PinScreen(
                 shopName = shopName,
@@ -111,22 +116,26 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
                         CheckoutScreen(shop, g.paying, g.role, onBack = { gate = g.copy(paying = null) }, onDone = { gate = g.copy(paying = null) })
                     }
                 }
-            } else MainShell(
-                role = g.role,
-                tab = g.tab,
-                onTab = { gate = g.copy(tab = it) },
-                onLock = { gate = lockedGate(shop) },
-            ) { tab ->
-                val owner = g.role == Role.OWNER
-                when (tab) {
-                    Tab.Sell -> PosScreen(shop, initialTableId = g.tableId, onTableChange = { gate = g.copy(tableId = it) }) { orderId -> gate = g.copy(paying = orderId) }
-                    Tab.Sales -> TransactionsScreen(shop, g.role) { orderId -> gate = g.copy(paying = orderId) }
-                    Tab.Menu -> if (owner) MenuScreen(shop) else OwnerOnly()
-                    Tab.Overview -> if (owner) DashboardScreen(shop) else OwnerOnly()
-                    Tab.Settings -> if (owner) SettingsScreen(shop, theme = theme, onTheme = { theme = it }, onReset = { theme = shop.theme(); gate = lockedGate(shop) }) else OwnerOnly()
+            } else {
+                val activeTab = if (g.tab.allowedFor(g.role)) g.tab else Tab.Sell
+                MainShell(
+                    role = g.role,
+                    tab = activeTab,
+                    onTab = { gate = g.copy(tab = it) },
+                    onLock = { gate = lockedGate(shop) },
+                ) { tab ->
+                    val owner = g.role == Role.OWNER
+                    when (tab) {
+                        Tab.Sell -> PosScreen(shop, role = g.role, initialTableId = g.tableId, onTableChange = { gate = g.copy(tableId = it) }, onLock = { gate = lockedGate(shop) }) { orderId -> gate = g.copy(paying = orderId) }
+                        Tab.Sales -> TransactionsScreen(shop, g.role, onLock = { gate = lockedGate(shop) }) { orderId -> gate = g.copy(paying = orderId) }
+                        Tab.Menu -> if (owner) MenuScreen(shop) else OwnerOnly()
+                        Tab.Overview -> if (owner) DashboardScreen(shop) else OwnerOnly()
+                        Tab.Settings -> if (owner) SettingsScreen(shop, theme = theme, onTheme = { theme = it }, onReset = { theme = shop.theme(); gate = lockedGate(shop) }, onLock = { gate = lockedGate(shop) }) else OwnerOnly()
+                    }
                 }
             }
         }
+    }
     }
     }
     }
