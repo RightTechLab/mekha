@@ -491,3 +491,26 @@ fn s6_back_to_cart_replaces_empty_draft_and_refuses_non_empty_draft() {
     shop.s().add_line(&busy_draft, &line("น้ำ", 1_000, 1)).unwrap();
     assert_eq!(rejected(shop.s().back_to_cart(&o1)), Rejection::DraftExists);
 }
+
+#[test]
+fn s1_a_refused_qr_does_not_burn_a_serial() {
+    let mut shop = Shop::new("s1-serial");
+    let order = shop.t07_bill(None);
+    shop.s().set_plan(&order, four()).unwrap();
+    let qr = |serial| PaymentDetails::Lightning {
+        invoice: "lnbc97130n1fixture".into(),
+        verify_url: None,
+        amount_sat: 2_857,
+        btc_rate_thb: 3_400_000.0,
+        expires_at: None,
+        serial,
+    };
+    let serial_of = |shop: &mut Shop, id: &str| shop.s().transaction(id).unwrap().unwrap().serial_number;
+
+    let stale = Some(Satang(38_850));
+    assert_eq!(rejected(shop.s().pay_expecting(&order, &PayTarget::Person(0), stale, &qr(0), None)), Rejection::AmountChanged);
+    let first = shop.s().pay_expecting(&order, &PayTarget::Person(0), Some(Satang(9_713)), &qr(0), None).unwrap();
+    assert_eq!(serial_of(&mut shop, &first), Some(1), "the refused QR took no serial");
+    let second = shop.s().pay_expecting(&order, &PayTarget::Person(1), Some(Satang(9_713)), &qr(0), None).unwrap();
+    assert_eq!(serial_of(&mut shop, &second), Some(2));
+}

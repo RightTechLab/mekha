@@ -287,6 +287,7 @@ mod tests {
         pending.remove();
         server.mock("GET", "/verify").with_body(format!(r#"{{"status":"OK","settled":true,"preimage":"{}"}}"#, "07".repeat(32))).create();
         assert_eq!(shop.watch_lightning(p.id.clone(), 100).unwrap(), LightningStatus::Paid);
+        assert!(shop.lightning.watches.lock().unwrap().is_empty(), "a paid answer drops the watch at once");
         let bill = shop.bill(order).unwrap();
         assert_eq!(bill.status, "paid");
         assert_eq!(shop.watch_lightning(p.id, 0).unwrap(), LightningStatus::Paid, "asking again stays paid");
@@ -348,6 +349,58 @@ mod tests {
         open(&shop);
         shop.wipe_all("123456".into(), backups).unwrap();
         assert_eq!(watching(&shop), 0, "wipe drops the watch");
+    }
+
+    #[test]
+    fn s18_void_while_verify_answers_paid_returns_over_and_drops_the_watch() {
+        use std::sync::Barrier;
+
+        let mut server = Server::new();
+        let meta = r#"[["text/plain","mekha"]]"#;
+        server
+            .mock("GET", "/p")
+            .with_body(json!({"tag": "payRequest", "callback": format!("{}/cb", server.url()), "minSendable": 1000, "maxSendable": 1_000_000_000, "metadata": meta}).to_string())
+            .create();
+        server
+            .mock("GET", "/cb")
+            .match_query(Matcher::Any)
+            .with_body(json!({"pr": invoice(2_500_000, meta), "verify": format!("{}/verify", server.url())}).to_string())
+            .create();
+        server.mock("GET", "/rate").with_body(r#"{"bitcoin":{"thb":3400000}}"#).create();
+        let (asked, answer) = (Arc::new(Barrier::new(2)), Arc::new(Barrier::new(2)));
+        let (asked_v, answer_v) = (asked.clone(), answer.clone());
+        server
+            .mock("GET", "/verify")
+            .with_body_from_request(move |_| {
+                asked_v.wait();
+                answer_v.wait();
+                format!(r#"{{"status":"OK","settled":true,"preimage":"{}"}}"#, "07".repeat(32)).into_bytes()
+            })
+            .create();
+
+        let path = std::env::temp_dir().join(format!("mekha-ffi-ln-s18-{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let shop = Shop::open(path.to_string_lossy().into(), Arc::new(Secrets::default())).unwrap();
+        *shop.lightning.urls.lock().unwrap() = Some((format!("{}/p", server.url()), format!("{}/rate", server.url())));
+        let mut s = shop.settings().unwrap();
+        s.lightning_address = Some("mekha@example.com".into());
+        shop.save_settings(s).unwrap();
+        shop.save_menu(MenuItem { id: "latte".into(), name: "ลาเต้".into(), price_satang: 8_500, category: None, image_path: None, available: true, sort_order: 0 }, vec![]).unwrap();
+        let order = shop.cart(None).unwrap().order_id;
+        shop.add_menu_to_cart(order.clone(), "latte".into(), vec![], 1, None).unwrap();
+        shop.start_checkout(order.clone()).unwrap();
+        let payment = shop.open_lightning(order.clone(), Target::Remaining, Role::Cashier).unwrap().payments.last().unwrap().id.clone();
+
+        let watcher = {
+            let (shop, payment) = (shop.clone(), payment.clone());
+            std::thread::spawn(move || shop.watch_lightning(payment, 50))
+        };
+        asked.wait();
+        shop.void_bill(order.clone(), "ลูกค้ายกเลิก".into(), Role::Owner, None).unwrap();
+        answer.wait();
+        assert_eq!(watcher.join().unwrap().unwrap(), LightningStatus::Over, "a paid answer after the void is not an error");
+        assert!(shop.lightning.watches.lock().unwrap().is_empty());
+        assert_eq!(shop.bill(order).unwrap().status, "voided");
     }
 
     #[test]
