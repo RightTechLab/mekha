@@ -166,3 +166,15 @@ fn connect(relay: &str) -> Result<WebSocket<MaybeTlsStream<TcpStream>>, String> 
     sock.set_read_timeout(Some(POLL)).map_err(|e| e.to_string())?;
     Ok(ws)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::connect;
+
+    #[test]
+    fn s26_relays_need_wss_unless_the_host_is_this_machine() {
+        for evil in ["ws://localhost.evil.example/", "ws://127.0.0.1.evil.example/", "ws://evil.example/"] {
+            assert!(connect(evil).unwrap_err().contains("wss://"), "{evil}");
+        }
+    }
+}

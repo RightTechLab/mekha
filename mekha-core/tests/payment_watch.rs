@@ -10,9 +10,9 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use bitcoin::hashes::{Hash, sha256};
 use bitcoin::secp256k1::{Secp256k1, SecretKey};
 use lightning_invoice::{Currency, InvoiceBuilder, PaymentSecret};
-use mekha_core::lightning::Verified;
+use mekha_core::lightning::{InvoiceProblem, Verified};
 use mekha_core::money::Satang;
-use mekha_core::net::{LightningCharge, LnurlClient, ZapSetup};
+use mekha_core::net::{LightningCharge, LnurlClient, NetError, ZapSetup};
 use mekha_core::nostr::{NostrKeys, ZapRequest, sign_receipt};
 use mekha_core::watch::PaymentWatch;
 use mockito::{Matcher, Server};
@@ -276,4 +276,27 @@ fn s16_s24_s25_s26_watch_rate_limit_empty_relays_direct_desc_and_https_host() {
         assert_eq!(watch.check(Duration::from_millis(200)).unwrap(), Verified::Pending);
     }
     assert!(hits.load(Ordering::SeqCst) <= 3, "expected <= 3 verify hits in 250ms, got {}", hits.load(Ordering::SeqCst));
+}
+
+#[test]
+fn s24_a_forged_verify_preimage_is_an_error_not_pending() {
+    let mut server = Server::new();
+    server
+        .mock("GET", "/p")
+        .with_body(json!({"tag": "payRequest", "callback": format!("{}/cb", server.url()), "minSendable": 1_000, "maxSendable": 100_000_000, "metadata": META}).to_string())
+        .create();
+    let verify_url = format!("{}/verify", server.url());
+    server
+        .mock("GET", "/cb")
+        .match_query(Matcher::Any)
+        .with_body_from_request(move |req| {
+            let msat: u64 = query_param(req.path_and_query(), "amount").unwrap().parse().unwrap();
+            json!({"pr": invoice(msat, META), "verify": verify_url}).to_string().into_bytes()
+        })
+        .create();
+    server.mock("GET", "/verify").with_body(json!({"status": "OK", "settled": true, "preimage": "00".repeat(32)}).to_string()).create();
+
+    let charge = LnurlClient::for_url(format!("{}/p", server.url())).charge(Satang(17_680), RATE, now(), None).unwrap();
+    let watch = PaymentWatch::start(&charge);
+    assert!(matches!(watch.check(Duration::ZERO), Err(NetError::Invoice(InvoiceProblem::PreimageMismatch))));
 }
