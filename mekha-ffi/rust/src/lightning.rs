@@ -294,6 +294,63 @@ mod tests {
     }
 
     #[test]
+    fn s17_confirm_void_restore_and_wipe_drop_the_watch() {
+        let mut server = Server::new();
+        let meta = r#"[["text/plain","mekha"]]"#;
+        server
+            .mock("GET", "/p")
+            .with_body(json!({"tag": "payRequest", "callback": format!("{}/cb", server.url()), "minSendable": 1000, "maxSendable": 1_000_000_000, "metadata": meta}).to_string())
+            .create();
+        server
+            .mock("GET", "/cb")
+            .match_query(Matcher::Any)
+            .with_body(json!({"pr": invoice(2_500_000, meta), "verify": format!("{}/verify", server.url())}).to_string())
+            .create();
+        server.mock("GET", "/rate").with_body(r#"{"bitcoin":{"thb":3400000}}"#).create();
+        server.mock("GET", "/verify").with_body(r#"{"status":"OK","settled":false}"#).create();
+
+        let dir = std::env::temp_dir().join(format!("mekha-ffi-ln-s17-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let backups = dir.join("backups");
+        std::fs::create_dir_all(&backups).unwrap();
+        let backups: String = backups.to_string_lossy().into();
+        let shop = Shop::open(dir.join("mekha.db").to_string_lossy().into(), Arc::new(Secrets::default())).unwrap();
+        shop.set_pin(Role::Owner, "123456".into()).unwrap();
+        *shop.lightning.urls.lock().unwrap() = Some((format!("{}/p", server.url()), format!("{}/rate", server.url())));
+        let mut s = shop.settings().unwrap();
+        s.lightning_address = Some("mekha@example.com".into());
+        shop.save_settings(s).unwrap();
+        shop.save_menu(MenuItem { id: "latte".into(), name: "ลาเต้".into(), price_satang: 8_500, category: None, image_path: None, available: true, sort_order: 0 }, vec![]).unwrap();
+
+        let watching = |shop: &Shop| shop.lightning.watches.lock().unwrap().len();
+        let open = |shop: &Shop| {
+            let order = shop.cart(None).unwrap().order_id;
+            shop.add_menu_to_cart(order.clone(), "latte".into(), vec![], 1, None).unwrap();
+            shop.start_checkout(order.clone()).unwrap();
+            let payment = shop.open_lightning(order.clone(), Target::Remaining, Role::Cashier).unwrap().payments.last().unwrap().id.clone();
+            assert_eq!(watching(shop), 1, "an open invoice is watched");
+            (order, payment)
+        };
+
+        let (_, payment) = open(&shop);
+        shop.confirm_payment(payment).unwrap();
+        assert_eq!(watching(&shop), 0, "confirm drops the watch");
+
+        let (order, _) = open(&shop);
+        shop.void_bill(order, "ลูกค้ายกเลิก".into(), Role::Owner, None).unwrap();
+        assert_eq!(watching(&shop), 0, "void drops the watch");
+
+        let snapshot = shop.backup_now(backups.clone()).unwrap();
+        open(&shop);
+        shop.restore(snapshot, backups.clone()).unwrap();
+        assert_eq!(watching(&shop), 0, "restore drops the watch");
+
+        open(&shop);
+        shop.wipe_all("123456".into(), backups).unwrap();
+        assert_eq!(watching(&shop), 0, "wipe drops the watch");
+    }
+
+    #[test]
     fn s1_s15_s17_s18_lightning_toctou_expiry_watch_cleanup_and_cancel_race() {
         use std::sync::Barrier;
 
