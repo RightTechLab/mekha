@@ -48,7 +48,6 @@ import com.mekha.ffi.Shop
 import com.mekha.ffi.Totals
 
 private val periods = listOf("วันนี้" to Period.Today, "7 วัน" to Period.LastDays(7u), "30 วัน" to Period.LastDays(30u), "90 วัน" to Period.LastDays(90u))
-private val methodsShown = listOf("cash", "promptpay", "lightning")
 private val thaiMonths = listOf("ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค.")
 
 /** "2026-12-03" as "3 ธ.ค.". */
@@ -117,7 +116,7 @@ fun DashboardScreen(shop: Shop) {
                 periods.forEach { (label, p) -> Pill(label, period == p) { period = p } }
                 Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(32.dp).background(MaterialTheme.colorScheme.outlineVariant))
                 Pill("ทุกวิธี", methods.isEmpty()) { toggle(null) }
-                methodsShown.forEach { m -> DotPill(methodName(m), methodTint(m), m in methods, "filter-$m") { toggle(m) } }
+                Method.entries.map { it.wire }.forEach { m -> DotPill(methodName(m), methodTint(m), m in methods, "filter-$m") { toggle(m) } }
             }
         }
         if (phone) {

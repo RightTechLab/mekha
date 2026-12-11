@@ -71,7 +71,8 @@ import com.mekha.ffi.Target
 import com.mekha.ffi.parseBaht
 import com.mekha.ffi.qrCode
 
-enum class Method { Cash, PromptPay, Lightning }
+/** A payment method; `wire` is its name in the core and in every `PaymentView.method`. */
+enum class Method(val wire: String) { Cash("cash"), PromptPay("promptpay"), Lightning("lightning") }
 
 /** Which person or items a payment covers. */
 fun shareOf(p: PaymentView): Target = when {
@@ -270,7 +271,7 @@ fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, 
     var editingDiscount by remember { mutableStateOf(false) }
     var billOpen by remember { mutableStateOf(false) }
     // Every open invoice is watched, not only the one on screen, so a share paid in the background still lands.
-    c.pendings.filter { it.method == "lightning" }.forEach { p -> key(p.id) { LaunchedEffect(p.id) { c.watch(p) } } }
+    c.pendings.filter { it.method == Method.Lightning.wire }.forEach { p -> key(p.id) { LaunchedEffect(p.id) { c.watch(p) } } }
     if (c.bill.status == "paid") {
         val files = LocalFiles.current
         PaySuccess(c.bill, c.changeGiven, onDone) { id -> files.sharePdf(shop.receiptHtml(id), "receipt-${c.bill.orderId.take(8)}", Paper.Receipt) }
@@ -390,12 +391,12 @@ private fun ColumnScope.PayArea(c: Checkout, compact: Boolean, phone: Boolean, o
     val free = shown == null && c.busy == null
     // Phone: an open QR takes the whole screen (design M03), so the method cards step aside.
     if (!phone || shown == null) Row(horizontalArrangement = Arrangement.spacedBy(if (phone) 8.dp else 12.dp)) {
-        MethodCard(Method.Cash, "เงินสด", "CASH", MekhaIcons.cash, Mekha.colors.payCash, c, enabled = free, phone, Modifier.weight(1f))
-        MethodCard(Method.PromptPay, "พร้อมเพย์", if (c.promptPayId == null) "ยังไม่ได้ตั้งค่า" else "PROMPTPAY", MekhaIcons.qr, Mekha.colors.payPromptpay, c, enabled = c.promptPayId != null && free, phone, Modifier.weight(1f))
-        MethodCard(Method.Lightning, "Lightning", if (c.lightningAddress == null) "ยังไม่ได้ตั้งค่า" else "BITCOIN · SATS", MekhaIcons.bolt, Mekha.colors.payLightning, c, enabled = c.lightningAddress != null && free, phone, Modifier.weight(1f))
+        MethodCard(Method.Cash, "CASH", c, enabled = free, phone, Modifier.weight(1f))
+        MethodCard(Method.PromptPay, if (c.promptPayId == null) "ยังไม่ได้ตั้งค่า" else "PROMPTPAY", c, enabled = c.promptPayId != null && free, phone, Modifier.weight(1f))
+        MethodCard(Method.Lightning, if (c.lightningAddress == null) "ยังไม่ได้ตั้งค่า" else "BITCOIN · SATS", c, enabled = c.lightningAddress != null && free, phone, Modifier.weight(1f))
     }
     when {
-        shown?.method == "lightning" -> LightningPane(c, shown, compact, phone)
+        shown?.method == Method.Lightning.wire -> LightningPane(c, shown, compact, phone)
         shown != null -> PromptPayPane(c, shown, compact, phone)
         c.busy != null -> Text(c.busy!!, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         c.due <= 0 -> Empty("ไม่มียอดให้จ่ายในส่วนนี้")
@@ -601,8 +602,11 @@ internal fun MoneyRow(label: String, value: String) {
 }
 
 @Composable
-private fun MethodCard(m: Method, title: String, sub: String, icon: ImageVector, tint: Color, c: Checkout, enabled: Boolean, phone: Boolean, modifier: Modifier) {
+private fun MethodCard(m: Method, sub: String, c: Checkout, enabled: Boolean, phone: Boolean, modifier: Modifier) {
     val on = c.method == m
+    val title = methodName(m.wire)
+    val icon = methodIcon(m.wire)
+    val tint = methodTint(m.wire)
     if (phone) {
         Column(
             modifier.heightIn(min = 76.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))

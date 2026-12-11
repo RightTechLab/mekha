@@ -58,7 +58,6 @@ import com.mekha.ffi.Shop
 import kotlinx.coroutines.delay
 
 private val periods = listOf("วันนี้" to Period.Today, "เมื่อวาน" to Period.Yesterday, "7 วัน" to Period.LastDays(7u), "30 วัน" to Period.LastDays(30u))
-private val methodsShown = listOf("cash", "promptpay", "lightning")
 
 /** The transactions screen. Every figure on it comes from one `history` call, so they agree. */
 class Ledger(private val shop: Shop, private val role: Role) {
@@ -127,7 +126,7 @@ fun TransactionsScreen(shop: Shop, role: Role, onLock: () -> Unit = {}, onOpenBi
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill("ทุกวิธี", l.methods.isEmpty()) { l.toggle(null) }
-                methodsShown.forEach { m -> DotPill(methodName(m), methodTint(m), m in l.methods, "filter-$m") { l.toggle(m) } }
+                Method.entries.map { it.wire }.forEach { m -> DotPill(methodName(m), methodTint(m), m in l.methods, "filter-$m") { l.toggle(m) } }
                 Spacer(Modifier.width(8.dp))
                 DotPill("แสดงที่ยกเลิก", null, l.showVoided, "show-voided") { l.showVoided = !l.showVoided; l.refresh() }
             }
@@ -214,7 +213,7 @@ private fun MethodShares(h: History, modifier: Modifier) {
                 h.byMethod.forEach { m ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(8.dp).background(methodTint(m.method), RoundedCornerShape(2.dp)))
-                        Text(" ${if (m.method == "lightning") "LN" else methodName(m.method)} ${m.satang * 100 / total}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
+                        Text(" ${if (m.method == Method.Lightning.wire) "LN" else methodName(m.method)} ${m.satang * 100 / total}%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, softWrap = false)
                     }
                 }
             }
