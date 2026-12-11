@@ -1126,12 +1126,6 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
-
-
-
-
-
-
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1180,16 +1174,7 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_func_qr_code() != 22506.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
-        if (uniffi_mekha_ffi_checksum_func_quote() != 10806.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
         if (uniffi_mekha_ffi_checksum_func_read_text_file() != 22492.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
-        if (uniffi_mekha_ffi_checksum_func_split_by_units() != 63248.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
-        if (uniffi_mekha_ffi_checksum_func_split_equal() != 29118.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_func_write_text_file() != 50292.toShort()) {
@@ -1376,16 +1361,7 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_func_qr_code(
     ): Short
     @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_func_quote(
-    ): Short
-    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_read_text_file(
-    ): Short
-    @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_func_split_by_units(
-    ): Short
-    @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_func_split_equal(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_write_text_file(
@@ -1980,27 +1956,8 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
-    external fun uniffi_mekha_ffi_fn_func_quote(
-        `lines`: RustBufferByValue,
-        `discount`: RustBufferByValue,
-        `settings`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): RustBufferByValue
-    @JvmStatic
     external fun uniffi_mekha_ffi_fn_func_read_text_file(
         `path`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): RustBufferByValue
-    @JvmStatic
-    external fun uniffi_mekha_ffi_fn_func_split_by_units(
-        `totalSatang`: Long,
-        `lines`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): RustBufferByValue
-    @JvmStatic
-    external fun uniffi_mekha_ffi_fn_func_split_equal(
-        `totalSatang`: Long,
-        `people`: Int,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
@@ -3938,31 +3895,6 @@ public object FfiConverterTypeBillView: FfiConverterRustBuffer<BillView> {
 
 
 
-public object FfiConverterTypeCartLine: FfiConverterRustBuffer<CartLine> {
-    override fun read(buf: ByteBuffer): CartLine {
-        return CartLine(
-            FfiConverterLong.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterSequenceLong.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: CartLine): ULong = (
-            FfiConverterLong.allocationSize(value.`unitPriceSatang`) +
-            FfiConverterUInt.allocationSize(value.`quantity`) +
-            FfiConverterSequenceLong.allocationSize(value.`optionDeltasSatang`)
-    )
-
-    override fun write(value: CartLine, buf: ByteBuffer) {
-        FfiConverterLong.write(value.`unitPriceSatang`, buf)
-        FfiConverterUInt.write(value.`quantity`, buf)
-        FfiConverterSequenceLong.write(value.`optionDeltasSatang`, buf)
-    }
-}
-
-
-
-
 public object FfiConverterTypeCartLineView: FfiConverterRustBuffer<CartLineView> {
     override fun read(buf: ByteBuffer): CartLineView {
         return CartLineView(
@@ -4526,31 +4458,6 @@ public object FfiConverterTypePinSetup: FfiConverterRustBuffer<PinSetup> {
 
 
 
-public object FfiConverterTypePricingSettings: FfiConverterRustBuffer<PricingSettings> {
-    override fun read(buf: ByteBuffer): PricingSettings {
-        return PricingSettings(
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterBoolean.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: PricingSettings): ULong = (
-            FfiConverterUInt.allocationSize(value.`serviceChargeBp`) +
-            FfiConverterUInt.allocationSize(value.`vatBp`) +
-            FfiConverterBoolean.allocationSize(value.`vatIncluded`)
-    )
-
-    override fun write(value: PricingSettings, buf: ByteBuffer) {
-        FfiConverterUInt.write(value.`serviceChargeBp`, buf)
-        FfiConverterUInt.write(value.`vatBp`, buf)
-        FfiConverterBoolean.write(value.`vatIncluded`, buf)
-    }
-}
-
-
-
-
 public object FfiConverterTypeQrCode: FfiConverterRustBuffer<QrCode> {
     override fun read(buf: ByteBuffer): QrCode {
         return QrCode(
@@ -4567,37 +4474,6 @@ public object FfiConverterTypeQrCode: FfiConverterRustBuffer<QrCode> {
     override fun write(value: QrCode, buf: ByteBuffer) {
         FfiConverterUInt.write(value.`size`, buf)
         FfiConverterSequenceBoolean.write(value.`modules`, buf)
-    }
-}
-
-
-
-
-public object FfiConverterTypeQuote: FfiConverterRustBuffer<Quote> {
-    override fun read(buf: ByteBuffer): Quote {
-        return Quote(
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterLong.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: Quote): ULong = (
-            FfiConverterLong.allocationSize(value.`subtotalSatang`) +
-            FfiConverterLong.allocationSize(value.`discountSatang`) +
-            FfiConverterLong.allocationSize(value.`serviceChargeSatang`) +
-            FfiConverterLong.allocationSize(value.`vatSatang`) +
-            FfiConverterLong.allocationSize(value.`totalSatang`)
-    )
-
-    override fun write(value: Quote, buf: ByteBuffer) {
-        FfiConverterLong.write(value.`subtotalSatang`, buf)
-        FfiConverterLong.write(value.`discountSatang`, buf)
-        FfiConverterLong.write(value.`serviceChargeSatang`, buf)
-        FfiConverterLong.write(value.`vatSatang`, buf)
-        FfiConverterLong.write(value.`totalSatang`, buf)
     }
 }
 
@@ -4694,56 +4570,6 @@ public object FfiConverterTypeTotals: FfiConverterRustBuffer<Totals> {
         FfiConverterLong.write(value.`netSatang`, buf)
         FfiConverterUInt.write(value.`billCount`, buf)
         FfiConverterLong.write(value.`averageSatang`, buf)
-    }
-}
-
-
-
-
-
-public object FfiConverterTypeDiscount : FfiConverterRustBuffer<Discount>{
-    override fun read(buf: ByteBuffer): Discount {
-        return when(buf.getInt()) {
-            1 -> Discount.PercentBp(
-                FfiConverterUInt.read(buf),
-                )
-            2 -> Discount.FixedSatang(
-                FfiConverterLong.read(buf),
-                )
-            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
-        }
-    }
-
-    override fun allocationSize(value: Discount): ULong = when(value) {
-        is Discount.PercentBp -> {
-            // Add the size for the Int that specifies the variant plus the size needed for all fields
-            (
-                4UL
-                + FfiConverterUInt.allocationSize(value.`bp`)
-            )
-        }
-        is Discount.FixedSatang -> {
-            // Add the size for the Int that specifies the variant plus the size needed for all fields
-            (
-                4UL
-                + FfiConverterLong.allocationSize(value.`satang`)
-            )
-        }
-    }
-
-    override fun write(value: Discount, buf: ByteBuffer) {
-        when(value) {
-            is Discount.PercentBp -> {
-                buf.putInt(1)
-                FfiConverterUInt.write(value.`bp`, buf)
-                Unit
-            }
-            is Discount.FixedSatang -> {
-                buf.putInt(2)
-                FfiConverterLong.write(value.`satang`, buf)
-                Unit
-            }
-        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
 
@@ -5272,35 +5098,6 @@ public object FfiConverterOptionalTypeTotals: FfiConverterRustBuffer<Totals?> {
 
 
 
-public object FfiConverterOptionalTypeDiscount: FfiConverterRustBuffer<Discount?> {
-    override fun read(buf: ByteBuffer): Discount? {
-        if (buf.get().toInt() == 0) {
-            return null
-        }
-        return FfiConverterTypeDiscount.read(buf)
-    }
-
-    override fun allocationSize(value: Discount?): ULong {
-        if (value == null) {
-            return 1UL
-        } else {
-            return 1UL + FfiConverterTypeDiscount.allocationSize(value)
-        }
-    }
-
-    override fun write(value: Discount?, buf: ByteBuffer) {
-        if (value == null) {
-            buf.put(0)
-        } else {
-            buf.put(1)
-            FfiConverterTypeDiscount.write(value, buf)
-        }
-    }
-}
-
-
-
-
 public object FfiConverterOptionalTypeRole: FfiConverterRustBuffer<Role?> {
     override fun read(buf: ByteBuffer): Role? {
         if (buf.get().toInt() == 0) {
@@ -5548,31 +5345,6 @@ public object FfiConverterSequenceTypeBillView: FfiConverterRustBuffer<List<Bill
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeBillView.write(it, buf)
-        }
-    }
-}
-
-
-
-
-public object FfiConverterSequenceTypeCartLine: FfiConverterRustBuffer<List<CartLine>> {
-    override fun read(buf: ByteBuffer): List<CartLine> {
-        val len = buf.getInt()
-        return List<CartLine>(len) {
-            FfiConverterTypeCartLine.read(buf)
-        }
-    }
-
-    override fun allocationSize(value: List<CartLine>): ULong {
-        val sizeForLength = 4UL
-        val sizeForItems = value.sumOf { FfiConverterTypeCartLine.allocationSize(it) }
-        return sizeForLength + sizeForItems
-    }
-
-    override fun write(value: List<CartLine>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.iterator().forEach {
-            FfiConverterTypeCartLine.write(it, buf)
         }
     }
 }
@@ -5868,48 +5640,11 @@ public actual fun `qrCode`(`text`: kotlin.String): QrCode {
     })
 }
 
-public actual fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote {
-    return FfiConverterTypeQuote.lift(uniffiRustCall { uniffiRustCallStatus ->
-        UniffiLib.uniffi_mekha_ffi_fn_func_quote(
-            FfiConverterSequenceTypeCartLine.lower(`lines`),
-            FfiConverterOptionalTypeDiscount.lower(`discount`),
-            FfiConverterTypePricingSettings.lower(`settings`),
-            uniffiRustCallStatus,
-        )
-    })
-}
-
 @Throws(MekhaException::class)
 public actual fun `readTextFile`(`path`: kotlin.String): kotlin.String {
     return FfiConverterString.lift(uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
         UniffiLib.uniffi_mekha_ffi_fn_func_read_text_file(
             FfiConverterString.lower(`path`),
-            uniffiRustCallStatus,
-        )
-    })
-}
-
-/**
- * The price of each single unit after the bill's adjustments, in line order.
- */
-public actual fun `splitByUnits`(`totalSatang`: kotlin.Long, `lines`: List<CartLine>): List<kotlin.Long> {
-    return FfiConverterSequenceLong.lift(uniffiRustCall { uniffiRustCallStatus ->
-        UniffiLib.uniffi_mekha_ffi_fn_func_split_by_units(
-            FfiConverterLong.lower(`totalSatang`),
-            FfiConverterSequenceTypeCartLine.lower(`lines`),
-            uniffiRustCallStatus,
-        )
-    })
-}
-
-/**
- * Even split; earlier people pay the leftover satang. Zero people gives an empty list.
- */
-public actual fun `splitEqual`(`totalSatang`: kotlin.Long, `people`: kotlin.UInt): List<kotlin.Long> {
-    return FfiConverterSequenceLong.lift(uniffiRustCall { uniffiRustCallStatus ->
-        UniffiLib.uniffi_mekha_ffi_fn_func_split_equal(
-            FfiConverterLong.lower(`totalSatang`),
-            FfiConverterUInt.lower(`people`),
             uniffiRustCallStatus,
         )
     })

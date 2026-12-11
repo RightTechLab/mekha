@@ -293,13 +293,7 @@ RustBuffer uniffi_mekha_ffi_fn_func_parse_baht(RustBuffer text, UniffiRustCallSt
 );
 RustBuffer uniffi_mekha_ffi_fn_func_qr_code(RustBuffer text, UniffiRustCallStatus *_Nonnull out_status
 );
-RustBuffer uniffi_mekha_ffi_fn_func_quote(RustBuffer lines, RustBuffer discount, RustBuffer settings, UniffiRustCallStatus *_Nonnull out_status
-);
 RustBuffer uniffi_mekha_ffi_fn_func_read_text_file(RustBuffer path, UniffiRustCallStatus *_Nonnull out_status
-);
-RustBuffer uniffi_mekha_ffi_fn_func_split_by_units(int64_t totalSatang, RustBuffer lines, UniffiRustCallStatus *_Nonnull out_status
-);
-RustBuffer uniffi_mekha_ffi_fn_func_split_equal(int64_t totalSatang, int32_t people, UniffiRustCallStatus *_Nonnull out_status
 );
 void uniffi_mekha_ffi_fn_func_write_text_file(RustBuffer path, RustBuffer text, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -424,16 +418,7 @@ int16_t uniffi_mekha_ffi_checksum_func_parse_baht(void
 int16_t uniffi_mekha_ffi_checksum_func_qr_code(void
     
 );
-int16_t uniffi_mekha_ffi_checksum_func_quote(void
-    
-);
 int16_t uniffi_mekha_ffi_checksum_func_read_text_file(void
-    
-);
-int16_t uniffi_mekha_ffi_checksum_func_split_by_units(void
-    
-);
-int16_t uniffi_mekha_ffi_checksum_func_split_equal(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_func_write_text_file(void

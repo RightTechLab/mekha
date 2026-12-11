@@ -830,17 +830,6 @@ public data class BillView (
 
 
 
-public data class CartLine (
-    var `unitPriceSatang`: kotlin.Long, 
-    var `quantity`: kotlin.UInt, 
-    var `optionDeltasSatang`: List<kotlin.Long>
-) {
-    public companion object
-}
-
-
-
-
 public data class CartLineView (
     var `id`: kotlin.String, 
     /**
@@ -1153,36 +1142,12 @@ public data class PinSetup (
 
 
 
-public data class PricingSettings (
-    var `serviceChargeBp`: kotlin.UInt, 
-    var `vatBp`: kotlin.UInt, 
-    var `vatIncluded`: kotlin.Boolean
-) {
-    public companion object
-}
-
-
-
-
 public data class QrCode (
     var `size`: kotlin.UInt, 
     /**
      * Row by row, true for a dark module.
      */
     var `modules`: List<kotlin.Boolean>
-) {
-    public companion object
-}
-
-
-
-
-public data class Quote (
-    var `subtotalSatang`: kotlin.Long, 
-    var `discountSatang`: kotlin.Long, 
-    var `serviceChargeSatang`: kotlin.Long, 
-    var `vatSatang`: kotlin.Long, 
-    var `totalSatang`: kotlin.Long
 ) {
     public companion object
 }
@@ -1241,26 +1206,6 @@ public data class Totals (
 ) {
     public companion object
 }
-
-
-
-
-
-public sealed class Discount {
-    
-    public data class PercentBp(
-        val `bp`: kotlin.UInt,
-    ) : Discount() {
-    }
-    
-    public data class FixedSatang(
-        val `satang`: kotlin.Long,
-    ) : Discount() {
-    }
-    
-}
-
-
 
 
 
@@ -1472,10 +1417,6 @@ public enum class ThemeMode {
 
 
 
-
-
-
-
 /**
  * Fetches what `address` accepts. Blocks on the network for up to about 15 seconds; call it off
  * the main thread.
@@ -1495,20 +1436,8 @@ public expect fun `parseBaht`(`text`: kotlin.String): kotlin.Long?
 @Throws(MekhaException::class)
 public expect fun `qrCode`(`text`: kotlin.String): QrCode
 
-public expect fun `quote`(`lines`: List<CartLine>, `discount`: Discount?, `settings`: PricingSettings): Quote
-
 @Throws(MekhaException::class)
 public expect fun `readTextFile`(`path`: kotlin.String): kotlin.String
-
-/**
- * The price of each single unit after the bill's adjustments, in line order.
- */
-public expect fun `splitByUnits`(`totalSatang`: kotlin.Long, `lines`: List<CartLine>): List<kotlin.Long>
-
-/**
- * Even split; earlier people pay the leftover satang. Zero people gives an empty list.
- */
-public expect fun `splitEqual`(`totalSatang`: kotlin.Long, `people`: kotlin.UInt): List<kotlin.Long>
 
 /**
  * Writes `text` to `path`, replacing what was there, creating the folder if needed.
