@@ -81,13 +81,6 @@ impl Store {
         Ok(())
     }
 
-    /// Replaces a menu's photo, or removes it with `None`.
-    pub fn set_menu_photo(&self, id: &str, photo: Option<&str>) -> Result<()> {
-        check_photo(photo)?;
-        self.conn.execute("UPDATE menus SET image_path = ?2 WHERE id = ?1", params![id, photo])?;
-        Ok(())
-    }
-
     /// Replaces a menu's photo only when the stored photo still equals `expected`.
     pub fn set_menu_photo_if(&self, id: &str, expected: Option<&str>, photo: Option<&str>) -> Result<bool> {
         check_photo(photo)?;

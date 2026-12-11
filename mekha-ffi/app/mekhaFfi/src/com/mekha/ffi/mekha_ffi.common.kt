@@ -354,12 +354,6 @@ public interface ShopInterface {
     public fun `setCartQuantity`(`orderId`: kotlin.String, `lineId`: kotlin.String, `quantity`: kotlin.UInt): CartView
     
     /**
-     * A `data:image/...` URL, or `None` to remove the photo.
-     */
-    @Throws(MekhaException::class)
-    public fun `setMenuPhoto`(`menuId`: kotlin.String, `photo`: kotlin.String?)
-    
-    /**
      * Replaces the photo only if the stored value still equals `expected`.
      */
     @Throws(MekhaException::class)
@@ -640,12 +634,6 @@ public expect open class Shop: Disposable, ShopInterface {
      */
     @Throws(MekhaException::class)
     public override fun `setCartQuantity`(`orderId`: kotlin.String, `lineId`: kotlin.String, `quantity`: kotlin.UInt): CartView
-    
-    /**
-     * A `data:image/...` URL, or `None` to remove the photo.
-     */
-    @Throws(MekhaException::class)
-    public override fun `setMenuPhoto`(`menuId`: kotlin.String, `photo`: kotlin.String?)
     
     /**
      * Replaces the photo only if the stored value still equals `expected`.

@@ -1410,8 +1410,6 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
-
-
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1875,17 +1873,6 @@ internal object UniffiLib {
         `orderId`,
         `lineId`,
         `quantity`,
-        uniffiCallStatus,
-    )
-    fun uniffi_mekha_ffi_fn_method_shop_set_menu_photo(
-        `ptr`: Pointer?,
-        `menuId`: RustBufferByValue,
-        `photo`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_menu_photo(
-        `ptr`,
-        `menuId`,
-        `photo`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_set_menu_photo_if(
@@ -2604,9 +2591,6 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(
-    )
-    fun uniffi_mekha_ffi_checksum_method_shop_set_menu_photo(
-    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_menu_photo(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_set_menu_photo_if(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_menu_photo_if(
@@ -3881,23 +3865,6 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         })
-    }
-
-    /**
-     * A `data:image/...` URL, or `None` to remove the photo.
-     */
-    @Throws(MekhaException::class)
-    public actual override fun `setMenuPhoto`(`menuId`: kotlin.String, `photo`: kotlin.String?) {
-        callWithPointer {
-            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
-                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_menu_photo(
-                    it,
-                    FfiConverterString.lower(`menuId`),
-                    FfiConverterOptionalString.lower(`photo`),
-                    uniffiRustCallStatus,
-                )
-            }
-        }
     }
 
     /**

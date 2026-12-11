@@ -144,11 +144,6 @@ impl Shop {
         Ok(())
     }
 
-    /// A `data:image/...` URL, or `None` to remove the photo.
-    pub fn set_menu_photo(&self, menu_id: String, photo: Option<String>) -> Result<(), MekhaError> {
-        Ok(self.store.lock().unwrap().set_menu_photo(&menu_id, photo.as_deref())?)
-    }
-
     /// Replaces the photo only if the stored value still equals `expected`.
     pub fn set_menu_photo_if(&self, menu_id: String, expected: Option<String>, photo: Option<String>) -> Result<bool, MekhaError> {
         Ok(self.store.lock().unwrap().set_menu_photo_if(&menu_id, expected.as_deref(), photo.as_deref())?)

@@ -1132,8 +1132,6 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
-
-
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1321,9 +1319,6 @@ internal object IntegrityCheckingUniffiLib : Library {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity() != 44554.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
-        if (uniffi_mekha_ffi_checksum_method_shop_set_menu_photo() != 59983.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_set_menu_photo_if() != 53465.toShort()) {
@@ -1520,9 +1515,6 @@ internal object IntegrityCheckingUniffiLib : Library {
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(
-    ): Short
-    @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_method_shop_set_menu_photo(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_set_menu_photo_if(
@@ -1886,13 +1878,6 @@ internal object UniffiLib : Library {
         `quantity`: Int,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
-    @JvmStatic
-    external fun uniffi_mekha_ffi_fn_method_shop_set_menu_photo(
-        `ptr`: Pointer?,
-        `menuId`: RustBufferByValue,
-        `photo`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): Unit
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_set_menu_photo_if(
         `ptr`: Pointer?,
@@ -3494,23 +3479,6 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         })
-    }
-
-    /**
-     * A `data:image/...` URL, or `None` to remove the photo.
-     */
-    @Throws(MekhaException::class)
-    public actual override fun `setMenuPhoto`(`menuId`: kotlin.String, `photo`: kotlin.String?) {
-        callWithPointer {
-            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
-                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_menu_photo(
-                    it,
-                    FfiConverterString.lower(`menuId`),
-                    FfiConverterOptionalString.lower(`photo`),
-                    uniffiRustCallStatus,
-                )
-            }
-        }
     }
 
     /**

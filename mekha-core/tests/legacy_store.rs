@@ -247,8 +247,9 @@ fn old_photo_paths_are_dropped_and_photos_in_the_row_kept() {
     let mut m = store.menus().unwrap().remove(0);
     m.image_path = Some("file:///var/mobile/cache/x.jpg".into());
     assert!(matches!(store.save_menu(&m), Err(StoreError::Invalid(_))));
-    assert!(store.set_menu_photo(&m.id, Some("https://example.com/x.jpg")).is_err());
-    store.set_menu_photo(&m.id, None).unwrap();
+    let stored = store.menus().unwrap().remove(0).image_path;
+    assert!(store.set_menu_photo_if(&m.id, stored.as_deref(), Some("https://example.com/x.jpg")).is_err());
+    assert!(store.set_menu_photo_if(&m.id, stored.as_deref(), None).unwrap());
 }
 
 #[test]
