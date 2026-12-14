@@ -2,6 +2,7 @@
 
 [English](README.md) | **ภาษาไทย**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 ![Rust](https://img.shields.io/badge/Rust-stable-orange?logo=rust)
 ![Kotlin Multiplatform](https://img.shields.io/badge/Kotlin-Multiplatform-7F52FF?logo=kotlin)
 ![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android-lightgrey)
@@ -96,3 +97,11 @@ scripts/android-device.sh     # ติดตั้งลงเครื่อง
 ```
 
 สคริปต์ติดตั้งจะลงแอปเป็น "Mekha Next" (`com.pos.mekha.dev` และ `com.mekha.pos.dev`) เพื่อให้อยู่คู่กับแอปจาก store โดยไม่แตะข้อมูลของแอปนั้น
+
+## แจ้งบั๊ก
+
+เปิด [issue](https://github.com/RightTechLab/mekha/issues) พร้อมบอกรุ่นเครื่อง เวอร์ชันแอป และขั้นตอนที่ทำให้เกิดบั๊ก
+
+## License
+
+Mekha เผยแพร่ภายใต้ [MIT License](LICENSE)
