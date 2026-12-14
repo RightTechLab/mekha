@@ -45,7 +45,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Regression tests locking down every UI and iOS platform bug from docs/simulation-bugs.md. */
+/** Regression tests locking down every UI and iOS platform bug found in the simulation audit. */
 @OptIn(ExperimentalTestApi::class, ExperimentalForeignApi::class)
 class SimulationRegressionTest {
     private class MemorySecrets : SecretStore {

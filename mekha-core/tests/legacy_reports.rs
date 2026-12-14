@@ -1,7 +1,7 @@
 //! The dashboard and exports on the schema-v6 fixture, against what the Expo app's own queries
 //! returned for the same ranges (tools/golden/legacy-reports.mjs). Counts must match exactly;
 //! money may differ by the sub-satang amounts the old app stored (see P2); best-seller revenue is
-//! deliberately different (R1 in docs/reports.md) and is checked against money received instead.
+//! deliberately different and is checked against money received instead.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;

@@ -171,7 +171,7 @@ pub fn lightning_report_html(shop_name: &str, range: DateRange, txns: &[Transact
 }
 
 /// A payment's receipt, 80 mm wide for a slip printer or a phone screen. For a split bill it shows
-/// the whole bill, then this payment and the others (R8 in docs/reports.md).
+/// the whole bill, then this payment and the others.
 pub fn receipt_html(r: &crate::store::Receipt) -> String {
     let label = |t: &Transaction| match t.method {
         PaymentMethod::Cash => "เงินสด",

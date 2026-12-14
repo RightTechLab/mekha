@@ -1,6 +1,5 @@
 //! The rules of an open bill, without I/O: how much each payment may be for, and when the bill
 //! is settled. `store::checkout` loads a `Bill` from SQLite, asks it, then writes the answer.
-//! The states and events are in docs/checkout-states.md.
 
 use std::collections::BTreeSet;
 use std::num::NonZeroU32;

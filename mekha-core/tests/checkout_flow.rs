@@ -1,4 +1,4 @@
-//! Each test replays one weakness of the Expo app's checkout (W1..W14 in docs/checkout-states.md)
+//! Each test replays one weakness of the Expo app's checkout
 //! against the new store. A "restart" drops the Store and opens the same file again, which is what
 //! the app sees after it is killed.
 

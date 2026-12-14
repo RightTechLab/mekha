@@ -1,5 +1,5 @@
 //! What the POS checks about a Lightning invoice before showing it, and about a "paid" answer
-//! before believing it. The Expo app checked neither (W11 in docs/checkout-states.md): it showed
+//! before believing it. The Expo app checked neither: it showed
 //! whatever invoice the LNURL server returned and trusted `settled: true` from the same server.
 
 use std::str::FromStr;

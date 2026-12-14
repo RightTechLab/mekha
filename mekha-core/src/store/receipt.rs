@@ -10,7 +10,7 @@ use crate::money::Satang;
 use crate::pricing::Quote;
 
 /// A receipt for one payment. For a split bill it shows the whole bill, this payment, and the
-/// bill's other payments, so the lines and the totals agree (R8 in docs/reports.md).
+/// bill's other payments, so the lines and the totals agree.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Receipt {
     pub shop_name: String,

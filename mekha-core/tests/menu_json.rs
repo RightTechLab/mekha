@@ -1,4 +1,4 @@
-//! Menu files move between the Expo app and this one (docs/menu.md, M2 to M4).
+//! Menu files move between the Expo app and this one.
 
 use mekha_core::model::Menu;
 use mekha_core::money::Satang;
