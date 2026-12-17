@@ -1,0 +1,113 @@
+{
+  "menus": [
+    {
+      "id": "rice_001",
+      "name": "ข้าวผัดไข่",
+      "price": 45,
+      "category": "ข้าว",
+      "image_path": "https://images.unsplash.com/photo-1585968944698-f435f7f7d28e?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 1
+    },
+    {
+      "id": "rice_002",
+      "name": "ข้าวผัดกะเพรา",
+      "price": 55,
+      "category": "ข้าว",
+      "image_path": "https://images.unsplash.com/photo-1609501676725-7186f017a4b5?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 2
+    },
+    {
+      "id": "rice_003",
+      "name": "ข้าวผัดกุ้ง",
+      "price": 75,
+      "category": "ข้าว",
+      "image_path": "https://images.unsplash.com/photo-1599599810694-b5ac4dd64b73?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 3
+    },
+    {
+      "id": "noodle_001",
+      "name": "ผัดไทย",
+      "price": 50,
+      "category": "ก๋วยเตี๋ยว",
+      "image_path": "https://images.unsplash.com/photo-1559314014-adfdad34c235?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 1
+    },
+    {
+      "id": "noodle_002",
+      "name": "ก๋วยจั๊บ",
+      "price": 40,
+      "category": "ก๋วยเตี๋ยว",
+      "image_path": "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 2
+    },
+    {
+      "id": "noodle_003",
+      "name": "ลาดน้อย",
+      "price": 45,
+      "category": "ก๋วยเตี๋ยว",
+      "image_path": "https://images.unsplash.com/photo-1585968944698-f435f7f7d28e?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 3
+    },
+    {
+      "id": "soup_001",
+      "name": "ต้มยำกุ้ง",
+      "price": 65,
+      "category": "สุป",
+      "image_path": "https://images.unsplash.com/photo-1568299657568-3d2fc8ba47cd?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 1
+    },
+    {
+      "id": "soup_002",
+      "name": "แกงจืด",
+      "price": 55,
+      "category": "สุป",
+      "image_path": "https://images.unsplash.com/photo-1564621592336-c7f0bc9f2305?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 2
+    },
+    {
+      "id": "soup_003",
+      "name": "ต้มเลือดหมู",
+      "price": 60,
+      "category": "สุป",
+      "image_path": "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 3
+    },
+    {
+      "id": "drink_001",
+      "name": "ชาไทย",
+      "price": 20,
+      "category": "เครื่องดื่ม",
+      "image_path": "https://images.unsplash.com/photo-1597318790624-63c983e7c4a9?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 1
+    },
+    {
+      "id": "drink_002",
+      "name": "กาแฟดำ",
+      "price": 25,
+      "category": "เครื่องดื่ม",
+      "image_path": "https://images.unsplash.com/photo-1559056199-641a0ac8b3f1?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 2
+    },
+    {
+      "id": "drink_003",
+      "name": "น้ำใจผลไม้",
+      "price": 30,
+      "category": "เครื่องดื่ม",
+      "image_path": "https://images.unsplash.com/photo-1599599810741-b29ebc2d83b1?w=200&h=200&fit=crop",
+      "is_active": 1,
+      "sort_order": 3
+    }
+  ],
+  "exported_at": "2026-05-12T00:00:00.000Z"
+}
