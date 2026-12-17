@@ -9,7 +9,7 @@ use bitcoin::secp256k1::{Secp256k1, SecretKey};
 use lightning_invoice::{Currency, InvoiceBuilder, PaymentSecret};
 use mekha_core::lightning::{InvoiceProblem, Verified};
 use mekha_core::money::Satang;
-use mekha_core::net::{LnurlClient, NetError, RateSource};
+use mekha_core::net::{LnurlClient, NetError, RateFeed, RateSource};
 use mockito::{Matcher, Server};
 use serde_json::json;
 
@@ -130,13 +130,103 @@ fn a_server_that_never_answers_times_out() {
     assert!(started.elapsed() < Duration::from_secs(15), "gave up after {:?}", started.elapsed());
 }
 
+const COINGECKO_BODY: &str = r#"{"bitcoin":{"thb":1524839}}"#;
+const BITKUB_BODY: &str = r#"[{"symbol":"BTC_THB","id":1,"last":"1525028.24","lowest_ask":"1525028.24","highest_bid":"1523670.69","percent_change":"-0.71","base_volume":"95.31","quote_volume":"145412233.14","is_frozen":0,"high_24hr":"1544000","low_24hr":"1510000"}]"#;
+const BINANCE_BODY: &str = r#"{"symbol":"BTCTHB","price":"1526896.00000000"}"#;
+
+fn feeds(server: &Server) -> Vec<(RateFeed, String)> {
+    RateFeed::ALL.into_iter().zip(["/coingecko", "/bitkub", "/binance"]).map(|(f, path)| (f, format!("{}{path}", server.url()))).collect()
+}
+
 #[test]
 fn the_rate_is_reused_for_thirty_seconds() {
     let mut server = Server::new();
     let m = server.mock("GET", "/price").with_body(r#"{"bitcoin":{"thb":3400000}}"#).expect(1).create();
-    let rates = RateSource::for_url(format!("{}/price", server.url()));
+    let rates = RateSource::with_feeds([(RateFeed::CoinGecko, format!("{}/price", server.url()))]);
     assert_eq!((rates.btc_thb().unwrap(), rates.btc_thb().unwrap()), (RATE, RATE));
     m.assert();
     server.mock("GET", "/broken").with_body(r#"{"bitcoin":{}}"#).create();
-    assert!(matches!(RateSource::for_url(format!("{}/broken", server.url())).btc_thb(), Err(NetError::BadResponse { .. })));
+    let broken = RateSource::with_feeds([(RateFeed::CoinGecko, format!("{}/broken", server.url()))]);
+    assert!(matches!(broken.btc_thb(), Err(NetError::BadResponse { .. })));
+}
+
+#[test]
+fn each_feed_reads_its_own_answer() {
+    let mut server = Server::new();
+    for (feed, path, body, rate) in [
+        (RateFeed::CoinGecko, "/coingecko", COINGECKO_BODY, 1_524_839.0),
+        (RateFeed::Bitkub, "/bitkub", BITKUB_BODY, 1_525_028.24),
+        (RateFeed::BinanceTh, "/binance", BINANCE_BODY, 1_526_896.0),
+    ] {
+        server.mock("GET", path).with_body(body).create();
+        assert_eq!(RateSource::with_feeds([(feed, format!("{}{path}", server.url()))]).btc_thb().unwrap(), rate, "{feed:?}");
+    }
+}
+
+#[test]
+fn the_first_feed_that_answers_wins() {
+    let mut server = Server::new();
+    let coingecko = server.mock("GET", "/coingecko").with_body(COINGECKO_BODY).expect(1).create();
+    let others = [server.mock("GET", "/bitkub").expect(0).create(), server.mock("GET", "/binance").expect(0).create()];
+    assert_eq!(RateSource::with_feeds(feeds(&server)).btc_thb().unwrap(), 1_524_839.0);
+    coingecko.assert();
+    others.iter().for_each(|m| m.assert());
+}
+
+#[test]
+fn a_failing_feed_falls_through_to_the_next() {
+    let mut server = Server::new();
+    server.mock("GET", "/bitkub").with_body(BITKUB_BODY).create();
+    let binance = server.mock("GET", "/binance").expect(0).create();
+    for (why, status, body) in [
+        ("HTTP 500", 500, "oops"),
+        ("rate limited", 429, r#"{"status":{"error_code":429}}"#),
+        ("zero", 200, r#"{"bitcoin":{"thb":0}}"#),
+        ("negative", 200, r#"{"bitcoin":{"thb":-1524839}}"#),
+        ("not JSON", 200, "<html>busy</html>"),
+        ("missing field", 200, r#"{"bitcoin":{"usd":45000}}"#),
+        ("not a number", 200, r#"{"bitcoin":{"thb":"NaN"}}"#),
+    ] {
+        let coingecko = server.mock("GET", "/coingecko").with_status(status).with_body(body).create();
+        assert_eq!(RateSource::with_feeds(feeds(&server)).btc_thb().unwrap(), 1_525_028.24, "{why}");
+        coingecko.remove();
+    }
+    binance.assert();
+}
+
+#[test]
+fn an_unreachable_feed_falls_through_to_the_next() {
+    let closed = TcpListener::bind("127.0.0.1:0").unwrap();
+    let dead = format!("http://{}/price", closed.local_addr().unwrap());
+    drop(closed);
+    let mut server = Server::new();
+    server.mock("GET", "/binance").with_body(BINANCE_BODY).create();
+    let rates = RateSource::with_feeds([(RateFeed::CoinGecko, dead), (RateFeed::BinanceTh, format!("{}/binance", server.url()))]);
+    assert_eq!(rates.btc_thb().unwrap(), 1_526_896.0);
+}
+
+#[test]
+fn a_feed_that_hangs_is_given_up_on_quickly() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let hung = format!("http://{}/price", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        let _held: Vec<_> = listener.incoming().take(1).collect();
+        std::thread::sleep(Duration::from_secs(60));
+    });
+    let mut server = Server::new();
+    server.mock("GET", "/bitkub").with_body(BITKUB_BODY).create();
+    let started = Instant::now();
+    let rates = RateSource::with_feeds([(RateFeed::CoinGecko, hung), (RateFeed::Bitkub, format!("{}/bitkub", server.url()))]);
+    assert_eq!(rates.btc_thb().unwrap(), 1_525_028.24);
+    assert!(started.elapsed() < Duration::from_secs(6), "fell back after {:?}", started.elapsed());
+}
+
+#[test]
+fn when_every_feed_fails_the_error_is_coingeckos() {
+    let mut server = Server::new();
+    server.mock("GET", "/coingecko").with_status(429).create();
+    server.mock("GET", "/bitkub").with_body(r#"{"error":11}"#).create();
+    server.mock("GET", "/binance").with_status(503).create();
+    let err = RateSource::with_feeds(feeds(&server)).btc_thb().unwrap_err();
+    assert_eq!(err, NetError::Status { url: format!("{}/coingecko", server.url()), status: 429 });
 }
