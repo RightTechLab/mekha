@@ -103,7 +103,7 @@ impl Shop {
         let mut rates = self.lightning.rates.lock().unwrap();
         #[cfg(test)]
         if let Some((_, url)) = self.lightning.urls.lock().unwrap().clone() {
-            return rates.get_or_insert_with(|| Arc::new(RateSource::for_url(url))).clone();
+            return rates.get_or_insert_with(|| Arc::new(RateSource::with_feeds([(mekha_core::net::RateFeed::CoinGecko, url)]))).clone();
         }
         rates.get_or_insert_with(|| Arc::new(RateSource::default())).clone()
     }

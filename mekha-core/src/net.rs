@@ -1,6 +1,7 @@
 //! The only code that talks to the network: LNURL-pay (LUD-06, LUD-16, LUD-21) and the BTC/THB
-//! rate. Every request has a deadline, so a server that hangs ends in an error the cashier sees
-//! instead of a spinner that never stops (W12). Calls block; the FFI layer runs them off the UI thread.
+//! rate from CoinGecko, Bitkub or Binance TH. Every request has a deadline, so a server that hangs
+//! ends in an error the cashier sees instead of a spinner that never stops (W12). Calls block; the
+//! FFI layer runs them off the UI thread.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -16,7 +17,8 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 /// How long the LNURL pay parameters are reused, as in the Expo app.
 const PARAMS_TTL: Duration = Duration::from_secs(60 * 60);
 const RATE_TTL: Duration = Duration::from_secs(30);
-const COINGECKO: &str = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=thb";
+/// Per feed, so three dead feeds hold the QR screen for about 12 seconds, not 30.
+const RATE_TIMEOUT: Duration = Duration::from_secs(4);
 
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum NetError {
@@ -46,7 +48,11 @@ pub(crate) struct Http {
 
 impl Http {
     pub(crate) fn new() -> Http {
-        Http { agent: ureq::AgentBuilder::new().timeout_connect(CONNECT_TIMEOUT).timeout(REQUEST_TIMEOUT).build() }
+        Http::with_timeouts(CONNECT_TIMEOUT, REQUEST_TIMEOUT)
+    }
+
+    pub(crate) fn with_timeouts(connect: Duration, total: Duration) -> Http {
+        Http { agent: ureq::AgentBuilder::new().timeout_connect(connect).timeout(total).build() }
     }
 
     pub(crate) fn get_json(&self, url: &str) -> Result<Value> {
@@ -255,38 +261,83 @@ impl LnurlClient {
     }
 }
 
-/// The BTC/THB rate from CoinGecko, reused for 30 seconds.
+/// A public BTC/THB price feed. None needs an API key.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RateFeed {
+    CoinGecko,
+    Bitkub,
+    BinanceTh,
+}
+
+impl RateFeed {
+    /// In the order they are tried.
+    pub const ALL: [RateFeed; 3] = [RateFeed::CoinGecko, RateFeed::Bitkub, RateFeed::BinanceTh];
+
+    pub fn url(self) -> &'static str {
+        match self {
+            RateFeed::CoinGecko => "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=thb",
+            RateFeed::Bitkub => "https://api.bitkub.com/api/v3/market/ticker?sym=btc_thb",
+            RateFeed::BinanceTh => "https://api.binance.th/api/v1/ticker/price?symbol=BTCTHB",
+        }
+    }
+
+    fn read(self, body: &Value) -> Option<f64> {
+        let field = match self {
+            RateFeed::CoinGecko => body.pointer("/bitcoin/thb"),
+            RateFeed::Bitkub => body.pointer("/0/last"),
+            RateFeed::BinanceTh => body.get("price"),
+        }?;
+        field.as_f64().or_else(|| field.as_str()?.parse().ok())
+    }
+}
+
+/// The BTC/THB rate from the first feed that answers, CoinGecko then Bitkub then Binance TH,
+/// reused for 30 seconds. An older rate is never used: when every feed fails, so does this.
 pub struct RateSource {
     http: Http,
-    url: String,
+    feeds: Vec<(RateFeed, String)>,
     last: Mutex<Option<(f64, Instant)>>,
 }
 
 impl Default for RateSource {
     fn default() -> RateSource {
-        RateSource::for_url(COINGECKO)
+        RateSource::with_feeds(RateFeed::ALL.map(|f| (f, f.url().to_string())))
     }
 }
 
 impl RateSource {
-    pub fn for_url(url: impl Into<String>) -> RateSource {
-        RateSource { http: Http::new(), url: url.into(), last: Mutex::new(None) }
+    pub fn with_feeds(feeds: impl IntoIterator<Item = (RateFeed, String)>) -> RateSource {
+        let feeds: Vec<_> = feeds.into_iter().collect();
+        assert!(!feeds.is_empty(), "a RateSource needs at least one feed");
+        RateSource { http: Http::with_timeouts(RATE_TIMEOUT, RATE_TIMEOUT), feeds, last: Mutex::new(None) }
     }
 
-    /// Baht per bitcoin.
+    /// Baht per bitcoin. When every feed fails, the error is the first feed's.
     pub fn btc_thb(&self) -> Result<f64> {
         if let Some((rate, at)) = *self.last.lock().unwrap()
             && at.elapsed() < RATE_TTL {
                 return Ok(rate);
             }
-        let body = self.http.get_json(&self.url)?;
-        let rate = body
-            .pointer("/bitcoin/thb")
-            .and_then(Value::as_f64)
+        let mut first_error = None;
+        for (feed, url) in &self.feeds {
+            match self.fetch(*feed, url) {
+                Ok(rate) => {
+                    *self.last.lock().unwrap() = Some((rate, Instant::now()));
+                    return Ok(rate);
+                }
+                Err(e) => {
+                    first_error.get_or_insert(e);
+                }
+            }
+        }
+        Err(first_error.expect("at least one feed"))
+    }
+
+    fn fetch(&self, feed: RateFeed, url: &str) -> Result<f64> {
+        let body = self.http.get_json(url)?;
+        feed.read(&body)
             .filter(|r| r.is_finite() && *r > 0.0)
-            .ok_or_else(|| NetError::BadResponse { url: self.url.clone(), reason: format!("no bitcoin.thb in {body}") })?;
-        *self.last.lock().unwrap() = Some((rate, Instant::now()));
-        Ok(rate)
+            .ok_or_else(|| NetError::BadResponse { url: url.to_string(), reason: format!("no BTC/THB rate in {body}") })
     }
 }
 
