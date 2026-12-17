@@ -4,8 +4,8 @@ use mekha_core::model::Menu;
 use mekha_core::money::Satang;
 use mekha_core::store::{ImportReport, Store};
 
-/// The sample file in the workspace root, written for the Expo app.
-const EXAMPLE: &str = include_str!("../../../mekha-restaurant-menu-example.json");
+/// The sample menu file written for the Expo app.
+const EXAMPLE: &str = include_str!("fixtures/mekha-restaurant-menu-example.json");
 
 #[test]
 fn the_old_apps_sample_file_imports() {
