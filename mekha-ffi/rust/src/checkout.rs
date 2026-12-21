@@ -12,7 +12,7 @@ use mekha_core::promptpay::{PromptPayId, payload};
 use mekha_core::store::{PaymentDetails, Store};
 
 use crate::cart::CartLineView;
-use crate::{MekhaError, Role, Shop};
+use crate::{MekhaError, Shop};
 
 #[derive(uniffi::Enum, Clone, Debug, PartialEq)]
 pub enum Plan {
@@ -253,15 +253,15 @@ impl Shop {
     }
 
     /// Cash in hand: recorded as received at once.
-    pub fn pay_cash(&self, order_id: String, target: Target, cashier: Role) -> Result<BillView, MekhaError> {
+    pub fn pay_cash(&self, order_id: String, target: Target, cashier: String) -> Result<BillView, MekhaError> {
         let mut store = self.store.lock().unwrap();
-        store.pay(&order_id, &to_core_target(&target), &PaymentDetails::Cash, Some(model::Role::from(cashier)))?;
+        store.pay(&order_id, &to_core_target(&target), &PaymentDetails::Cash, Some(&model::StaffId(cashier)))?;
         bill_view(&mut store, &order_id)
     }
 
     /// A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
     /// the customer's slip.
-    pub fn open_promptpay(&self, order_id: String, target: Target, cashier: Role) -> Result<BillView, MekhaError> {
+    pub fn open_promptpay(&self, order_id: String, target: Target, cashier: String) -> Result<BillView, MekhaError> {
         let mut store = self.store.lock().unwrap();
         let id_text = store.settings()?.promptpay_id.ok_or(MekhaError::Invalid { reason: "ยังไม่ได้ตั้ง PromptPay ID ในหน้าตั้งค่า".into() })?;
         let id = PromptPayId::parse(&id_text).map_err(|e| MekhaError::Invalid { reason: e.to_string() })?;
@@ -272,7 +272,7 @@ impl Shop {
             Target::Units { indices } => indices.iter().filter_map(|i| preview.unit_prices.get(*i as usize)).sum(),
         };
         let details = PaymentDetails::PromptPay { payload: payload(&id, Some(Satang(amount))), serial: 0 };
-        store.pay_expecting(&order_id, &to_core_target(&target), Some(Satang(amount)), &details, Some(model::Role::from(cashier)))?;
+        store.pay_expecting(&order_id, &to_core_target(&target), Some(Satang(amount)), &details, Some(&model::StaffId(cashier)))?;
         bill_view(&mut store, &order_id)
     }
 
@@ -340,7 +340,7 @@ mod tests {
         assert_eq!((bill.subtotal_satang, bill.service_charge_satang, bill.total_satang), (17_000, 850, 17_850));
         let bill = shop.set_bill_discount(cart.order_id.clone(), Some(DiscountInput { percent: false, value: 1_000 })).unwrap();
         assert_eq!(bill.total_satang, 16_800);
-        let bill = shop.open_promptpay(cart.order_id.clone(), Target::Remaining, Role::Cashier).unwrap();
+        let bill = shop.open_promptpay(cart.order_id.clone(), Target::Remaining, "cashier".into()).unwrap();
         let p = &bill.payments[0];
         assert_eq!((p.status.as_str(), p.amount_satang, p.serial), ("pending", 16_800, Some(1)));
         assert!(p.promptpay_payload.as_deref().unwrap().contains("5406168.00"), "the QR carries the amount");
@@ -363,7 +363,7 @@ mod tests {
         shop.start_checkout(cart.order_id.clone()).unwrap();
         let bill = shop.set_split(cart.order_id.clone(), Plan::Equal { people: 3 }).unwrap();
         assert_eq!(bill.person_amounts, [8_925, 8_925, 8_925]);
-        shop.pay_cash(cart.order_id.clone(), Target::Person { index: 1 }, Role::Cashier).unwrap();
+        shop.pay_cash(cart.order_id.clone(), Target::Person { index: 1 }, "cashier".into()).unwrap();
         assert_eq!(shop.tables().unwrap()[0].open_order_id.as_deref(), Some(cart.order_id.as_str()), "the table leads back to its bill");
         let open = shop.open_bills().unwrap();
         assert_eq!(open.len(), 1);
@@ -372,8 +372,8 @@ mod tests {
         let other = shop.cart(Some(table.id.clone())).unwrap();
         shop.add_menu_to_cart(other.order_id.clone(), "latte".into(), vec![], 1, None).unwrap();
         assert!(shop.start_checkout(other.order_id.clone()).is_err(), "a second bill cannot take the table");
-        shop.pay_cash(cart.order_id.clone(), Target::Person { index: 0 }, Role::Cashier).unwrap();
-        let bill = shop.pay_cash(cart.order_id.clone(), Target::Person { index: 2 }, Role::Cashier).unwrap();
+        shop.pay_cash(cart.order_id.clone(), Target::Person { index: 0 }, "cashier".into()).unwrap();
+        let bill = shop.pay_cash(cart.order_id.clone(), Target::Person { index: 2 }, "cashier".into()).unwrap();
         assert_eq!(bill.status, "paid");
         assert!(shop.open_bills().unwrap().is_empty());
         assert_eq!(shop.tables().unwrap()[0].open_order_id, None);
@@ -382,7 +382,7 @@ mod tests {
     #[test]
     fn s2_s21_discount_preserves_split_plan_and_voided_bill_reports_voided() {
         let shop = shop("s2-s21");
-        shop.set_pin(Role::Owner, "123456".into()).unwrap();
+        shop.set_first_owner_pin("123456".into()).unwrap();
         let order = shop.cart(None).unwrap().order_id;
         shop.add_menu_to_cart(order.clone(), "latte".into(), vec![], 2, None).unwrap();
         shop.start_checkout(order.clone()).unwrap();
@@ -391,9 +391,9 @@ mod tests {
         assert_eq!(after.plan, Plan::Equal { people: 2 });
         assert_eq!(after.person_amounts.iter().sum::<i64>(), after.total_satang);
 
-        shop.pay_cash(order.clone(), Target::Person { index: 0 }, Role::Owner).unwrap();
-        shop.pay_cash(order.clone(), Target::Person { index: 1 }, Role::Owner).unwrap();
-        shop.void_bill(order.clone(), "ลูกค้ายกเลิก".into(), Role::Owner, None).unwrap();
+        shop.pay_cash(order.clone(), Target::Person { index: 0 }, "owner".into()).unwrap();
+        shop.pay_cash(order.clone(), Target::Person { index: 1 }, "owner".into()).unwrap();
+        shop.void_bill(order.clone(), "ลูกค้ายกเลิก".into(), "owner".into(), None).unwrap();
         let bv = shop.bill(order).unwrap();
         assert_eq!((bv.status.as_str(), bv.remaining_satang), ("voided", 0));
     }

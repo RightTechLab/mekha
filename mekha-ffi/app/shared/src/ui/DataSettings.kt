@@ -37,7 +37,9 @@ import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.BackupFile
 import com.mekha.ffi.MekhaException
 import com.mekha.ffi.Period
+import com.mekha.ffi.OwnerKey
 import com.mekha.ffi.Shop
+import com.mekha.ffi.StaffMember
 import com.mekha.ffi.readTextFile
 import com.mekha.ffi.writeTextFile
 
@@ -151,7 +153,7 @@ private fun RestoreDialog(saved: List<BackupFile>, onDismiss: () -> Unit, onPick
 }
 
 @Composable
-internal fun DangerGroup(shop: Shop, say: (Boolean, String) -> Unit, onReset: () -> Unit) {
+internal fun DangerGroup(shop: Shop, me: StaffMember, say: (Boolean, String) -> Unit, onReset: () -> Unit) {
     var wiping by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().background(Mekha.colors.errorSoft, RoundedCornerShape(16.dp)).border(1.5.dp, Mekha.colors.error, RoundedCornerShape(16.dp)).padding(24.dp),
@@ -166,7 +168,7 @@ internal fun DangerGroup(shop: Shop, say: (Boolean, String) -> Unit, onReset: ()
     }
     if (wiping) WipeDialog(onDismiss = { wiping = false }) { pin ->
         try {
-            shop.wipeAll(pin, AppDirs.backups)
+            shop.wipeAll(OwnerKey(me.id, pin), AppDirs.backups)
             wiping = false
             onReset()
             null
@@ -185,7 +187,7 @@ private fun WipeDialog(onDismiss: () -> Unit, onWipe: (pin: String) -> String?) 
     Sheetlike("ล้างข้อมูลทั้งหมด", onDismiss) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("เมนู บิล โต๊ะ การตั้งค่า และ PIN จะถูกลบ แอปจะเริ่มใหม่ที่การตั้ง PIN เจ้าของร้าน ข้อมูลตอนนี้ถูกสำรองไว้ในเครื่องก่อนลบ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Field("PIN เจ้าของร้าน", pin, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "wipe-pin") { pin = it; error = null }
+            Field("PIN ของคุณ", pin, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "wipe-pin") { pin = it; error = null }
             Field("พิมพ์ \"$WIPE_WORD\" เพื่อยืนยัน", word, Modifier.fillMaxWidth(), tag = "wipe-word") { word = it; error = null }
             error?.let { Text(it, Modifier.testTag("wipe-error"), style = MaterialTheme.typography.bodyMedium, color = Mekha.colors.error) }
         }
@@ -202,7 +204,7 @@ private fun WipeDialog(onDismiss: () -> Unit, onWipe: (pin: String) -> String?) 
 
 /** A centred dialog card with a title, matching the app's other dialogs. */
 @Composable
-private fun Sheetlike(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+internal fun Sheetlike(title: String, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     AppDialog(onDismiss) {
         Column(
             Modifier.dialog(460.dp).windowInsetsPadding(SafeArea).background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp)).border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp)).padding(24.dp),

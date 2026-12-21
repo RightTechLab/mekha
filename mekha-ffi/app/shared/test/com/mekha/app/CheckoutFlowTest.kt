@@ -33,7 +33,7 @@ class CheckoutFlowTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveSettings(shop.settings().copy(serviceChargeBp = 500u, promptpayId = "0812345678"))
         shop.saveMenu(MenuItem("latte", "ลาเต้", 8500, null, null, true, 0), emptyList())
 

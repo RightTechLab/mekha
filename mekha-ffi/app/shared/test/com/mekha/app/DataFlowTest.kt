@@ -41,12 +41,12 @@ class DataFlowTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveMenu(MenuItem("latte", "ลาเต้เย็น", 8500, null, null, true, 0), emptyList())
         val bill = shop.cart(null).orderId
         shop.addMenuToCart(bill, "latte", emptyList(), 2u, null)
         shop.startCheckout(bill)
-        shop.payCash(bill, Target.Remaining, Role.OWNER)
+        shop.payCash(bill, Target.Remaining, "owner")
         val files = FakeFiles()
         fun unlock() {
             waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("1").assertExists() }.isSuccess }
@@ -59,7 +59,7 @@ class DataFlowTest {
         assertEquals(1, shop.backups(AppDirs.backups).size, "opening the app backs up once a day")
 
         onNodeWithText("ธุรกรรม").performClick()
-        onNodeWithTag("row-" + shop.history(Period.Today, emptyList(), false).rows.single().id).performClick()
+        onNodeWithTag("row-" + shop.history(Period.Today, emptyList(), null, false).rows.single().id).performClick()
         onNodeWithTag("receipt").performClick()
         assertTrue(files.pdfs.single().second.contains("ลาเต้เย็น"), "the receipt is the bill's")
 
@@ -102,7 +102,7 @@ class DataFlowTest {
         saveScreenshot(onAllNodes(isRoot()).let { it[it.fetchSemanticsNodes().size - 1] }.captureToImage(), "p7-wipe-dialog.png")
         onNodeWithTag("wipe-go").performClick()
         waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("ตั้ง PIN เจ้าของร้าน").assertExists() }.isSuccess }
-        assertTrue(shop.menus().isEmpty() && shop.history(Period.Today, emptyList(), true).rows.isEmpty())
+        assertTrue(shop.menus().isEmpty() && shop.history(Period.Today, emptyList(), null, true).rows.isEmpty())
         assertTrue(shop.backups(AppDirs.backups).size >= 3, "the wiped shop is still in a backup")
         saveScreenshot(onRoot().captureToImage(), "p7-after-wipe.png")
     }

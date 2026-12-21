@@ -15,7 +15,7 @@ use mekha_core::store::PaymentDetails;
 use mekha_core::watch::PaymentWatch;
 
 use crate::checkout::{BillView, Target, bill_view};
-use crate::{MekhaError, Role, Shop};
+use crate::{MekhaError, Shop};
 
 /// Relays the zap receipts are asked to go to. Several, because one is often down (relay.damus.io
 /// answered 503 throughout the 2026-12-03 tests).
@@ -114,7 +114,7 @@ impl Shop {
     /// Asks the shop's Lightning Address for an invoice for `target` and records it as a pending
     /// payment. Blocks on the network (rate, LNURL) for up to about 30 seconds: call it off the
     /// main thread.
-    pub fn open_lightning(&self, order_id: String, target: Target, cashier: Role) -> Result<BillView, MekhaError> {
+    pub fn open_lightning(&self, order_id: String, target: Target, cashier: String) -> Result<BillView, MekhaError> {
         let (address, amount) = {
             let mut store = self.store.lock().unwrap();
             let address = store.settings()?.lightning_address.ok_or_else(|| invalid("ยังไม่ได้ตั้ง Lightning Address ในหน้าตั้งค่า"))?;
@@ -141,7 +141,7 @@ impl Shop {
             expires_at: Some(charge.invoice.expires_at),
             serial: 0,
         };
-        let payment_id = store.pay_expecting(&order_id, &crate::checkout::to_core_target(&target), Some(Satang(amount)), &details, Some(model::Role::from(cashier)))?;
+        let payment_id = store.pay_expecting(&order_id, &crate::checkout::to_core_target(&target), Some(Satang(amount)), &details, Some(&model::StaffId(cashier)))?;
         self.lightning.watches.lock().unwrap().insert(payment_id, Arc::new(Mutex::new(PaymentWatch::start(&charge))));
         bill_view(&mut store, &order_id)
     }
@@ -277,7 +277,7 @@ mod tests {
         shop.add_menu_to_cart(order.clone(), "latte".into(), vec![], 1, None).unwrap();
         shop.start_checkout(order.clone()).unwrap();
 
-        let bill = shop.open_lightning(order.clone(), Target::Remaining, Role::Cashier).unwrap();
+        let bill = shop.open_lightning(order.clone(), Target::Remaining, "cashier".into()).unwrap();
         let p = bill.payments.last().unwrap().clone();
         assert_eq!((p.method.as_str(), p.status.as_str(), p.amount_sat), ("lightning", "pending", Some(2_500)));
         assert!(p.expires_at.unwrap() > now());
@@ -316,7 +316,7 @@ mod tests {
         std::fs::create_dir_all(&backups).unwrap();
         let backups: String = backups.to_string_lossy().into();
         let shop = Shop::open(dir.join("mekha.db").to_string_lossy().into(), Arc::new(Secrets::default())).unwrap();
-        shop.set_pin(Role::Owner, "123456".into()).unwrap();
+        shop.set_first_owner_pin("123456".into()).unwrap();
         *shop.lightning.urls.lock().unwrap() = Some((format!("{}/p", server.url()), format!("{}/rate", server.url())));
         let mut s = shop.settings().unwrap();
         s.lightning_address = Some("mekha@example.com".into());
@@ -328,7 +328,7 @@ mod tests {
             let order = shop.cart(None).unwrap().order_id;
             shop.add_menu_to_cart(order.clone(), "latte".into(), vec![], 1, None).unwrap();
             shop.start_checkout(order.clone()).unwrap();
-            let payment = shop.open_lightning(order.clone(), Target::Remaining, Role::Cashier).unwrap().payments.last().unwrap().id.clone();
+            let payment = shop.open_lightning(order.clone(), Target::Remaining, "cashier".into()).unwrap().payments.last().unwrap().id.clone();
             assert_eq!(watching(shop), 1, "an open invoice is watched");
             (order, payment)
         };
@@ -338,7 +338,7 @@ mod tests {
         assert_eq!(watching(&shop), 0, "confirm drops the watch");
 
         let (order, _) = open(&shop);
-        shop.void_bill(order, "ลูกค้ายกเลิก".into(), Role::Owner, None).unwrap();
+        shop.void_bill(order, "ลูกค้ายกเลิก".into(), "owner".into(), None).unwrap();
         assert_eq!(watching(&shop), 0, "void drops the watch");
 
         let snapshot = shop.backup_now(backups.clone()).unwrap();
@@ -347,7 +347,7 @@ mod tests {
         assert_eq!(watching(&shop), 0, "restore drops the watch");
 
         open(&shop);
-        shop.wipe_all("123456".into(), backups).unwrap();
+        shop.wipe_all(crate::OwnerKey { staff_id: "owner".into(), pin: "123456".into() }, backups).unwrap();
         assert_eq!(watching(&shop), 0, "wipe drops the watch");
     }
 
@@ -389,14 +389,14 @@ mod tests {
         let order = shop.cart(None).unwrap().order_id;
         shop.add_menu_to_cart(order.clone(), "latte".into(), vec![], 1, None).unwrap();
         shop.start_checkout(order.clone()).unwrap();
-        let payment = shop.open_lightning(order.clone(), Target::Remaining, Role::Cashier).unwrap().payments.last().unwrap().id.clone();
+        let payment = shop.open_lightning(order.clone(), Target::Remaining, "cashier".into()).unwrap().payments.last().unwrap().id.clone();
 
         let watcher = {
             let (shop, payment) = (shop.clone(), payment.clone());
             std::thread::spawn(move || shop.watch_lightning(payment, 50))
         };
         asked.wait();
-        shop.void_bill(order.clone(), "ลูกค้ายกเลิก".into(), Role::Owner, None).unwrap();
+        shop.void_bill(order.clone(), "ลูกค้ายกเลิก".into(), "owner".into(), None).unwrap();
         answer.wait();
         assert_eq!(watcher.join().unwrap().unwrap(), LightningStatus::Over, "a paid answer after the void is not an error");
         assert!(shop.lightning.watches.lock().unwrap().is_empty());
@@ -477,7 +477,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let shop = Shop::open(dir.join("mekha.db").to_string_lossy().into(), Arc::new(Secrets::default())).unwrap();
-        shop.set_pin(Role::Owner, "123456".into()).unwrap();
+        shop.set_first_owner_pin("123456".into()).unwrap();
         *shop.lightning.urls.lock().unwrap() = Some((format!("{}/p", server.url()), format!("{}/rate", server.url())));
         let mut s = shop.settings().unwrap();
         s.lightning_address = Some("mekha@example.com".into());
@@ -489,7 +489,7 @@ mod tests {
 
         let shop_t = shop.clone();
         let o1_t = o1.clone();
-        let handle = std::thread::spawn(move || shop_t.open_lightning(o1_t, Target::Remaining, Role::Cashier));
+        let handle = std::thread::spawn(move || shop_t.open_lightning(o1_t, Target::Remaining, "cashier".into()));
         hit.wait();
         shop.set_bill_discount(o1.clone(), Some(crate::DiscountInput { percent: false, value: 5_000 })).unwrap();
         rel.wait();
@@ -516,7 +516,7 @@ mod tests {
             .create();
 
         shop.set_bill_discount(o1.clone(), None).unwrap();
-        let b2 = shop.open_lightning(o1.clone(), Target::Remaining, Role::Owner).unwrap();
+        let b2 = shop.open_lightning(o1.clone(), Target::Remaining, "owner".into()).unwrap();
         let p2 = b2.payments.last().unwrap().id.clone();
         let shop_w = shop.clone();
         let p2_w = p2.clone();
@@ -548,11 +548,11 @@ mod tests {
             .with_body(json!({"pr": short_pr, "verify": format!("{}/verify", server.url())}).to_string())
             .create();
         server.mock("GET", "/verify").with_body(r#"{"status":"OK","settled":false}"#).create();
-        let b3 = shop.open_lightning(o1, Target::Remaining, Role::Owner).unwrap();
+        let b3 = shop.open_lightning(o1, Target::Remaining, "owner".into()).unwrap();
         let p3 = b3.payments.last().unwrap().id.clone();
         std::thread::sleep(Duration::from_secs(2));
         assert_eq!(shop.watch_lightning(p3.clone(), 50).unwrap(), LightningStatus::Over);
-        let hist = shop.history(crate::history::Period::Today, vec![], true).unwrap();
+        let hist = shop.history(crate::history::Period::Today, vec![], None, true).unwrap();
         assert_eq!(hist.rows.iter().find(|r| r.id == p3).unwrap().status, "expired");
         assert!(shop.lightning.watches.lock().unwrap().is_empty());
     }

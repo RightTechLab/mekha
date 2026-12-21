@@ -226,6 +226,7 @@ pub fn receipt_html(r: &crate::store::Receipt) -> String {
         String::new()
     };
     let number = r.payment.serial_number.map(|n| format!("#{n:04}")).unwrap_or_else(|| r.payment.id.chars().take(8).collect());
+    let cashier = r.cashier_name.as_deref().map(|n| format!("<div class='muted center'>พนักงาน {}</div>", esc(n))).unwrap_or_default();
     let proof = match (&r.payment.amount_sat, &r.payment.lightning_preimage) {
         (Some(sats), Some(p)) => format!("<div class=muted>{} sats · preimage</div><div class=mono>{}</div>", group(&sats.to_string()), esc(p)),
         (Some(sats), None) => format!("<div class=muted>{} sats</div>", group(&sats.to_string())),
@@ -241,7 +242,7 @@ pub fn receipt_html(r: &crate::store::Receipt) -> String {
            .strong td {{ font-weight: 600; }}
            td {{ border-bottom: none; padding: 2px 0; }}
          </style></head><body>\
-         <h1>{}</h1><div class='muted center'>{} {} · {number}</div>{void_banner}\
+         <h1>{}</h1><div class='muted center'>{} {} · {number}</div>{cashier}{void_banner}\
          <table>{items}</table><table>{totals}<tr class=total><td colspan=2>ยอดชำระ</td><td class=r>฿{}</td></tr>{payments}</table>\
          {proof}<div class=footer>ขอบคุณที่อุดหนุน</div></body></html>",
         esc(&r.shop_name),

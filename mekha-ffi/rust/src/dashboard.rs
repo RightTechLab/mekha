@@ -56,8 +56,8 @@ fn hour_now() -> u8 {
 }
 
 impl Shop {
-    pub(crate) fn dashboard_on(&self, period: Period, method_names: Vec<String>, today: Day, hour: u8) -> Result<Dashboard, MekhaError> {
-        let ms = methods(&method_names)?;
+    pub(crate) fn dashboard_on(&self, period: Period, method_names: Vec<String>, cashier: Option<String>, today: Day, hour: u8) -> Result<Dashboard, MekhaError> {
+        let ms = mekha_core::store::Sales { methods: methods(&method_names)?, cashier: cashier.map(mekha_core::model::StaffId) };
         let r = range(&period, today);
         let store = self.store.lock().unwrap();
         let totals = |r: DateRange| -> Result<Totals, MekhaError> {
@@ -92,9 +92,9 @@ impl Shop {
             now: totals(r)?,
             before,
             by_method: store
-                .method_breakdown(r)?
+                .method_breakdown(r, &ms)?
                 .into_iter()
-                .filter(|m| ms.is_empty() || ms.contains(&m.method))
+                .filter(|m| ms.methods.is_empty() || ms.methods.contains(&m.method))
                 .map(|m| MethodShare { method: m.method.as_str().into(), satang: m.total.0 })
                 .collect(),
             hourly,
@@ -110,9 +110,9 @@ impl Shop {
 
 #[uniffi::export]
 impl Shop {
-    /// `methods` empty means every method.
-    pub fn dashboard(&self, period: Period, methods: Vec<String>) -> Result<Dashboard, MekhaError> {
-        self.dashboard_on(period, methods, today(), hour_now())
+    /// `methods` empty means every method, and `cashier` none means everyone's sales.
+    pub fn dashboard(&self, period: Period, methods: Vec<String>, cashier: Option<String>) -> Result<Dashboard, MekhaError> {
+        self.dashboard_on(period, methods, cashier, today(), hour_now())
     }
 }
 
@@ -122,7 +122,7 @@ mod tests {
     use std::sync::{Arc, Mutex};
 
     use super::*;
-    use crate::{MenuItem, Plan, Role, SecretStore, Target};
+    use crate::{MenuItem, Plan, SecretStore, Target};
 
     #[derive(Default)]
     struct Secrets(Mutex<HashMap<String, String>>);
@@ -150,27 +150,27 @@ mod tests {
         shop.add_menu_to_cart(cart.clone(), "latte".into(), vec![], 2, None).unwrap();
         shop.start_checkout(cart.clone()).unwrap();
         shop.set_split(cart.clone(), Plan::Equal { people: 2 }).unwrap();
-        shop.pay_cash(cart.clone(), Target::Person { index: 0 }, Role::Cashier).unwrap();
-        let qr = shop.open_promptpay(cart.clone(), Target::Person { index: 1 }, Role::Cashier).unwrap().payments.last().unwrap().id.clone();
+        shop.pay_cash(cart.clone(), Target::Person { index: 0 }, "cashier".into()).unwrap();
+        let qr = shop.open_promptpay(cart.clone(), Target::Person { index: 1 }, "cashier".into()).unwrap().payments.last().unwrap().id.clone();
         shop.confirm_payment(qr).unwrap();
 
         let (today, hour) = (crate::history::today(), 13);
-        let all = shop.dashboard_on(Period::Today, vec![], today, hour).unwrap();
+        let all = shop.dashboard_on(Period::Today, vec![], None, today, hour).unwrap();
         assert_eq!(all.now, Totals { net_satang: 16_000, bill_count: 1, average_satang: 16_000 }, "a split bill is one bill");
         assert_eq!((all.before, all.hourly, all.bars.len()), (None, true, 24));
         assert_eq!(all.bars.iter().map(|b| b.satang).sum::<i64>(), 16_000);
         assert_eq!(all.bars.iter().filter(|b| b.current).map(|b| b.key.as_str()).collect::<Vec<_>>(), ["13"]);
         assert_eq!(all.top, [BestSeller { name: "ลาเต้".into(), quantity: 2, revenue_satang: 16_000 }]);
 
-        let cash = shop.dashboard_on(Period::Today, vec!["cash".into()], today, hour).unwrap();
+        let cash = shop.dashboard_on(Period::Today, vec!["cash".into()], None, today, hour).unwrap();
         assert_eq!(cash.now, Totals { net_satang: 8_000, bill_count: 1, average_satang: 8_000 });
         assert_eq!(cash.by_method, [MethodShare { method: "cash".into(), satang: 8_000 }]);
         assert_eq!(cash.top, [BestSeller { name: "ลาเต้".into(), quantity: 1, revenue_satang: 8_000 }], "half the bill, half the units");
 
-        let week = shop.dashboard_on(Period::LastDays { days: 7 }, vec![], today, hour).unwrap();
+        let week = shop.dashboard_on(Period::LastDays { days: 7 }, vec![], None, today, hour).unwrap();
         assert_eq!((week.hourly, week.bars.len(), week.before.as_ref().map(|b| b.net_satang)), (false, 7, Some(0)));
         assert_eq!(week.bars.last().map(|b| (b.current, b.satang)), Some((true, 16_000)));
         assert_eq!(week.bars[0].key, today.minus(6).to_string());
-        assert!(shop.dashboard(Period::Today, vec!["bitcoin".into()]).is_err());
+        assert!(shop.dashboard(Period::Today, vec!["bitcoin".into()], None).is_err());
     }
 }

@@ -44,6 +44,7 @@ import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.MekhaException
 import com.mekha.ffi.Role
 import com.mekha.ffi.Shop
+import com.mekha.ffi.StaffMember
 import com.mekha.ffi.ShopSettings
 import com.mekha.ffi.ThemeMode
 import com.mekha.ffi.checkLightningAddress
@@ -95,14 +96,14 @@ data class SettingsForm(
 }
 
 @Composable
-fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, onReset: () -> Unit, onLock: () -> Unit = {}) {
+fun SettingsScreen(shop: Shop, me: StaffMember, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, onReset: () -> Unit, onLock: () -> Unit = {}) {
     val files = LocalFiles.current
     var form by remember { mutableStateOf(SettingsForm.of(shop.settings())) }
     var saved by remember { mutableStateOf(form) }
     var status by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
     var lightningCheck by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
-    var pins by remember { mutableStateOf(shop.pinSetup()) }
-    var pinFor by remember { mutableStateOf<Role?>(null) }
+    var managing by remember { mutableStateOf(false) }
+    var staffCount by remember { mutableStateOf(shop.staff().count { it.active }) }
     var reporting by remember { mutableStateOf(false) }
     val say: (Boolean, String) -> Unit = { ok, text -> status = ok to text }
 
@@ -199,12 +200,8 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
         }
     }
     val users: @Composable () -> Unit = {
-        Group("ผู้ใช้และ PIN") {
-            ActionRow("PIN เจ้าของร้าน", "ใช้เข้าตั้งค่า เมนู และยกเลิกบิล", "เปลี่ยน") { pinFor = Role.OWNER }
-            ActionRow("PIN แคชเชียร์", if (pins.cashier) "ตั้งแล้ว · ใช้เปิดหน้าขาย" else "ยังไม่ได้ตั้ง", if (pins.cashier) "เปลี่ยน" else "ตั้ง PIN") { pinFor = Role.CASHIER }
-            if (pins.cashier) TextAction(MekhaIcons.trash, "ลบ PIN แคชเชียร์", tint = Mekha.colors.error) {
-                shop.removePin(Role.CASHIER); pins = shop.pinSetup(); status = true to "ลบ PIN แคชเชียร์แล้ว"
-            }
+        Group("พนักงาน") {
+            ActionRow("พนักงาน", "ใช้งานอยู่ $staffCount คน · เพิ่ม แก้ชื่อ รีเซ็ต PIN ปิดใช้งาน", "จัดการ", MekhaIcons.users, "manage-staff") { managing = true }
             ActionRow("ล็อกเครื่อง / เปลี่ยนผู้ใช้", "กลับไปหน้าใส่ PIN", "ล็อกเครื่อง", MekhaIcons.logout, "lock-app") { onLock() }
         }
     }
@@ -236,7 +233,7 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
         // Tablet: three columns of cards. Phone: the same cards in one scrolling column.
         BoxWithConstraints(Modifier.fillMaxSize().padding(start = if (phone) 16.dp else 24.dp, end = if (phone) 16.dp else 24.dp, bottom = 24.dp)) {
             val data: @Composable () -> Unit = { DataGroup(shop, files, say, onReset, onImported = { val s = SettingsForm.of(shop.settings()); form = s; saved = s }) }
-            val danger: @Composable () -> Unit = { DangerGroup(shop, say, onReset) }
+            val danger: @Composable () -> Unit = { DangerGroup(shop, me, say, onReset) }
             val columns = listOf(listOf(shopInfo, taxes), listOf(payments, users), listOf(appearance, tables, data, danger))
             if (maxWidth < PhoneWidth) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 listOf(shopInfo, appearance, taxes, payments, users, tables, data, danger).forEach { it() }
@@ -249,19 +246,7 @@ fun SettingsScreen(shop: Shop, theme: ThemeMode, onTheme: (ThemeMode) -> Unit, o
     }
     }
     if (reporting) LightningReportDialog(shop, files, say) { reporting = false }
-    pinFor?.let { role ->
-        PinDialog(if (role == Role.OWNER) "PIN เจ้าของร้านใหม่" else "PIN แคชเชียร์", onDismiss = { pinFor = null }) { pin ->
-            try {
-                shop.setPin(role, pin)
-                pins = shop.pinSetup()
-                pinFor = null
-                status = true to "ตั้ง PIN แล้ว"
-                null
-            } catch (e: MekhaException) {
-                e.text
-            }
-        }
-    }
+    if (managing) StaffSettings(shop, me) { managing = false; staffCount = shop.staff().count { it.active } }
 }
 
 @Composable
@@ -321,7 +306,7 @@ private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, de
 }
 
 @Composable
-private fun PinDialog(title: String, onDismiss: () -> Unit, onSave: (String) -> String?) {
+internal fun PinDialog(title: String, onDismiss: () -> Unit, onSave: (String) -> String?) {
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }

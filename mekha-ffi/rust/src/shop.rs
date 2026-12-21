@@ -1,7 +1,6 @@
 use std::sync::{Arc, Mutex};
 
 use mekha_core::model;
-use mekha_core::pin::{PinCheck, check_pin, hash_pin};
 use mekha_core::money::Rate;
 use mekha_core::net::{LightningAddress, LnurlClient};
 use mekha_core::pricing::{PricingSettings, Vat};
@@ -25,8 +24,10 @@ impl From<Role> for model::Role {
     }
 }
 
-pub(crate) fn pin_key(role: Role) -> String {
-    format!("pin.{}", model::Role::from(role).as_str())
+/// The 2.0 app kept one PIN per role under `pin.owner` and `pin.cashier`, which are the ids of the
+/// first two staff, so their PINs carry over unchanged.
+pub(crate) fn pin_key(staff_id: &str) -> String {
+    format!("pin.{staff_id}")
 }
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
@@ -60,13 +61,6 @@ pub fn check_lightning_address(address: String) -> Result<LightningCheck, MekhaE
     let parsed = LightningAddress::parse(&address).map_err(|e| MekhaError::Invalid { reason: e.to_string() })?;
     let c = LnurlClient::new(&parsed).check().map_err(|e| MekhaError::Invalid { reason: e.to_string() })?;
     Ok(LightningCheck { min_sats: c.min_sats, max_sats: c.max_sats, zaps: c.zaps })
-}
-
-/// Which PINs exist. With no owner PIN the app asks for one before anything else.
-#[derive(uniffi::Record)]
-pub struct PinSetup {
-    pub owner: bool,
-    pub cashier: bool,
 }
 
 #[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
@@ -172,41 +166,6 @@ impl Shop {
         let store = self.store.lock().unwrap();
         store.set_theme(theme.into())?;
         Ok(())
-    }
-
-    /// Removes a role's PIN. The owner's PIN cannot be removed, only changed.
-    pub fn remove_pin(&self, role: Role) -> Result<(), MekhaError> {
-        if role == Role::Owner {
-            return Err(MekhaError::Invalid { reason: "PIN เจ้าของร้านลบไม่ได้ เปลี่ยนได้อย่างเดียว".into() });
-        }
-        self.secrets.remove(pin_key(role));
-        Ok(())
-    }
-
-    pub fn pin_setup(&self) -> PinSetup {
-        PinSetup { owner: self.secrets.get(pin_key(Role::Owner)).is_some(), cashier: self.secrets.get(pin_key(Role::Cashier)).is_some() }
-    }
-
-    /// Sets a role's PIN. Exactly six digits.
-    pub fn set_pin(&self, role: Role, pin: String) -> Result<(), MekhaError> {
-        let hash = hash_pin(&pin).map_err(|e| MekhaError::Invalid { reason: e.to_string() })?;
-        self.secrets.put(pin_key(role), hash);
-        Ok(())
-    }
-
-    /// True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
-    /// Argon2 on its first use.
-    pub fn unlock(&self, role: Role, pin: String) -> bool {
-        let Some(stored) = self.secrets.get(pin_key(role)) else { return false };
-        match check_pin(&pin, &stored) {
-            PinCheck::Wrong => false,
-            PinCheck::Right { rehash } => {
-                if let Some(h) = rehash {
-                    self.secrets.put(pin_key(role), h);
-                }
-                true
-            }
-        }
     }
 }
 

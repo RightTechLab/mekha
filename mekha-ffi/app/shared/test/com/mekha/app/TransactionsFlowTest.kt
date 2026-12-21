@@ -44,8 +44,8 @@ class TransactionsFlowTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
-        shop.setPin(Role.CASHIER, "111111")
+        shop.setFirstOwnerPin("123456")
+        shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "111111")
         shop.saveSettings(shop.settings().copy(promptpayId = "0812345678"))
         shop.saveMenu(MenuItem("latte", "ลาเต้", 8500, null, null, true, 0), emptyList())
         fun bill(quantity: UInt): String {
@@ -55,14 +55,14 @@ class TransactionsFlowTest {
             return id
         }
         val two = bill(2u)
-        shop.payCash(two, Target.Remaining, Role.CASHIER)
+        shop.payCash(two, Target.Remaining, "cashier")
         val split = bill(1u)
         shop.setSplit(split, Plan.Equal(2u))
-        shop.payCash(split, Target.Person(0u), Role.CASHIER)
-        val qr = shop.openPromptpay(split, Target.Person(1u), Role.CASHIER).payments.last().id
+        shop.payCash(split, Target.Person(0u), "cashier")
+        val qr = shop.openPromptpay(split, Target.Person(1u), "cashier").payments.last().id
         shop.confirmPayment(qr)
         val parked = bill(1u)
-        shop.openPromptpay(parked, Target.Remaining, Role.CASHIER)
+        shop.openPromptpay(parked, Target.Remaining, "cashier")
 
         setContent { App(secrets, FakeFiles()) }
         "111111".forEach { onNodeWithText(it.toString()).performClick() }
@@ -100,10 +100,10 @@ class TransactionsFlowTest {
         onNodeWithTag("voided-by").assertTextContains("แคชเชียร์ · ", substring = true)
         onNodeWithText("ลูกค้ายกเลิก · คืนเงินสดครบ").assertExists()
         saveScreenshot(onRoot().captureToImage(), "p7-transactions.png")
-        val day = shop.history(Period.Today, emptyList(), true)
+        val day = shop.history(Period.Today, emptyList(), null, true)
         assertEquals(listOf("voided", "voided"), day.rows.filter { it.orderId == split }.map { it.status })
 
-        val waiting = shop.history(Period.Today, emptyList(), false).rows.single { it.status == "pending" }
+        val waiting = shop.history(Period.Today, emptyList(), null, false).rows.single { it.status == "pending" }
         onNodeWithTag("row-${waiting.id}").performClick()
         onNodeWithTag("open-from-history").performClick()
         onNodeWithTag("promptpay-qr").assertExists()

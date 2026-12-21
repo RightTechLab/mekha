@@ -1,5 +1,14 @@
 package com.mekha.app.ui
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
@@ -45,26 +54,33 @@ import com.mekha.app.bangkokNow
 import com.mekha.app.ui.theme.DisplayFamily
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.Role
+import com.mekha.ffi.StaffMember
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val PIN_LENGTH = 6
 
 /**
- * Design T01. `roles` is what can be chosen (empty while the first owner PIN is being set).
- * `onPin` gets six digits and answers whether they were accepted; a refusal shakes and clears.
+ * Design T01. `groups` is which of owners and cashiers can be chosen (empty while the first owner
+ * PIN is being set). While `picking` is set, the keypad gives way to those names; otherwise the PIN
+ * is checked against `chosen` only. `onPin` gets six digits and answers whether they were accepted;
+ * a refusal shakes and clears.
  */
 @Composable
 fun PinScreen(
     shopName: String,
     title: String,
-    roles: List<Role>,
-    role: Role,
-    onRole: (Role) -> Unit,
+    groups: List<Role> = emptyList(),
+    group: Role? = null,
+    onGroup: (Role) -> Unit = {},
+    chosen: StaffMember? = null,
+    onChangePerson: (() -> Unit)? = null,
+    picking: List<StaffMember>? = null,
+    onPick: (StaffMember) -> Unit = {},
     hint: String?,
     onPin: suspend (String) -> Boolean,
 ) {
-    var pin by remember(title, role) { mutableStateOf("") }
+    var pin by remember(title, chosen?.id) { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -92,31 +108,55 @@ fun PinScreen(
         val wide = maxWidth >= 840.dp
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(SafeArea)) {
         // On a short phone the keys and gaps shrink together so all of it fits; the text keeps its size.
-        val switch = roles.size > 1
-        val text = 180.dp + if (switch) 56.dp else 0.dp
-        val shrinkable = 444.dp + 64.dp + 28.dp * if (switch) 5 else 4
+        // Sized for the keypad whether or not names are showing, so the header never moves or resizes.
+        val switch = groups.size > 1
+        val personRows = if (groups.isNotEmpty()) 1 else 0
+        val text = 180.dp + (if (switch) 56.dp else 0.dp) + 46.dp * personRows
+        val shrinkable = 444.dp + 64.dp + 28.dp * ((if (switch) 5 else 4) + personRows)
         val fit = ((maxHeight - text) / shrinkable).coerceIn(0.5f, 1f)
+        val gap = Arrangement.spacedBy(24.dp * fit)
         Row(Modifier.fillMaxSize()) {
             if (wide) Brand(shopName, now, Modifier.weight(1f).fillMaxHeight().padding(64.dp))
             Column(
                 Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f)).fillMaxHeight().padding(horizontal = 16.dp, vertical = 24.dp * fit),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp * fit, Alignment.CenterVertically),
+                verticalArrangement = gap,
             ) {
                 if (!wide) MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(56.dp * fit.coerceAtLeast(0.75f)))
-                if (roles.size > 1) RoleSwitch(roles, role, onRole)
+                if (switch && group != null) GroupSwitch(groups, group, onGroup)
                 FitText(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 18.sp, textAlign = TextAlign.Center)
-                Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    repeat(PIN_LENGTH) { i ->
-                        val on = i < pin.length
-                        Box(
-                            Modifier.size(20.dp).border(2.dp, if (on) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkFaint, CircleShape)
-                                .then(if (on) Modifier.background(MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
-                        )
+                if (picking != null) {
+                    StaffGrid(picking, onPick, Modifier.weight(1f))
+                } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    // The keys take the height left under the header: name, dots and hint keep their size,
+                    // the keys and the gaps between rows share the rest. Scrolls only below half size.
+                    val named = chosen?.takeIf { groups.isNotEmpty() }
+                    val rows = listOf(named != null, true, true, hint != null).count { it }
+                    val fixed = (if (named != null) 48.dp else 0.dp) + 20.dp + (if (hint != null) 40.dp else 0.dp)
+                    val keyFit = minOf((maxHeight - fixed) / (KEYPAD_HEIGHT + 24.dp * (rows - 1)), maxWidth / KEYPAD_WIDTH).coerceIn(0.5f, 1f)
+                    Column(
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(24.dp * keyFit),
+                    ) {
+                        if (named != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(named.name, Modifier.testTag("chosen-name"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            if (onChangePerson != null) TextAction(MekhaIcons.users, "เปลี่ยนคน", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-person"), onClick = onChangePerson)
+                        }
+                        // As wide as the keys, so the dots line up with the outer columns.
+                        Row(Modifier.width(KEYPAD_WIDTH * keyFit).offset(x = shake.value.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                            repeat(PIN_LENGTH) { i ->
+                                val on = i < pin.length
+                                Box(
+                                    Modifier.size(20.dp).border(2.dp, if (on) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkFaint, CircleShape)
+                                        .then(if (on) Modifier.background(MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
+                                )
+                            }
+                        }
+                        Keypad(keyFit, ::press)
+                        if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
                     }
                 }
-                Keypad(fit, ::press)
-                if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
             }
         }
         }
@@ -155,20 +195,21 @@ private fun Brand(shopName: String, now: BangkokNow, modifier: Modifier) {
 }
 
 @Composable
-private fun RoleSwitch(roles: List<Role>, role: Role, onRole: (Role) -> Unit) {
+private fun GroupSwitch(groups: List<Role>, group: Role, onGroup: (Role) -> Unit) {
     Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        roles.forEach { r ->
-            val selected = r == role
+        groups.forEach { r ->
+            val selected = r == group
             Box(
                 Modifier.heightIn(min = 44.dp)
                     .clip(CircleShape)
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
-                    .clickable { onRole(r) }
+                    .clickable { onGroup(r) }
+                    .testTag(if (r == Role.OWNER) "group-owner" else "group-staff")
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    if (r == Role.OWNER) "เจ้าของร้าน" else "แคชเชียร์",
+                    if (r == Role.OWNER) "เจ้าของร้าน" else "พนักงาน",
                     style = MaterialTheme.typography.labelLarge,
                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -176,6 +217,34 @@ private fun RoleSwitch(roles: List<Role>, role: Role, onRole: (Role) -> Unit) {
         }
     }
 }
+
+/** Names as cards that scroll down, so a long staff list stays easy to scan. */
+@Composable
+private fun StaffGrid(people: List<StaffMember>, onPick: (StaffMember) -> Unit, modifier: Modifier) {
+    LazyVerticalGrid(
+        GridCells.Adaptive(140.dp),
+        modifier.widthIn(max = 520.dp).fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(people, key = { it.id }) { p ->
+            Box(
+                Modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp))
+                    .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                    .clickable { onPick(p) }
+                    .testTag("staff-card-${p.name}")
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                FitText(p.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, minFontSize = 12.sp, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/** Three 96dp keys with two 32dp gaps; four rows with three 20dp gaps. Both scale with `fit`. */
+private val KEYPAD_WIDTH = 96.dp * 3 + 32.dp * 2
+private val KEYPAD_HEIGHT = 96.dp * 4 + 20.dp * 3
 
 @Composable
 private fun Keypad(fit: Float, press: (String) -> Unit) {

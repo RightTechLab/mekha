@@ -31,25 +31,33 @@ import com.mekha.ffi.OldApp
 import com.mekha.ffi.Role
 import com.mekha.ffi.SecretStore
 import com.mekha.ffi.Shop
+import com.mekha.ffi.StaffMember
 import com.mekha.ffi.ThemeMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Where the till is: setting the first owner PIN, locked, or open for a role. */
+/** Where the till is: setting the first owner PIN, locked, or open for someone. */
 sealed interface Gate {
     /** No owner PIN yet. `first` holds the first entry while it is typed again to confirm. */
     data class CreateOwnerPin(val first: String? = null, val mismatch: Boolean = false) : Gate
-    data class Locked(val role: Role) : Gate
-    data class Open(val role: Role, val tab: Tab = Tab.Sell, val paying: String? = null, val tableId: String? = null) : Gate
+    /** Owners or cashiers, and who among them types the PIN; `null` while they pick their name. */
+    data class Locked(val group: Role, val staff: StaffMember?) : Gate
+    data class Open(val staff: StaffMember, val tab: Tab = Tab.Sell, val paying: String? = null, val tableId: String? = null) : Gate
 }
 
-private fun lockedGate(shop: Shop): Gate {
-    val pins = shop.pinSetup()
-    return when {
-        !pins.owner -> Gate.CreateOwnerPin()
-        pins.cashier -> Gate.Locked(Role.CASHIER)
-        else -> Gate.Locked(Role.OWNER)
-    }
+/** Who can unlock the till: active, with a PIN. */
+internal fun lockable(shop: Shop): List<StaffMember> = shop.staff().filter { it.active && it.hasPin }
+
+/** A group with one person skips picking a name. */
+private fun lockedTo(shop: Shop, group: Role): Gate.Locked =
+    Gate.Locked(group, lockable(shop).filter { it.role == group }.singleOrNull())
+
+/** Locks back to `last`, who most likely unlocks next; else the cashiers, who work the till most. */
+private fun lockedGate(shop: Shop, last: StaffMember? = null): Gate {
+    if (shop.needsFirstOwner()) return Gate.CreateOwnerPin()
+    val people = lockable(shop)
+    people.firstOrNull { it.id == last?.id }?.let { return Gate.Locked(it.role, it) }
+    return lockedTo(shop, if (people.any { it.role == Role.CASHIER }) Role.CASHIER else Role.OWNER)
 }
 
 @Composable
@@ -82,55 +90,61 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
             is Gate.CreateOwnerPin -> PinScreen(
                 shopName = shopName,
                 title = if (g.first == null) "ตั้ง PIN เจ้าของร้าน" else "ใส่ PIN อีกครั้ง",
-                roles = emptyList(),
-                role = Role.OWNER,
-                onRole = {},
                 hint = if (g.mismatch) "PIN ไม่ตรงกัน เริ่มใหม่" else moved ?: "6 หลัก ใช้เปิดเครื่องและเข้าเมนูตั้งค่า",
             ) { pin ->
                 when {
                     g.first == null -> { gate = Gate.CreateOwnerPin(first = pin); true }
                     g.first != pin -> { gate = Gate.CreateOwnerPin(mismatch = true); false }
                     else -> {
-                        withContext(Dispatchers.Default) { shop.setPin(Role.OWNER, pin) }
-                        gate = Gate.Open(Role.OWNER)
+                        val owner = withContext(Dispatchers.Default) { shop.setFirstOwnerPin(pin) }
+                        gate = Gate.Open(owner)
                         true
                     }
                 }
             }
-            is Gate.Locked -> PinScreen(
-                shopName = shopName,
-                title = "ใส่ PIN เพื่อเริ่มขาย",
-                roles = if (shop.pinSetup().cashier) listOf(Role.CASHIER, Role.OWNER) else listOf(Role.OWNER),
-                role = g.role,
-                onRole = { gate = Gate.Locked(it) },
-                hint = moved ?: "ลืม PIN? ให้เจ้าของร้านรีเซ็ตที่ ตั้งค่า › ผู้ใช้",
-            ) { pin ->
-                val ok = withContext(Dispatchers.Default) { shop.unlock(g.role, pin) }
-                if (ok) gate = Gate.Open(g.role)
-                ok
+            is Gate.Locked -> {
+                val people = remember(g) { lockable(shop) }
+                val members = people.filter { it.role == g.group }
+                PinScreen(
+                    shopName = shopName,
+                    title = if (g.staff == null) "เลือกชื่อของคุณ" else "ใส่ PIN เพื่อเริ่มขาย",
+                    groups = listOf(Role.OWNER, Role.CASHIER).filter { r -> people.any { it.role == r } },
+                    group = g.group,
+                    onGroup = { gate = lockedTo(shop, it) },
+                    chosen = g.staff,
+                    onChangePerson = if (members.size > 1) ({ gate = Gate.Locked(g.group, null) }) else null,
+                    picking = if (g.staff == null) members else null,
+                    onPick = { gate = Gate.Locked(g.group, it) },
+                    hint = moved ?: "ลืม PIN? ให้เจ้าของร้านรีเซ็ตที่ ตั้งค่า › พนักงาน",
+                ) { pin ->
+                    val who = g.staff ?: return@PinScreen false
+                    val ok = withContext(Dispatchers.Default) { shop.unlock(who.id, pin) }
+                    if (ok) gate = Gate.Open(who)
+                    ok
+                }
             }
             is Gate.Open -> if (g.paying != null) {
                 // Design: checkout replaces the rail with its own back bar.
                 androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.background(com.mekha.app.ui.theme.Mekha.colors.groundBrush)) {
                     androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.windowInsetsPadding(com.mekha.app.ui.SafeArea)) {
-                        CheckoutScreen(shop, g.paying, g.role, onBack = { gate = g.copy(paying = null) }, onDone = { gate = g.copy(paying = null) })
+                        CheckoutScreen(shop, g.paying, g.staff.id, onBack = { gate = g.copy(paying = null) }, onDone = { gate = g.copy(paying = null) })
                     }
                 }
             } else {
-                val activeTab = if (g.tab.allowedFor(g.role)) g.tab else Tab.Sell
+                val activeTab = if (g.tab.allowedFor(g.staff.role)) g.tab else Tab.Sell
                 MainShell(
-                    role = g.role,
+                    staff = g.staff,
                     tab = activeTab,
                     onTab = { gate = g.copy(tab = it) },
-                    onLock = { gate = lockedGate(shop) },
+                    onLock = { gate = lockedGate(shop, g.staff) },
                 ) { tab ->
-                    val owner = g.role == Role.OWNER
+                    val owner = g.staff.role == Role.OWNER
                     when (tab) {
-                        Tab.Sell -> PosScreen(shop, role = g.role, initialTableId = g.tableId, onTableChange = { gate = g.copy(tableId = it) }, onLock = { gate = lockedGate(shop) }) { orderId -> gate = g.copy(paying = orderId) }
-                        Tab.Sales -> TransactionsScreen(shop, g.role, onLock = { gate = lockedGate(shop) }) { orderId -> gate = g.copy(paying = orderId) }
+                        Tab.Sell -> PosScreen(shop, role = g.staff.role, initialTableId = g.tableId, onTableChange = { gate = g.copy(tableId = it) }, onLock = { gate = lockedGate(shop, g.staff) }) { orderId -> gate = g.copy(paying = orderId) }
+                        Tab.Sales -> TransactionsScreen(shop, g.staff, onLock = { gate = lockedGate(shop, g.staff) }) { orderId -> gate = g.copy(paying = orderId) }
                         Tab.Menu -> if (owner) MenuScreen(shop) else OwnerOnly()
                         Tab.Overview -> if (owner) DashboardScreen(shop) else OwnerOnly()
-                        Tab.Settings -> if (owner) SettingsScreen(shop, theme = theme, onTheme = { theme = it }, onReset = { theme = shop.theme(); gate = lockedGate(shop) }, onLock = { gate = lockedGate(shop) }) else OwnerOnly()
+                        Tab.Settings -> if (owner) SettingsScreen(shop, g.staff, theme = theme, onTheme = { theme = it }, onReset = { theme = shop.theme(); gate = lockedGate(shop) }, onLock = { gate = lockedGate(shop, g.staff) }) else OwnerOnly()
                     }
                 }
             }

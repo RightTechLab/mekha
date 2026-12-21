@@ -41,7 +41,7 @@ class DashboardFlowTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveSettings(shop.settings().copy(promptpayId = "0812345678"))
         shop.saveMenu(MenuItem("latte", "ลาเต้เย็น", 8500, null, null, true, 0), emptyList())
         shop.saveMenu(MenuItem("croissant", "ครัวซองต์เนยสด", 6000, null, null, true, 1), emptyList())
@@ -53,11 +53,11 @@ class DashboardFlowTest {
         }
         val split = bill("latte", 2u)
         shop.setSplit(split, Plan.Equal(2u))
-        shop.payCash(split, Target.Person(0u), Role.OWNER)
-        shop.confirmPayment(shop.openPromptpay(split, Target.Person(1u), Role.OWNER).payments.last().id)
-        shop.payCash(bill("latte", 1u), Target.Remaining, Role.OWNER)
+        shop.payCash(split, Target.Person(0u), "owner")
+        shop.confirmPayment(shop.openPromptpay(split, Target.Person(1u), "owner").payments.last().id)
+        shop.payCash(bill("latte", 1u), Target.Remaining, "owner")
         val qr = bill("croissant", 1u)
-        shop.confirmPayment(shop.openPromptpay(qr, Target.Remaining, Role.OWNER).payments.last().id)
+        shop.confirmPayment(shop.openPromptpay(qr, Target.Remaining, "owner").payments.last().id)
 
         setContent { App(secrets, FakeFiles()) }
         "123456".forEach { onNodeWithText(it.toString()).performClick() }

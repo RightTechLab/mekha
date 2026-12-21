@@ -82,7 +82,7 @@ fun shareOf(p: PaymentView): Target = when {
 }
 
 /** One bill at the till. Everything shown comes from the last BillView the shop returned. */
-class Checkout(private val shop: Shop, orderId: String, private val role: Role) {
+class Checkout(private val shop: Shop, orderId: String, private val staffId: String) {
     var bill by mutableStateOf(shop.bill(orderId).let { if (it.status == "draft") shop.startCheckout(orderId) else it })
     var method by mutableStateOf(Method.Cash)
     var received by mutableStateOf("")
@@ -185,7 +185,7 @@ class Checkout(private val shop: Shop, orderId: String, private val role: Role) 
     fun payCash() {
         val t = target ?: return
         val change = receivedSatang - due
-        if (run { shop.payCash(bill.orderId, t, role) }) {
+        if (run { shop.payCash(bill.orderId, t, staffId) }) {
             if (bill.status == "paid") {
                 changeGiven = change
                 splitChangeNote = null
@@ -201,7 +201,7 @@ class Checkout(private val shop: Shop, orderId: String, private val role: Role) 
         val t = target ?: return
         changeGiven = null
         splitChangeNote = null
-        if (run { shop.openPromptpay(bill.orderId, t, role) }) showNewest()
+        if (run { shop.openPromptpay(bill.orderId, t, staffId) }) showNewest()
     }
 
     suspend fun openLightning() {
@@ -210,7 +210,7 @@ class Checkout(private val shop: Shop, orderId: String, private val role: Role) 
         splitChangeNote = null
         busy = "กำลังขอ invoice…"
         error = try {
-            bill = withContext(Dispatchers.Default) { shop.openLightning(bill.orderId, t, role) }
+            bill = withContext(Dispatchers.Default) { shop.openLightning(bill.orderId, t, staffId) }
             showNewest()
             null
         } catch (e: MekhaException) { e.text }
@@ -264,8 +264,8 @@ class Checkout(private val shop: Shop, orderId: String, private val role: Role) 
 }
 
 @Composable
-fun CheckoutScreen(shop: Shop, orderId: String, role: Role, onBack: () -> Unit, onDone: () -> Unit) {
-    val c = remember(orderId) { Checkout(shop, orderId, role) }
+fun CheckoutScreen(shop: Shop, orderId: String, staffId: String, onBack: () -> Unit, onDone: () -> Unit) {
+    val c = remember(orderId) { Checkout(shop, orderId, staffId) }
     // Owned by the screen, not by a button, so a request outlives the button that started it.
     val scope = rememberCoroutineScope()
     var editingDiscount by remember { mutableStateOf(false) }
