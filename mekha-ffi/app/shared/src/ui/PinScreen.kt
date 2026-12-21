@@ -127,18 +127,24 @@ fun PinScreen(
                 FitText(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 18.sp, textAlign = TextAlign.Center)
                 if (picking != null) {
                     StaffGrid(picking, onPick, Modifier.weight(1f))
-                } else Box(Modifier.weight(1f).fillMaxWidth()) {
-                    // Right under the title, any spare height left at the bottom; scrolls on the shortest phones.
+                } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    // The keys take the height left under the header: name, dots and hint keep their size,
+                    // the keys and the gaps between rows share the rest. Scrolls only below half size.
+                    val named = chosen?.takeIf { groups.isNotEmpty() }
+                    val rows = listOf(named != null, true, true, hint != null).count { it }
+                    val fixed = (if (named != null) 48.dp else 0.dp) + 20.dp + (if (hint != null) 40.dp else 0.dp)
+                    val keyFit = minOf((maxHeight - fixed) / (KEYPAD_HEIGHT + 24.dp * (rows - 1)), maxWidth / KEYPAD_WIDTH).coerceIn(0.5f, 1f)
                     Column(
                         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = gap,
+                        verticalArrangement = Arrangement.spacedBy(24.dp * keyFit),
                     ) {
-                        if (groups.isNotEmpty() && chosen != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(chosen.name, Modifier.testTag("chosen-name"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        if (named != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(named.name, Modifier.testTag("chosen-name"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             if (onChangePerson != null) TextAction(MekhaIcons.users, "เปลี่ยนคน", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-person"), onClick = onChangePerson)
                         }
-                        Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        // As wide as the keys, so the dots line up with the outer columns.
+                        Row(Modifier.width(KEYPAD_WIDTH * keyFit).offset(x = shake.value.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             repeat(PIN_LENGTH) { i ->
                                 val on = i < pin.length
                                 Box(
@@ -147,7 +153,7 @@ fun PinScreen(
                                 )
                             }
                         }
-                        Keypad(fit, ::press)
+                        Keypad(keyFit, ::press)
                         if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
                     }
                 }
@@ -235,6 +241,10 @@ private fun StaffGrid(people: List<StaffMember>, onPick: (StaffMember) -> Unit, 
         }
     }
 }
+
+/** Three 96dp keys with two 32dp gaps; four rows with three 20dp gaps. Both scale with `fit`. */
+private val KEYPAD_WIDTH = 96.dp * 3 + 32.dp * 2
+private val KEYPAD_HEIGHT = 96.dp * 4 + 20.dp * 3
 
 @Composable
 private fun Keypad(fit: Float, press: (String) -> Unit) {
