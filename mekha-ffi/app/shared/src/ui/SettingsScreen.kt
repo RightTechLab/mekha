@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.mekha.app.CrashLog
 import com.mekha.app.LocalFiles
 import com.mekha.app.ui.theme.Mekha
 import com.mekha.ffi.MekhaException
@@ -48,6 +49,7 @@ import com.mekha.ffi.StaffMember
 import com.mekha.ffi.ShopSettings
 import com.mekha.ffi.ThemeMode
 import com.mekha.ffi.checkLightningAddress
+import com.mekha.ffi.panicForTest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -234,9 +236,10 @@ fun SettingsScreen(shop: Shop, me: StaffMember, theme: ThemeMode, onTheme: (Them
         BoxWithConstraints(Modifier.fillMaxSize().padding(start = if (phone) 16.dp else 24.dp, end = if (phone) 16.dp else 24.dp, bottom = 24.dp)) {
             val data: @Composable () -> Unit = { DataGroup(shop, files, say, onReset, onImported = { val s = SettingsForm.of(shop.settings()); form = s; saved = s }) }
             val danger: @Composable () -> Unit = { DangerGroup(shop, me, say, onReset) }
-            val columns = listOf(listOf(shopInfo, taxes), listOf(payments, users), listOf(appearance, tables, data, danger))
+            val dev = listOfNotNull(crashTests.takeIf { CrashLog.devBuild })
+            val columns = listOf(listOf(shopInfo, taxes), listOf(payments, users), listOf(appearance, tables, data, danger) + dev)
             if (maxWidth < PhoneWidth) Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                listOf(shopInfo, appearance, taxes, payments, users, tables, data, danger).forEach { it() }
+                (listOf(shopInfo, appearance, taxes, payments, users, tables, data, danger) + dev).forEach { it() }
             } else Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 columns.forEach { cards ->
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) { cards.forEach { it() } }
@@ -247,6 +250,14 @@ fun SettingsScreen(shop: Shop, me: StaffMember, theme: ThemeMode, onTheme: (Them
     }
     if (reporting) LightningReportDialog(shop, files, say) { reporting = false }
     if (managing) StaffSettings(shop, me) { managing = false; staffCount = shop.staff().count { it.active } }
+}
+
+/** Dev builds only: each button kills the app so the next launch shows the crash report. */
+private val crashTests: @Composable () -> Unit = {
+    Group("ทดสอบแครช (เฉพาะ build ทดสอบ)") {
+        ActionRow("Rust panic", "panic ใน Rust ที่ไหลผ่าน FFI", "แครช", MekhaIcons.alert, tag = "crash-rust") { panicForTest() }
+        ActionRow("Kotlin exception", "exception ที่ไม่มีใครจับ", "แครช", MekhaIcons.alert, tag = "crash-kotlin") { error("crash test from the dev menu") }
+    }
 }
 
 @Composable

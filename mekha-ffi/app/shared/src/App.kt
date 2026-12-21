@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.mekha.app.ui.CheckoutScreen
+import com.mekha.app.ui.CrashDialog
 import com.mekha.app.ui.DashboardScreen
 import com.mekha.app.ui.DismissKeyboard
 import com.mekha.app.ui.MainShell
@@ -33,6 +35,8 @@ import com.mekha.ffi.SecretStore
 import com.mekha.ffi.Shop
 import com.mekha.ffi.StaffMember
 import com.mekha.ffi.ThemeMode
+import com.mekha.ffi.clearCrashReport
+import com.mekha.ffi.pendingCrashReport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -66,6 +70,14 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
     // Before the gate is chosen: a carried-over owner PIN means the till opens locked, not at a new PIN.
     val adoption = remember { runCatching { shop.adoptOldApp(oldApp()) } }
     var gate by remember { mutableStateOf(lockedGate(shop)) }
+    var crashReport by remember { mutableStateOf(pendingCrashReport(AppDirs.data)) }
+    SideEffect {
+        CrashLog.screen = when (val g = gate) {
+            is Gate.CreateOwnerPin -> "create-pin"
+            is Gate.Locked -> "locked"
+            is Gate.Open -> if (g.paying != null) "checkout" else g.tab.name
+        }
+    }
     var theme by remember { mutableStateOf(shop.theme()) }
     val dark = when (theme) {
         ThemeMode.DARK -> true
@@ -149,6 +161,7 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
                 }
             }
         }
+        crashReport?.let { CrashDialog(it) { clearCrashReport(AppDirs.data); crashReport = null } }
     }
     }
     }

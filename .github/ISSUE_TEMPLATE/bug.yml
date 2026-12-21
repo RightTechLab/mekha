@@ -1,0 +1,39 @@
+name: แจ้งบั๊ก / Bug report
+description: แอปทำงานผิด ค้าง หรือปิดเอง
+labels: [bug]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: รุ่นเครื่อง / Device
+      placeholder: iPhone 13, Samsung Galaxy Tab A8
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: เวอร์ชันแอป / App version
+      description: ดูได้ที่ App Store หรือ Play Store
+      placeholder: "2.0.1"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: ขั้นตอนที่ทำให้เกิดบั๊ก / Steps to reproduce
+      placeholder: |
+        1. เปิดหน้าขาย
+        2. กดเมนู ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ผลที่ควรเป็น และผลที่เกิดขึ้นจริง / Expected and actual
+  - type: textarea
+    id: report
+    attributes:
+      label: รายงานแครช / Crash report
+      description: ถ้าแอปขึ้นหน้า "แอปปิดไปเมื่อครั้งก่อน" ให้กด แชร์ไฟล์ แล้ววางเนื้อหาไว้ที่นี่
+      render: text

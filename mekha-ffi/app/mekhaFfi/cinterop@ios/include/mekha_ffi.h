@@ -297,11 +297,25 @@ void uniffi_mekha_ffi_fn_method_shop_wipe_all(void * ptr, RustBuffer owner, Rust
 );
 RustBuffer uniffi_mekha_ffi_fn_func_check_lightning_address(RustBuffer address, UniffiRustCallStatus *_Nonnull out_status
 );
+void uniffi_mekha_ffi_fn_func_clear_crash_report(RustBuffer dir, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_func_crash_issue_url(RustBuffer report, UniffiRustCallStatus *_Nonnull out_status
+);
+void uniffi_mekha_ffi_fn_func_install_panic_hook(UniffiRustCallStatus *_Nonnull out_status
+    
+);
+void uniffi_mekha_ffi_fn_func_panic_for_test(UniffiRustCallStatus *_Nonnull out_status
+    
+);
 RustBuffer uniffi_mekha_ffi_fn_func_parse_baht(RustBuffer text, UniffiRustCallStatus *_Nonnull out_status
+);
+RustBuffer uniffi_mekha_ffi_fn_func_pending_crash_report(RustBuffer dir, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_func_qr_code(RustBuffer text, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_func_read_text_file(RustBuffer path, UniffiRustCallStatus *_Nonnull out_status
+);
+void uniffi_mekha_ffi_fn_func_record_crash(RustBuffer dir, RustBuffer context, RustBuffer trace, UniffiRustCallStatus *_Nonnull out_status
 );
 void uniffi_mekha_ffi_fn_func_write_text_file(RustBuffer path, RustBuffer text, UniffiRustCallStatus *_Nonnull out_status
 );
@@ -420,13 +434,31 @@ void ffi_mekha_ffi_rust_future_complete_void(int64_t handle, UniffiRustCallStatu
 int16_t uniffi_mekha_ffi_checksum_func_check_lightning_address(void
     
 );
+int16_t uniffi_mekha_ffi_checksum_func_clear_crash_report(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_func_crash_issue_url(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_func_install_panic_hook(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_func_panic_for_test(void
+    
+);
 int16_t uniffi_mekha_ffi_checksum_func_parse_baht(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_func_pending_crash_report(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_func_qr_code(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_func_read_text_file(void
+    
+);
+int16_t uniffi_mekha_ffi_checksum_func_record_crash(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_func_write_text_file(void
