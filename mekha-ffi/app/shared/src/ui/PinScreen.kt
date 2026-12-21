@@ -109,43 +109,49 @@ fun PinScreen(
         val wide = maxWidth >= 840.dp
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(SafeArea)) {
         // On a short phone the keys and gaps shrink together so all of it fits; the text keeps its size.
+        // Sized for the keypad whether or not names are showing, so the header never moves or resizes.
         val switch = groups.size > 1
-        val text = 180.dp + (if (switch) 56.dp else 0.dp) + (if (groups.isNotEmpty() && chosen != null) 44.dp else 0.dp) + (if (onChangePin != null) 48.dp else 0.dp)
-        val extraRows = listOf(groups.isNotEmpty() && chosen != null, onChangePin != null).count { it }
-        val shrinkable = 444.dp + 64.dp + 28.dp * ((if (switch) 5 else 4) + extraRows)
+        val personRows = if (groups.isNotEmpty()) 2 else 0
+        val text = 180.dp + (if (switch) 56.dp else 0.dp) + 46.dp * personRows
+        val shrinkable = 444.dp + 64.dp + 28.dp * ((if (switch) 5 else 4) + personRows)
         val fit = ((maxHeight - text) / shrinkable).coerceIn(0.5f, 1f)
-        val screenHeight = maxHeight
+        val gap = Arrangement.spacedBy(24.dp * fit)
         Row(Modifier.fillMaxSize()) {
             if (wide) Brand(shopName, now, Modifier.weight(1f).fillMaxHeight().padding(64.dp))
             Column(
-                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f))
-                    // Centred when it fits; scrolls on the shortest phones. The name grid scrolls itself.
-                    .then(if (picking == null) Modifier.verticalScroll(rememberScrollState()).heightIn(min = screenHeight) else Modifier.fillMaxHeight()).padding(horizontal = 16.dp, vertical = 24.dp * fit),
+                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f)).fillMaxHeight().padding(horizontal = 16.dp, vertical = 24.dp * fit),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp * fit, Alignment.CenterVertically),
+                verticalArrangement = gap,
             ) {
                 if (!wide) MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(56.dp * fit.coerceAtLeast(0.75f)))
                 if (switch && group != null) GroupSwitch(groups, group, onGroup)
                 FitText(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 18.sp, textAlign = TextAlign.Center)
                 if (picking != null) {
-                    StaffGrid(picking, onPick, Modifier.weight(1f, fill = false))
-                } else {
-                    if (groups.isNotEmpty() && chosen != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(chosen.name, Modifier.testTag("chosen-name"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        if (onChangePerson != null) TextAction(MekhaIcons.users, "เปลี่ยนคน", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-person"), onClick = onChangePerson)
-                    }
-                    Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        repeat(PIN_LENGTH) { i ->
-                            val on = i < pin.length
-                            Box(
-                                Modifier.size(20.dp).border(2.dp, if (on) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkFaint, CircleShape)
-                                    .then(if (on) Modifier.background(MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
-                            )
+                    StaffGrid(picking, onPick, Modifier.weight(1f))
+                } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    // Centred below the header when it fits; scrolls on the shortest phones.
+                    Column(
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(24.dp * fit, Alignment.CenterVertically),
+                    ) {
+                        if (groups.isNotEmpty() && chosen != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(chosen.name, Modifier.testTag("chosen-name"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                            if (onChangePerson != null) TextAction(MekhaIcons.users, "เปลี่ยนคน", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-person"), onClick = onChangePerson)
                         }
+                        Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                            repeat(PIN_LENGTH) { i ->
+                                val on = i < pin.length
+                                Box(
+                                    Modifier.size(20.dp).border(2.dp, if (on) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkFaint, CircleShape)
+                                        .then(if (on) Modifier.background(MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
+                                )
+                            }
+                        }
+                        Keypad(fit, ::press)
+                        if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
+                        if (onChangePin != null) TextAction(MekhaIcons.key, "เปลี่ยน PIN ของ ${chosen?.name.orEmpty()}", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-own-pin"), onClick = onChangePin)
                     }
-                    Keypad(fit, ::press)
-                    if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
-                    if (onChangePin != null) TextAction(MekhaIcons.key, "เปลี่ยน PIN ของ ${chosen?.name.orEmpty()}", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-own-pin"), onClick = onChangePin)
                 }
             }
         }
