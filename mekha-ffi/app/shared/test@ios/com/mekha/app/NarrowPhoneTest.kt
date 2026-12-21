@@ -93,8 +93,8 @@ class NarrowPhoneTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
-        shop.setPin(Role.CASHIER, "654321")
+        shop.setFirstOwnerPin("123456")
+        shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "654321")
         setContent { App(secrets, FakeFiles()) }
         waitForIdle()
         val found = mutableListOf<String>()
@@ -115,7 +115,7 @@ class NarrowPhoneTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveSettings(shop.settings().copy(tablesEnabled = true, tableCount = 4u))
         setContent { App(secrets, FakeFiles()) }
         "123456".forEach { onNodeWithText(it.toString()).performClick() }
@@ -150,7 +150,7 @@ class NarrowPhoneTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveMenu(
             MenuItem("latte", "ลาเต้เย็น", 7000, "กาแฟ", null, true, 0),
             listOf(
@@ -253,7 +253,7 @@ class NarrowPhoneTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveSettings(shop.settings().copy(promptpayId = "0812345678", lightningAddress = "kritta@walletofsatoshi.com"))
         shop.saveMenu(MenuItem("matcha", "มัทฉะลาเต้เย็น", 50000, "drink", null, true, 0), emptyList())
         shop.saveMenu(MenuItem("cocoa", "โกโก้ปั่น", 100, "drink", null, true, 1), emptyList())
@@ -261,8 +261,8 @@ class NarrowPhoneTest {
         shop.addMenuToCart(paid, "matcha", emptyList(), 2u, null)
         shop.startCheckout(paid)
         shop.setSplit(paid, Plan.Equal(2u))
-        shop.payCash(paid, Target.Person(0u), Role.OWNER)
-        shop.payCash(paid, Target.Person(1u), Role.OWNER)
+        shop.payCash(paid, Target.Person(0u), "owner")
+        shop.payCash(paid, Target.Person(1u), "owner")
 
         setContent { App(secrets, FakeFiles()) }
         "123456".forEach { onNodeWithText(it.toString()).performClick() }
@@ -277,7 +277,7 @@ class NarrowPhoneTest {
         step(prefix, screen, "6-person-1-paid") { onNodeWithText("พอดี").performClick(); onNodeWithTag("confirm-cash").performClick() }
         step(prefix, screen, "7-by-items") { onNodeWithText("ตามรายการ").performClick() }
         step(prefix, screen, "8-transactions") { onNodeWithTag("back").performClick(); onNodeWithText("ธุรกรรม").performClick() }
-        step(prefix, screen, "9-detail") { onNodeWithTag("row-" + shop.history(Period.Today, emptyList(), false).rows.first { it.orderId == paid }.id).performClick() }
+        step(prefix, screen, "9-detail") { onNodeWithTag("row-" + shop.history(Period.Today, emptyList(), null, false).rows.first { it.orderId == paid }.id).performClick() }
         step(prefix, screen, "10-void") { onNodeWithTag("void").performClick() }
         step(prefix, screen, "11-void-filled") { onNodeWithText("ลูกค้ายกเลิก").performClick() }
         assertTrue(failed.isEmpty(), "at ${widthPt}pt:\n" + failed.joinToString("\n"))

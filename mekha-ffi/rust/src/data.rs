@@ -10,7 +10,7 @@ use mekha_core::model::PaymentMethod;
 use mekha_core::store::TransactionFilter;
 
 use crate::history::{Period, range, today};
-use crate::{MekhaError, Role, Shop};
+use crate::{MekhaError, Shop};
 
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
 pub struct BackupFile {
@@ -121,10 +121,12 @@ impl Shop {
 
 #[uniffi::export]
 impl Shop {
-    /// Every payment of the period, of the given methods (all when empty), as CSV for Excel.
-    pub fn transactions_csv(&self, period: Period, methods: Vec<String>) -> Result<String, MekhaError> {
+    /// Every payment of the period, of the given methods (all when empty) and cashier (everyone's
+    /// when none), as CSV for Excel.
+    pub fn transactions_csv(&self, period: Period, methods: Vec<String>, cashier: Option<String>) -> Result<String, MekhaError> {
         let ms = parse_methods(&methods)?;
-        let txns = self.store.lock().unwrap().transactions(&TransactionFilter { range: Some(range(&period, today())), ..Default::default() })?;
+        let filter = TransactionFilter { range: Some(range(&period, today())), cashier: cashier.map(mekha_core::model::StaffId), ..Default::default() };
+        let txns = self.store.lock().unwrap().transactions(&filter)?;
         let txns: Vec<_> = txns.into_iter().filter(|t| ms.is_empty() || ms.contains(&t.method)).collect();
         Ok(export::transactions_csv(&txns))
     }
@@ -184,17 +186,18 @@ impl Shop {
         }
     }
 
-    /// Deletes menus, bills, tables, settings and both PINs, after the owner's PIN and a backup
-    /// into `backup_dir`. The app then starts over at creating the owner PIN.
-    pub fn wipe_all(&self, owner_pin: String, backup_dir: String) -> Result<(), MekhaError> {
-        if !self.unlock(Role::Owner, owner_pin) {
+    /// Deletes menus, bills, tables, settings, staff and every PIN, after an owner's PIN and a
+    /// backup into `backup_dir`. The app then starts over at creating the owner PIN.
+    pub fn wipe_all(&self, owner: crate::OwnerKey, backup_dir: String) -> Result<(), MekhaError> {
+        if !self.unlock(owner.staff_id.clone(), owner.pin.clone())
+            || !self.staff()?.iter().any(|s| s.id == owner.staff_id && s.role == crate::Role::Owner)
+        {
             return Err(MekhaError::Invalid { reason: "PIN เจ้าของร้านไม่ถูกต้อง".into() });
         }
         self.backup_now(backup_dir)?;
+        self.forget_pins()?;
         self.store.lock().unwrap().wipe()?;
         self.clear_lightning_state();
-        self.remove_pin(Role::Cashier)?;
-        self.secrets.remove(crate::shop::pin_key(Role::Owner));
         Ok(())
     }
 }
@@ -236,13 +239,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let shop = Shop::open(dir.join("mekha.db").to_string_lossy().into(), Arc::new(Secrets::default())).unwrap();
-        shop.set_pin(Role::Owner, "123456".into()).unwrap();
-        shop.set_pin(Role::Cashier, "111111".into()).unwrap();
+        shop.set_first_owner_pin("123456".into()).unwrap();
+        shop.reset_staff_pin(crate::OwnerKey { staff_id: "owner".into(), pin: "123456".into() }, "cashier".into(), "111111".into()).unwrap();
         shop.save_menu(MenuItem { id: "latte".into(), name: "ลาเต้".into(), price_satang: 8_500, category: None, image_path: None, available: true, sort_order: 0 }, vec![]).unwrap();
         let cart = shop.cart(None).unwrap().order_id;
         shop.add_menu_to_cart(cart.clone(), "latte".into(), vec![], 1, None).unwrap();
         shop.start_checkout(cart.clone()).unwrap();
-        shop.pay_cash(cart, Target::Remaining, Role::Cashier).unwrap();
+        shop.pay_cash(cart, Target::Remaining, "cashier".into()).unwrap();
         (shop, dir)
     }
 
@@ -297,13 +300,13 @@ mod tests {
     fn wiping_needs_the_owner_pin_and_starts_over() {
         let (shop, dir) = shop("wipe");
         let bdir = dir.join("backups").to_string_lossy().to_string();
-        assert!(shop.wipe_all("000000".into(), bdir.clone()).is_err());
+        assert!(shop.wipe_all(crate::OwnerKey { staff_id: "owner".into(), pin: "000000".into() }, bdir.clone()).is_err());
         assert_eq!(shop.menus().unwrap().len(), 1);
-        shop.wipe_all("123456".into(), bdir.clone()).unwrap();
+        shop.wipe_all(crate::OwnerKey { staff_id: "owner".into(), pin: "123456".into() }, bdir.clone()).unwrap();
         assert!(shop.menus().unwrap().is_empty());
-        assert!(shop.history(Period::Today, vec![], true).unwrap().rows.is_empty());
-        let pins = shop.pin_setup();
-        assert!(!pins.owner && !pins.cashier, "back to creating the owner PIN");
+        assert!(shop.history(Period::Today, vec![], None, true).unwrap().rows.is_empty());
+        assert!(shop.needs_first_owner().unwrap(), "back to creating the owner PIN");
+        assert!(shop.staff().unwrap().iter().all(|s| !s.has_pin), "and no one has a PIN");
         assert_eq!(backups(Path::new(&bdir)).len(), 1, "a backup was taken first");
     }
 
@@ -333,12 +336,12 @@ mod tests {
     #[test]
     fn exports_follow_the_filter() {
         let (shop, _) = shop("exports");
-        let csv = shop.transactions_csv(Period::Today, vec![]).unwrap();
+        let csv = shop.transactions_csv(Period::Today, vec![], None).unwrap();
         assert_eq!(csv.trim_end().lines().count(), 2);
         assert!(csv.lines().next().unwrap().ends_with("เหตุผลยกเลิก"));
-        assert_eq!(shop.transactions_csv(Period::Today, vec!["lightning".into()]).unwrap().trim_end().lines().count(), 1);
+        assert_eq!(shop.transactions_csv(Period::Today, vec!["lightning".into()], None).unwrap().trim_end().lines().count(), 1);
         assert!(shop.lightning_report_html(Period::LastDays { days: 30 }).unwrap().contains("Mekha"));
-        let id = shop.history(Period::Today, vec![], false).unwrap().rows[0].id.clone();
+        let id = shop.history(Period::Today, vec![], None, false).unwrap().rows[0].id.clone();
         assert!(shop.receipt_html(id).unwrap().contains("ลาเต้"));
     }
 }

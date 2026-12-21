@@ -6,11 +6,11 @@ use std::num::NonZeroU32;
 use std::path::PathBuf;
 
 use mekha_core::checkout::{PayTarget, Rejection, ReservationState, SplitPlan};
-use mekha_core::model::{Menu, OptionGroup, OptionItem, OrderStatus, Role, SelectedOption, Table, TableStatus, TransactionStatus};
+use mekha_core::model::{Menu, OptionGroup, OptionItem, OrderStatus, SelectedOption, StaffId, Table, TableStatus, TransactionStatus};
 use mekha_core::date::DateRange;
 use mekha_core::money::{Rate, Satang};
 use mekha_core::pricing::{Discount, PricingSettings, Vat};
-use mekha_core::store::{NewLine, PaymentDetails, Store, StoreError, TransactionFilter};
+use mekha_core::store::{NewLine, PaymentDetails, Sales, Store, StoreError, TransactionFilter};
 
 const SETTINGS: PricingSettings = PricingSettings { service_charge: Rate(500), vat: Vat::Included(Rate(700)) };
 
@@ -108,7 +108,7 @@ fn w1_a_cash_split_is_on_disk_before_the_bill_closes() {
     let mut shop = Shop::new("w1");
     let order = shop.t07_bill(None);
     shop.s().set_plan(&order, four()).unwrap();
-    shop.s().pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, Some(Role::Cashier)).unwrap();
+    shop.s().pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, Some(&StaffId::cashier())).unwrap();
     shop.restart();
     assert_eq!(shop.payments(&order), [(TransactionStatus::Completed, Satang(9_713))]);
     let state = shop.s().bill_state(&order).unwrap();
@@ -134,7 +134,7 @@ fn w2_w3_the_split_and_the_cart_lock_once_someone_pays() {
 fn w4_confirming_one_invoice_twice_records_one_payment() {
     let mut shop = Shop::new("w4");
     let order = shop.t07_bill(Some("t5"));
-    let p = shop.s().pay(&order, &PayTarget::Remaining, &lightning(None), Some(Role::Owner)).unwrap();
+    let p = shop.s().pay(&order, &PayTarget::Remaining, &lightning(None), Some(&StaffId::owner())).unwrap();
     assert_eq!(shop.s().confirm(&p, Some("preimage-hex")).unwrap(), OrderStatus::Paid);
     assert_eq!(shop.s().confirm(&p, None).unwrap(), OrderStatus::Paid, "the second confirm is a no-op");
     let txns = shop.s().transactions_of_order(&order).unwrap();
@@ -316,10 +316,10 @@ fn an_empty_cart_cannot_check_out() {
 fn paid_bills_show_in_the_dashboard() {
     let mut shop = Shop::new("dash");
     let order = shop.t07_bill(None);
-    shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, Some(Role::Cashier)).unwrap();
+    shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, Some(&StaffId::cashier())).unwrap();
     let all = shop.s().transactions(&TransactionFilter::default()).unwrap();
     let day = &all[0].created_at[..10];
-    let days = shop.s().daily_revenue(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), &[]).unwrap();
+    let days = shop.s().daily_revenue(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), &Sales::default()).unwrap();
     assert_eq!(days.len(), 1);
     assert_eq!(days[0].total, Satang(38_850));
     assert!(day.len() == 10);
@@ -352,7 +352,7 @@ fn r3_a_renamed_menu_stays_one_best_seller() {
         menu.name = "ลาเต้เย็นสูตรใหม่".into();
         shop.s().save_menu(&menu).unwrap();
     }
-    let top = shop.s().top_items(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), &[], 10).unwrap();
+    let top = shop.s().top_items(DateRange::parse("2000-01-01", "2999-12-31").unwrap(), &Sales::default(), 10).unwrap();
     assert_eq!(top.len(), 1);
     assert_eq!((top[0].name.as_str(), top[0].quantity), ("ลาเต้เย็นสูตรใหม่", 2));
 }
@@ -424,28 +424,28 @@ fn v1_r2_a_voided_split_bill_leaves_every_report_but_stays_in_history() {
     let order = shop.t07_bill(Some("t5"));
     shop.s().set_plan(&order, four()).unwrap();
     for i in 0..4 {
-        shop.s().pay(&order, &PayTarget::Person(i), &PaymentDetails::Cash, Some(Role::Cashier)).unwrap();
+        shop.s().pay(&order, &PayTarget::Person(i), &PaymentDetails::Cash, Some(&StaffId::cashier())).unwrap();
     }
     let other = shop.s().draft_for(None).unwrap();
     shop.s().add_line(&other, &line("น้ำ", 1_000, 1)).unwrap();
     shop.s().start_checkout(&other, SETTINGS).unwrap();
     shop.s().pay(&other, &PayTarget::Remaining, &PaymentDetails::Cash, None).unwrap();
-    let before = shop.s().sales_summary(all_days(), &[]).unwrap();
+    let before = shop.s().sales_summary(all_days(), &Sales::default()).unwrap();
 
-    shop.s().void_bill(&order, "ลูกค้ายกเลิก · คืนเงินสดครบ", Role::Owner).unwrap();
+    shop.s().void_bill(&order, "ลูกค้ายกเลิก · คืนเงินสดครบ", &StaffId::owner()).unwrap();
     shop.restart();
 
     assert_eq!(shop.s().order(&order).unwrap().unwrap().status, OrderStatus::Voided);
     assert!(shop.payments(&order).iter().all(|(s, _)| *s == TransactionStatus::Voided), "every share is voided, not just one");
     assert_eq!(shop.s().transactions_of_order(&order).unwrap()[0].void_reason.as_deref(), Some("ลูกค้ายกเลิก · คืนเงินสดครบ"));
-    let after = shop.s().sales_summary(all_days(), &[]).unwrap();
+    let after = shop.s().sales_summary(all_days(), &Sales::default()).unwrap();
     assert_eq!((after.total, after.count), (before.total - Satang(38_850), before.count - 4));
-    assert_eq!(shop.s().method_breakdown(all_days()).unwrap().iter().map(|m| m.total).sum::<Satang>(), after.total);
-    let top = shop.s().top_items(all_days(), &[], 10).unwrap();
+    assert_eq!(shop.s().method_breakdown(all_days(), &Sales::default()).unwrap().iter().map(|m| m.total).sum::<Satang>(), after.total);
+    let top = shop.s().top_items(all_days(), &Sales::default(), 10).unwrap();
     assert_eq!(top.iter().map(|t| t.quantity).sum::<u32>(), 1, "R2: the voided bill's items no longer count as sold");
     assert_eq!(shop.s().transactions(&TransactionFilter { status: Some(TransactionStatus::Voided), ..Default::default() }).unwrap().len(), 4);
     let audit = shop.s().audit_of(&order).unwrap();
-    assert_eq!((audit.len(), audit[0].action.as_str(), audit[0].by), (1, "void", Some(Role::Owner)));
+    assert_eq!((audit.len(), audit[0].action.as_str(), audit[0].by.clone()), (1, "void", Some(StaffId::owner())));
     assert_eq!(shop.table_status(), TableStatus::Available);
 }
 
@@ -456,7 +456,7 @@ fn v2_a_parked_bill_can_be_voided_and_its_qr_dies_with_it() {
     shop.s().set_plan(&order, four()).unwrap();
     shop.s().pay(&order, &PayTarget::Person(0), &PaymentDetails::Cash, None).unwrap();
     let qr = shop.s().pay(&order, &PayTarget::Person(1), &PaymentDetails::PromptPay { payload: "0002".into(), serial: 1 }, None).unwrap();
-    shop.s().void_bill(&order, "ลูกค้าเดินออก", Role::Owner).unwrap();
+    shop.s().void_bill(&order, "ลูกค้าเดินออก", &StaffId::owner()).unwrap();
     assert_eq!(shop.payments(&order).iter().map(|(s, _)| *s).collect::<Vec<_>>(), [TransactionStatus::Voided, TransactionStatus::Cancelled]);
     assert_eq!(rejected(shop.s().confirm(&qr, None)), Rejection::NotPending, "a slip shown after the void cannot revive the bill");
     assert!(shop.s().open_bills().unwrap().is_empty());
@@ -468,13 +468,13 @@ fn v3_a_void_needs_a_reason_and_happens_once() {
     let mut shop = Shop::new("void-rules");
     let order = shop.t07_bill(None);
     shop.s().pay(&order, &PayTarget::Remaining, &PaymentDetails::Cash, None).unwrap();
-    assert_eq!(rejected(shop.s().void_bill(&order, "  ", Role::Owner)), Rejection::ReasonRequired);
-    shop.s().void_bill(&order, "กดผิดรายการ", Role::Owner).unwrap();
-    assert_eq!(rejected(shop.s().void_bill(&order, "อีกครั้ง", Role::Owner)), Rejection::NotVoidable);
+    assert_eq!(rejected(shop.s().void_bill(&order, "  ", &StaffId::owner())), Rejection::ReasonRequired);
+    shop.s().void_bill(&order, "กดผิดรายการ", &StaffId::owner()).unwrap();
+    assert_eq!(rejected(shop.s().void_bill(&order, "อีกครั้ง", &StaffId::owner())), Rejection::NotVoidable);
     assert_eq!(shop.s().audit_of(&order).unwrap().len(), 1);
     let cart = shop.s().draft_for(None).unwrap();
     shop.s().add_line(&cart, &line("น้ำ", 1_000, 1)).unwrap();
-    assert_eq!(rejected(shop.s().void_bill(&cart, "ตะกร้า", Role::Owner)), Rejection::NotVoidable, "a cart is emptied, not voided");
+    assert_eq!(rejected(shop.s().void_bill(&cart, "ตะกร้า", &StaffId::owner())), Rejection::NotVoidable, "a cart is emptied, not voided");
 }
 
 #[test]

@@ -1416,6 +1416,14 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
+
+
+
+
+
+
+
+
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1524,6 +1532,21 @@ internal object UniffiLib {
         `optionIds`,
         `quantity`,
         `note`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_add_staff(
+        `ptr`: Pointer?,
+        `owner`: RustBufferByValue,
+        `name`: RustBufferByValue,
+        `role`: RustBufferByValue,
+        `pin`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_add_staff(
+        `ptr`,
+        `owner`,
+        `name`,
+        `role`,
+        `pin`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_adopt_old_app(
@@ -1636,11 +1659,13 @@ internal object UniffiLib {
         `ptr`: Pointer?,
         `period`: RustBufferByValue,
         `methods`: RustBufferByValue,
+        `cashier`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_dashboard(
         `ptr`,
         `period`,
         `methods`,
+        `cashier`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_delete_category(
@@ -1667,12 +1692,14 @@ internal object UniffiLib {
         `ptr`: Pointer?,
         `period`: RustBufferByValue,
         `methods`: RustBufferByValue,
+        `cashier`: RustBufferByValue,
         `includeVoided`: Byte,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_history(
         `ptr`,
         `period`,
         `methods`,
+        `cashier`,
         `includeVoided`,
         uniffiCallStatus,
     )
@@ -1726,6 +1753,13 @@ internal object UniffiLib {
         `ptr`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_shop_needs_first_owner(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Byte = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_needs_first_owner(
+        `ptr`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_method_shop_open_bills(
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
@@ -1772,13 +1806,6 @@ internal object UniffiLib {
         `cashier`,
         uniffiCallStatus,
     )
-    fun uniffi_mekha_ffi_fn_method_shop_pin_setup(
-        `ptr`: Pointer?,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_pin_setup(
-        `ptr`,
-        uniffiCallStatus,
-    )
     fun uniffi_mekha_ffi_fn_method_shop_receipt_html(
         `ptr`: Pointer?,
         `paymentId`: RustBufferByValue,
@@ -1788,13 +1815,17 @@ internal object UniffiLib {
         `paymentId`,
         uniffiCallStatus,
     )
-    fun uniffi_mekha_ffi_fn_method_shop_remove_pin(
+    fun uniffi_mekha_ffi_fn_method_shop_rename_staff(
         `ptr`: Pointer?,
-        `role`: RustBufferByValue,
+        `owner`: RustBufferByValue,
+        `staffId`: RustBufferByValue,
+        `name`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
-    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_remove_pin(
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_rename_staff(
         `ptr`,
-        `role`,
+        `owner`,
+        `staffId`,
+        `name`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_reorder_categories(
@@ -1804,6 +1835,19 @@ internal object UniffiLib {
     ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_reorder_categories(
         `ptr`,
         `ids`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_reset_staff_pin(
+        `ptr`: Pointer?,
+        `owner`: RustBufferByValue,
+        `staffId`: RustBufferByValue,
+        `pin`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_reset_staff_pin(
+        `ptr`,
+        `owner`,
+        `staffId`,
+        `pin`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_restore(
@@ -1881,6 +1925,15 @@ internal object UniffiLib {
         `quantity`,
         uniffiCallStatus,
     )
+    fun uniffi_mekha_ffi_fn_method_shop_set_first_owner_pin(
+        `ptr`: Pointer?,
+        `pin`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_first_owner_pin(
+        `ptr`,
+        `pin`,
+        uniffiCallStatus,
+    )
     fun uniffi_mekha_ffi_fn_method_shop_set_menu_photo_if(
         `ptr`: Pointer?,
         `menuId`: RustBufferByValue,
@@ -1894,17 +1947,6 @@ internal object UniffiLib {
         `photo`,
         uniffiCallStatus,
     )
-    fun uniffi_mekha_ffi_fn_method_shop_set_pin(
-        `ptr`: Pointer?,
-        `role`: RustBufferByValue,
-        `pin`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_pin(
-        `ptr`,
-        `role`,
-        `pin`,
-        uniffiCallStatus,
-    )
     fun uniffi_mekha_ffi_fn_method_shop_set_split(
         `ptr`: Pointer?,
         `orderId`: RustBufferByValue,
@@ -1914,6 +1956,19 @@ internal object UniffiLib {
         `ptr`,
         `orderId`,
         `split`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_set_staff_active(
+        `ptr`: Pointer?,
+        `owner`: RustBufferByValue,
+        `staffId`: RustBufferByValue,
+        `active`: Byte,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_set_staff_active(
+        `ptr`,
+        `owner`,
+        `staffId`,
+        `active`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_set_theme(
@@ -1929,6 +1984,13 @@ internal object UniffiLib {
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_settings(
+        `ptr`,
+        uniffiCallStatus,
+    )
+    fun uniffi_mekha_ffi_fn_method_shop_staff(
+        `ptr`: Pointer?,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_staff(
         `ptr`,
         uniffiCallStatus,
     )
@@ -1959,21 +2021,23 @@ internal object UniffiLib {
         `ptr`: Pointer?,
         `period`: RustBufferByValue,
         `methods`: RustBufferByValue,
+        `cashier`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_transactions_csv(
         `ptr`,
         `period`,
         `methods`,
+        `cashier`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_unlock(
         `ptr`: Pointer?,
-        `role`: RustBufferByValue,
+        `staffId`: RustBufferByValue,
         `pin`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): Byte = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_unlock(
         `ptr`,
-        `role`,
+        `staffId`,
         `pin`,
         uniffiCallStatus,
     )
@@ -1981,14 +2045,14 @@ internal object UniffiLib {
         `ptr`: Pointer?,
         `orderId`: RustBufferByValue,
         `reason`: RustBufferByValue,
-        `role`: RustBufferByValue,
+        `by`: RustBufferByValue,
         `ownerPin`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_void_bill(
         `ptr`,
         `orderId`,
         `reason`,
-        `role`,
+        `by`,
         `ownerPin`,
         uniffiCallStatus,
     )
@@ -2005,12 +2069,12 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_fn_method_shop_wipe_all(
         `ptr`: Pointer?,
-        `ownerPin`: RustBufferByValue,
+        `owner`: RustBufferByValue,
         `backupDir`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_wipe_all(
         `ptr`,
-        `ownerPin`,
+        `owner`,
         `backupDir`,
         uniffiCallStatus,
     )
@@ -2509,6 +2573,9 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_add_menu_to_cart(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_add_menu_to_cart(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_add_staff(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_add_staff(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_adopt_old_app(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_adopt_old_app(
     )
@@ -2575,6 +2642,9 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_menus_on_sale(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_needs_first_owner(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_needs_first_owner(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_open_bills(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_open_bills(
     )
@@ -2587,17 +2657,17 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_pay_cash(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_pay_cash(
     )
-    fun uniffi_mekha_ffi_checksum_method_shop_pin_setup(
-    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_pin_setup(
-    )
     fun uniffi_mekha_ffi_checksum_method_shop_receipt_html(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_receipt_html(
     )
-    fun uniffi_mekha_ffi_checksum_method_shop_remove_pin(
-    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_remove_pin(
+    fun uniffi_mekha_ffi_checksum_method_shop_rename_staff(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_rename_staff(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_reorder_categories(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_reorder_categories(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_reset_staff_pin(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_reset_staff_pin(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_restore(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_restore(
@@ -2620,20 +2690,26 @@ internal object UniffiLib {
     fun uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_cart_quantity(
     )
+    fun uniffi_mekha_ffi_checksum_method_shop_set_first_owner_pin(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_first_owner_pin(
+    )
     fun uniffi_mekha_ffi_checksum_method_shop_set_menu_photo_if(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_menu_photo_if(
     )
-    fun uniffi_mekha_ffi_checksum_method_shop_set_pin(
-    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_pin(
-    )
     fun uniffi_mekha_ffi_checksum_method_shop_set_split(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_split(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_set_staff_active(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_staff_active(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_set_theme(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_set_theme(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_settings(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_settings(
+    )
+    fun uniffi_mekha_ffi_checksum_method_shop_staff(
+    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_staff(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_start_checkout(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_start_checkout(
@@ -3326,6 +3402,22 @@ public actual open class Shop: Disposable, ShopInterface {
         })
     }
 
+    @Throws(MekhaException::class)
+    public actual override fun `addStaff`(`owner`: OwnerKey, `name`: kotlin.String, `role`: Role, `pin`: kotlin.String): StaffMember {
+        return FfiConverterTypeStaffMember.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_add_staff(
+                    it,
+                    FfiConverterTypeOwnerKey.lower(`owner`),
+                    FfiConverterString.lower(`name`),
+                    FfiConverterTypeRole.lower(`role`),
+                    FfiConverterString.lower(`pin`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
     /**
      * Takes over the old app's data, once, on a shop that has no owner PIN yet. Returns `None` when
      * there was nothing to do. If it stops part way, the next launch runs it again from the start.
@@ -3503,16 +3595,17 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
-     * `methods` empty means every method.
+     * `methods` empty means every method, and `cashier` none means everyone's sales.
      */
     @Throws(MekhaException::class)
-    public actual override fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>): Dashboard {
+    public actual override fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?): Dashboard {
         return FfiConverterTypeDashboard.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_dashboard(
                     it,
                     FfiConverterTypePeriod.lower(`period`),
                     FfiConverterSequenceString.lower(`methods`),
+                    FfiConverterOptionalString.lower(`cashier`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3547,17 +3640,18 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
-     * Payments of a period, newest first. `methods` empty means every method. Voided and cancelled
-     * payments are left out unless `include_voided`.
+     * Payments of a period, newest first. `methods` empty means every method, and `cashier` none
+     * means everyone's. Voided and cancelled payments are left out unless `include_voided`.
      */
     @Throws(MekhaException::class)
-    public actual override fun `history`(`period`: Period, `methods`: List<kotlin.String>, `includeVoided`: kotlin.Boolean): History {
+    public actual override fun `history`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?, `includeVoided`: kotlin.Boolean): History {
         return FfiConverterTypeHistory.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_history(
                     it,
                     FfiConverterTypePeriod.lower(`period`),
                     FfiConverterSequenceString.lower(`methods`),
+                    FfiConverterOptionalString.lower(`cashier`),
                     FfiConverterBoolean.lower(`includeVoided`),
                     uniffiRustCallStatus,
                 )
@@ -3654,6 +3748,21 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * No active owner has a PIN, so nobody could open settings: the app asks for one first.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `needsFirstOwner`(): kotlin.Boolean {
+        return FfiConverterBoolean.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_needs_first_owner(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * Bills started at the till and not yet paid in full, oldest first.
      */
     @Throws(MekhaException::class)
@@ -3674,14 +3783,14 @@ public actual open class Shop: Disposable, ShopInterface {
      * main thread.
      */
     @Throws(MekhaException::class)
-    public actual override fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView {
+    public actual override fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView {
         return FfiConverterTypeBillView.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_open_lightning(
                     it,
                     FfiConverterString.lower(`orderId`),
                     FfiConverterTypeTarget.lower(`target`),
-                    FfiConverterTypeRole.lower(`cashier`),
+                    FfiConverterString.lower(`cashier`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3693,14 +3802,14 @@ public actual open class Shop: Disposable, ShopInterface {
      * the customer's slip.
      */
     @Throws(MekhaException::class)
-    public actual override fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView {
+    public actual override fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView {
         return FfiConverterTypeBillView.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_open_promptpay(
                     it,
                     FfiConverterString.lower(`orderId`),
                     FfiConverterTypeTarget.lower(`target`),
-                    FfiConverterTypeRole.lower(`cashier`),
+                    FfiConverterString.lower(`cashier`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3711,25 +3820,14 @@ public actual open class Shop: Disposable, ShopInterface {
      * Cash in hand: recorded as received at once.
      */
     @Throws(MekhaException::class)
-    public actual override fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView {
+    public actual override fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView {
         return FfiConverterTypeBillView.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_pay_cash(
                     it,
                     FfiConverterString.lower(`orderId`),
                     FfiConverterTypeTarget.lower(`target`),
-                    FfiConverterTypeRole.lower(`cashier`),
-                    uniffiRustCallStatus,
-                )
-            }
-        })
-    }
-
-    public actual override fun `pinSetup`(): PinSetup {
-        return FfiConverterTypePinSetup.lift(callWithPointer {
-            uniffiRustCall { uniffiRustCallStatus ->
-                UniffiLib.uniffi_mekha_ffi_fn_method_shop_pin_setup(
-                    it,
+                    FfiConverterString.lower(`cashier`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3752,16 +3850,15 @@ public actual open class Shop: Disposable, ShopInterface {
         })
     }
 
-    /**
-     * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
-     */
     @Throws(MekhaException::class)
-    public actual override fun `removePin`(`role`: Role) {
+    public actual override fun `renameStaff`(`owner`: OwnerKey, `staffId`: kotlin.String, `name`: kotlin.String) {
         callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
-                UniffiLib.uniffi_mekha_ffi_fn_method_shop_remove_pin(
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_rename_staff(
                     it,
-                    FfiConverterTypeRole.lower(`role`),
+                    FfiConverterTypeOwnerKey.lower(`owner`),
+                    FfiConverterString.lower(`staffId`),
+                    FfiConverterString.lower(`name`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3775,6 +3872,24 @@ public actual open class Shop: Disposable, ShopInterface {
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_reorder_categories(
                     it,
                     FfiConverterSequenceString.lower(`ids`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
+    }
+
+    /**
+     * For someone who forgot their PIN, or who has none yet.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `resetStaffPin`(`owner`: OwnerKey, `staffId`: kotlin.String, `pin`: kotlin.String) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_reset_staff_pin(
+                    it,
+                    FfiConverterTypeOwnerKey.lower(`owner`),
+                    FfiConverterString.lower(`staffId`),
+                    FfiConverterString.lower(`pin`),
                     uniffiRustCallStatus,
                 )
             }
@@ -3896,6 +4011,22 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
+     * Gives the first active owner a PIN. Refused once any active owner has one.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `setFirstOwnerPin`(`pin`: kotlin.String): StaffMember {
+        return FfiConverterTypeStaffMember.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_first_owner_pin(
+                    it,
+                    FfiConverterString.lower(`pin`),
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
      * Replaces the photo only if the stored value still equals `expected`.
      */
     @Throws(MekhaException::class)
@@ -3913,23 +4044,6 @@ public actual open class Shop: Disposable, ShopInterface {
         })
     }
 
-    /**
-     * Sets a role's PIN. Exactly six digits.
-     */
-    @Throws(MekhaException::class)
-    public actual override fun `setPin`(`role`: Role, `pin`: kotlin.String) {
-        callWithPointer {
-            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
-                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_pin(
-                    it,
-                    FfiConverterTypeRole.lower(`role`),
-                    FfiConverterString.lower(`pin`),
-                    uniffiRustCallStatus,
-                )
-            }
-        }
-    }
-
     @Throws(MekhaException::class)
     public actual override fun `setSplit`(`orderId`: kotlin.String, `split`: Plan): BillView {
         return FfiConverterTypeBillView.lift(callWithPointer {
@@ -3942,6 +4056,24 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         })
+    }
+
+    /**
+     * Turning someone off keeps their PIN, so turning them back on needs no new one.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `setStaffActive`(`owner`: OwnerKey, `staffId`: kotlin.String, `active`: kotlin.Boolean) {
+        callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_set_staff_active(
+                    it,
+                    FfiConverterTypeOwnerKey.lower(`owner`),
+                    FfiConverterString.lower(`staffId`),
+                    FfiConverterBoolean.lower(`active`),
+                    uniffiRustCallStatus,
+                )
+            }
+        }
     }
 
     @Throws(MekhaException::class)
@@ -3962,6 +4094,21 @@ public actual open class Shop: Disposable, ShopInterface {
         return FfiConverterTypeShopSettings.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_settings(
+                    it,
+                    uniffiRustCallStatus,
+                )
+            }
+        })
+    }
+
+    /**
+     * Everyone, active or not, owners first. The lock screen shows those active with a PIN.
+     */
+    @Throws(MekhaException::class)
+    public actual override fun `staff`(): List<StaffMember> {
+        return FfiConverterSequenceTypeStaffMember.lift(callWithPointer {
+            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
+                UniffiLib.uniffi_mekha_ffi_fn_method_shop_staff(
                     it,
                     uniffiRustCallStatus,
                 )
@@ -4010,16 +4157,18 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
-     * Every payment of the period, of the given methods (all when empty), as CSV for Excel.
+     * Every payment of the period, of the given methods (all when empty) and cashier (everyone's
+     * when none), as CSV for Excel.
      */
     @Throws(MekhaException::class)
-    public actual override fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>): kotlin.String {
+    public actual override fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?): kotlin.String {
         return FfiConverterString.lift(callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_transactions_csv(
                     it,
                     FfiConverterTypePeriod.lower(`period`),
                     FfiConverterSequenceString.lower(`methods`),
+                    FfiConverterOptionalString.lower(`cashier`),
                     uniffiRustCallStatus,
                 )
             }
@@ -4027,15 +4176,15 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
-     * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
-     * Argon2 on its first use.
+     * True when `pin` is this active person's PIN. A PIN carried over from the old app is upgraded
+     * to Argon2 on its first use.
      */
-    public actual override fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean {
+    public actual override fun `unlock`(`staffId`: kotlin.String, `pin`: kotlin.String): kotlin.Boolean {
         return FfiConverterBoolean.lift(callWithPointer {
             uniffiRustCall { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_unlock(
                     it,
-                    FfiConverterTypeRole.lower(`role`),
+                    FfiConverterString.lower(`staffId`),
                     FfiConverterString.lower(`pin`),
                     uniffiRustCallStatus,
                 )
@@ -4044,17 +4193,17 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
-     * Voids a whole bill. A cashier needs the owner's PIN; the owner does not.
+     * Voids a whole bill as `by`. A cashier needs an owner's PIN; an owner does not.
      */
     @Throws(MekhaException::class)
-    public actual override fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `role`: Role, `ownerPin`: kotlin.String?) {
+    public actual override fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `by`: kotlin.String, `ownerPin`: kotlin.String?) {
         callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_void_bill(
                     it,
                     FfiConverterString.lower(`orderId`),
                     FfiConverterString.lower(`reason`),
-                    FfiConverterTypeRole.lower(`role`),
+                    FfiConverterString.lower(`by`),
                     FfiConverterOptionalString.lower(`ownerPin`),
                     uniffiRustCallStatus,
                 )
@@ -4082,16 +4231,16 @@ public actual open class Shop: Disposable, ShopInterface {
     }
 
     /**
-     * Deletes menus, bills, tables, settings and both PINs, after the owner's PIN and a backup
-     * into `backup_dir`. The app then starts over at creating the owner PIN.
+     * Deletes menus, bills, tables, settings, staff and every PIN, after an owner's PIN and a
+     * backup into `backup_dir`. The app then starts over at creating the owner PIN.
      */
     @Throws(MekhaException::class)
-    public actual override fun `wipeAll`(`ownerPin`: kotlin.String, `backupDir`: kotlin.String) {
+    public actual override fun `wipeAll`(`owner`: OwnerKey, `backupDir`: kotlin.String) {
         callWithPointer {
             uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
                 UniffiLib.uniffi_mekha_ffi_fn_method_shop_wipe_all(
                     it,
-                    FfiConverterString.lower(`ownerPin`),
+                    FfiConverterTypeOwnerKey.lower(`owner`),
                     FfiConverterString.lower(`backupDir`),
                     uniffiRustCallStatus,
                 )
@@ -4189,7 +4338,7 @@ public object FfiConverterTypeAuditView: FfiConverterRustBuffer<AuditView> {
     override fun read(buf: ByteBuffer): AuditView {
         return AuditView(
             FfiConverterString.read(buf),
-            FfiConverterOptionalTypeRole.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterString.read(buf),
         )
@@ -4197,14 +4346,14 @@ public object FfiConverterTypeAuditView: FfiConverterRustBuffer<AuditView> {
 
     override fun allocationSize(value: AuditView): ULong = (
             FfiConverterString.allocationSize(value.`action`) +
-            FfiConverterOptionalTypeRole.allocationSize(value.`by`) +
+            FfiConverterOptionalString.allocationSize(value.`by`) +
             FfiConverterOptionalString.allocationSize(value.`reason`) +
             FfiConverterString.allocationSize(value.`at`)
     )
 
     override fun write(value: AuditView, buf: ByteBuffer) {
         FfiConverterString.write(value.`action`, buf)
-        FfiConverterOptionalTypeRole.write(value.`by`, buf)
+        FfiConverterOptionalString.write(value.`by`, buf)
         FfiConverterOptionalString.write(value.`reason`, buf)
         FfiConverterString.write(value.`at`, buf)
     }
@@ -4612,7 +4761,7 @@ public object FfiConverterTypeHistoryRow: FfiConverterRustBuffer<HistoryRow> {
             FfiConverterLong.read(buf),
             FfiConverterOptionalUInt.read(buf),
             FfiConverterOptionalLong.read(buf),
-            FfiConverterOptionalTypeRole.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -4633,7 +4782,7 @@ public object FfiConverterTypeHistoryRow: FfiConverterRustBuffer<HistoryRow> {
             FfiConverterLong.allocationSize(value.`amountSatang`) +
             FfiConverterOptionalUInt.allocationSize(value.`person`) +
             FfiConverterOptionalLong.allocationSize(value.`amountSat`) +
-            FfiConverterOptionalTypeRole.allocationSize(value.`cashier`) +
+            FfiConverterOptionalString.allocationSize(value.`cashier`) +
             FfiConverterOptionalString.allocationSize(value.`voidReason`) +
             FfiConverterOptionalString.allocationSize(value.`promptpayPayload`) +
             FfiConverterOptionalString.allocationSize(value.`lightningInvoice`) +
@@ -4653,7 +4802,7 @@ public object FfiConverterTypeHistoryRow: FfiConverterRustBuffer<HistoryRow> {
         FfiConverterLong.write(value.`amountSatang`, buf)
         FfiConverterOptionalUInt.write(value.`person`, buf)
         FfiConverterOptionalLong.write(value.`amountSat`, buf)
-        FfiConverterOptionalTypeRole.write(value.`cashier`, buf)
+        FfiConverterOptionalString.write(value.`cashier`, buf)
         FfiConverterOptionalString.write(value.`voidReason`, buf)
         FfiConverterOptionalString.write(value.`promptpayPayload`, buf)
         FfiConverterOptionalString.write(value.`lightningInvoice`, buf)
@@ -4869,6 +5018,28 @@ public object FfiConverterTypeOptionGroup: FfiConverterRustBuffer<OptionGroup> {
 
 
 
+public object FfiConverterTypeOwnerKey: FfiConverterRustBuffer<OwnerKey> {
+    override fun read(buf: ByteBuffer): OwnerKey {
+        return OwnerKey(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OwnerKey): ULong = (
+            FfiConverterString.allocationSize(value.`staffId`) +
+            FfiConverterString.allocationSize(value.`pin`)
+    )
+
+    override fun write(value: OwnerKey, buf: ByteBuffer) {
+        FfiConverterString.write(value.`staffId`, buf)
+        FfiConverterString.write(value.`pin`, buf)
+    }
+}
+
+
+
+
 public object FfiConverterTypePaymentView: FfiConverterRustBuffer<PaymentView> {
     override fun read(buf: ByteBuffer): PaymentView {
         return PaymentView(
@@ -4915,28 +5086,6 @@ public object FfiConverterTypePaymentView: FfiConverterRustBuffer<PaymentView> {
         FfiConverterOptionalLong.write(value.`amountSat`, buf)
         FfiConverterOptionalDouble.write(value.`btcRateThb`, buf)
         FfiConverterOptionalLong.write(value.`expiresAt`, buf)
-    }
-}
-
-
-
-
-public object FfiConverterTypePinSetup: FfiConverterRustBuffer<PinSetup> {
-    override fun read(buf: ByteBuffer): PinSetup {
-        return PinSetup(
-            FfiConverterBoolean.read(buf),
-            FfiConverterBoolean.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: PinSetup): ULong = (
-            FfiConverterBoolean.allocationSize(value.`owner`) +
-            FfiConverterBoolean.allocationSize(value.`cashier`)
-    )
-
-    override fun write(value: PinSetup, buf: ByteBuffer) {
-        FfiConverterBoolean.write(value.`owner`, buf)
-        FfiConverterBoolean.write(value.`cashier`, buf)
     }
 }
 
@@ -5002,6 +5151,37 @@ public object FfiConverterTypeShopSettings: FfiConverterRustBuffer<ShopSettings>
         FfiConverterUInt.write(value.`tableCount`, buf)
         FfiConverterOptionalString.write(value.`promptpayId`, buf)
         FfiConverterOptionalString.write(value.`lightningAddress`, buf)
+    }
+}
+
+
+
+
+public object FfiConverterTypeStaffMember: FfiConverterRustBuffer<StaffMember> {
+    override fun read(buf: ByteBuffer): StaffMember {
+        return StaffMember(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeRole.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: StaffMember): ULong = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterTypeRole.allocationSize(value.`role`) +
+            FfiConverterBoolean.allocationSize(value.`active`) +
+            FfiConverterBoolean.allocationSize(value.`hasPin`)
+    )
+
+    override fun write(value: StaffMember, buf: ByteBuffer) {
+        FfiConverterString.write(value.`id`, buf)
+        FfiConverterString.write(value.`name`, buf)
+        FfiConverterTypeRole.write(value.`role`, buf)
+        FfiConverterBoolean.write(value.`active`, buf)
+        FfiConverterBoolean.write(value.`hasPin`, buf)
     }
 }
 
@@ -5583,35 +5763,6 @@ public object FfiConverterOptionalTypeTotals: FfiConverterRustBuffer<Totals?> {
 
 
 
-public object FfiConverterOptionalTypeRole: FfiConverterRustBuffer<Role?> {
-    override fun read(buf: ByteBuffer): Role? {
-        if (buf.get().toInt() == 0) {
-            return null
-        }
-        return FfiConverterTypeRole.read(buf)
-    }
-
-    override fun allocationSize(value: Role?): ULong {
-        if (value == null) {
-            return 1UL
-        } else {
-            return 1UL + FfiConverterTypeRole.allocationSize(value)
-        }
-    }
-
-    override fun write(value: Role?, buf: ByteBuffer) {
-        if (value == null) {
-            buf.put(0)
-        } else {
-            buf.put(1)
-            FfiConverterTypeRole.write(value, buf)
-        }
-    }
-}
-
-
-
-
 public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>> {
     override fun read(buf: ByteBuffer): List<kotlin.UInt> {
         val len = buf.getInt()
@@ -6055,6 +6206,31 @@ public object FfiConverterSequenceTypePaymentView: FfiConverterRustBuffer<List<P
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypePaymentView.write(it, buf)
+        }
+    }
+}
+
+
+
+
+public object FfiConverterSequenceTypeStaffMember: FfiConverterRustBuffer<List<StaffMember>> {
+    override fun read(buf: ByteBuffer): List<StaffMember> {
+        val len = buf.getInt()
+        return List<StaffMember>(len) {
+            FfiConverterTypeStaffMember.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<StaffMember>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.sumOf { FfiConverterTypeStaffMember.allocationSize(it) }
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<StaffMember>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeStaffMember.write(it, buf)
         }
     }
 }

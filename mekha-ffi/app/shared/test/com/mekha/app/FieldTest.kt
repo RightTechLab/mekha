@@ -96,7 +96,7 @@ class FieldTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveMenu(MenuItem("latte", "ลาเต้เย็น", 7000, "กาแฟ", null, true, 0), emptyList())
 
         setContent { App(secrets, FakeFiles()) }

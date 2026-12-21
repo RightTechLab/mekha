@@ -27,13 +27,14 @@ class ShopTest {
     fun pinsAreSetAndChecked() {
         val secrets = MemorySecrets()
         val shop = open(secrets)
-        assertEquals(PinSetup(owner = false, cashier = false), shop.pinSetup())
-        shop.setPin(Role.OWNER, "123456")
+        assertTrue(shop.needsFirstOwner())
+        assertEquals(listOf("owner" to false, "cashier" to false), shop.staff().map { it.id to it.hasPin })
+        shop.setFirstOwnerPin("123456")
         assertTrue(secrets.map.getValue("pin.owner").startsWith("\$argon2id\$"))
-        assertTrue(shop.unlock(Role.OWNER, "123456"))
-        assertFalse(shop.unlock(Role.OWNER, "654321"))
-        assertFalse(shop.unlock(Role.CASHIER, "123456"), "no cashier PIN yet")
-        assertFailsWith<MekhaException.Invalid> { shop.setPin(Role.CASHIER, "12345") }
+        assertTrue(shop.unlock("owner", "123456"))
+        assertFalse(shop.unlock("owner", "654321"))
+        assertFalse(shop.unlock("cashier", "123456"), "no cashier PIN yet")
+        assertFailsWith<MekhaException.Invalid> { shop.resetStaffPin(OwnerKey("owner", "123456"), "cashier", "12345") }
     }
 
     @Test
@@ -41,9 +42,9 @@ class ShopTest {
         val secrets = MemorySecrets()
         secrets.put("pin.owner", "1f4385995729ddbf3b261e2e0dca0ccedfa622afba41358995ea994a57af0ee2")
         val shop = open(secrets)
-        assertTrue(shop.unlock(Role.OWNER, "123456"))
+        assertTrue(shop.unlock("owner", "123456"))
         assertTrue(secrets.map.getValue("pin.owner").startsWith("\$argon2id\$"))
-        assertTrue(shop.unlock(Role.OWNER, "123456"))
+        assertTrue(shop.unlock("owner", "123456"))
     }
 }
 

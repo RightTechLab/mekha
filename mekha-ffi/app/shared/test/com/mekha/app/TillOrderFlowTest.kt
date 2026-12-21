@@ -42,7 +42,7 @@ class TillOrderFlowTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveMenu(MenuItem("latte", "ลาเต้เย็น", 8500, "กาแฟ", null, true, 0), emptyList())
         shop.saveMenu(MenuItem("americano", "อเมริกาโน่", 6500, "กาแฟ", null, true, 1), emptyList())
         shop.saveMenu(MenuItem("croissant", "ครัวซองต์เนยสด", 6000, "ขนม", null, true, 0), emptyList())

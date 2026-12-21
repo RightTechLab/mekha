@@ -12,6 +12,7 @@ mod lightning;
 mod menu;
 mod old_app;
 mod shop;
+mod staff;
 
 pub use cart::*;
 pub use checkout::*;
@@ -20,6 +21,7 @@ pub use lightning::*;
 pub use menu::*;
 pub use old_app::*;
 pub use shop::*;
+pub use staff::*;
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum MekhaError {
