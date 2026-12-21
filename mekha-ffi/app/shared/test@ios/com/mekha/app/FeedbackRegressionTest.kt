@@ -61,7 +61,7 @@ class FeedbackRegressionTest {
         makeDir(AppDirs.backups)
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         return Triple(dir, secrets, shop)
     }
 
@@ -284,7 +284,7 @@ class FeedbackRegressionTest {
     @Test
     fun phoneNavbarDeclutteredAndCashierHidesOwnerTabs() = runSkikoComposeUiTest(Size(720f, 1520f), Density(2f)) {
         val (_, secrets, shop) = setupShop("navbar-roles")
-        shop.setPin(Role.CASHIER, "654321")
+        shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "654321")
         setContent { App(secrets, FakeFiles()) }
 
         onNodeWithText("เจ้าของร้าน").performClick()
@@ -327,7 +327,7 @@ class FeedbackRegressionTest {
         shop.saveMenu(MenuItem("m1", "Hot Chocolate", 7000, null, null, true, 0), emptyList())
         val orderId = shop.cart(null).orderId
         shop.addMenuToCart(orderId, "m1", emptyList(), 1u, null)
-        val checkout = Checkout(shop, orderId, Role.OWNER)
+        val checkout = Checkout(shop, orderId, "owner")
         val files = FakeFiles()
         val expectedInvoice = "lnbc2100n1p3mekhatestinvoice0123456789abcdef"
         val payment = PaymentView(
@@ -382,7 +382,7 @@ class FeedbackRegressionTest {
             amountSatang = 7000L,
             person = null,
             amountSat = 210L,
-            cashier = Role.OWNER,
+            cashier = "เจ้าของร้าน",
             voidReason = null,
             promptpayPayload = null,
             lightningInvoice = expectedInvoice,

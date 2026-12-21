@@ -39,8 +39,8 @@ class PosFlowTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
-        shop.setPin(Role.CASHIER, "222222")
+        shop.setFirstOwnerPin("123456")
+        shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "222222")
         shop.saveCategory(Category("c1", "กาแฟ", null, 0))
         shop.saveMenu(MenuItem("americano", "อเมริกาโน่", 6000, "กาแฟ", null, true, 0), emptyList())
         val size = OptionGroup("size", "ขนาด", true, false, listOf(OptionChoice("s16", "16 ออนซ์", 0), OptionChoice("s22", "22 ออนซ์", 1500)))

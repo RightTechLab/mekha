@@ -56,8 +56,8 @@ class LayoutAuditTest {
         makeDir(AppDirs.backups)
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
-        shop.setPin(Role.CASHIER, "654321")
+        shop.setFirstOwnerPin("123456")
+        shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "654321")
         shop.setTheme(ThemeMode.LIGHT)
         shop.saveSettings(
             shop.settings().copy(
@@ -224,7 +224,7 @@ class LayoutAuditTest {
         onNodeWithText("ธุรกรรม").performClick()
         waitForIdle()
         auditScreen(profile, "6-transactions", checkNavBar = true)
-        val firstRow = shop.history(Period.Today, emptyList(), false).rows.first()
+        val firstRow = shop.history(Period.Today, emptyList(), null, false).rows.first()
         onNodeWithTag("row-${firstRow.id}").performClick()
         waitForIdle()
         auditScreen(profile, "6b-transaction-detail")

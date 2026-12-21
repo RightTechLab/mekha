@@ -8,7 +8,7 @@ use mekha_core::model::{Menu, TransactionStatus};
 use mekha_core::date::DateRange;
 use mekha_core::money::{Rate, Satang};
 use mekha_core::pricing::{PricingSettings, Vat};
-use mekha_core::store::{SCHEMA_VERSION, Store, StoreError, TransactionFilter};
+use mekha_core::store::{SCHEMA_VERSION, Sales, Store, StoreError, TransactionFilter};
 use rusqlite::Connection;
 use serde::Deserialize;
 
@@ -128,7 +128,7 @@ fn migration_keeps_every_row_and_converts_money() {
 fn dashboard_days_match_the_old_app() {
     let dir = scratch("daily");
     let store = Store::open(migrated_copy(&dir)).unwrap();
-    let ours = store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &[]).unwrap();
+    let ours = store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &Sales::default()).unwrap();
     let legacy = report().daily_revenue;
     assert_eq!(ours.len(), legacy.len());
     let mut exact = 0;
@@ -172,7 +172,7 @@ fn reopening_changes_nothing() {
     let before = std::fs::read(&path).unwrap();
     drop(Store::open(&path).unwrap());
     let store = Store::open(&path).unwrap();
-    assert_eq!(store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &[]).unwrap().len(), report().daily_revenue.len());
+    assert_eq!(store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &Sales::default()).unwrap().len(), report().daily_revenue.len());
     drop(store);
     let conn = Connection::open(&path).unwrap();
     assert_eq!(conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0)).unwrap(), SCHEMA_VERSION);
@@ -183,17 +183,17 @@ fn reopening_changes_nothing() {
 fn backups_round_trip_and_old_backups_restore() {
     let dir = scratch("backup");
     let store = Store::open(migrated_copy(&dir)).unwrap();
-    let want = store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &[]).unwrap();
+    let want = store.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &Sales::default()).unwrap();
 
     let file = dir.join("backup.db");
     store.backup_to(&file).unwrap();
     let mut fresh = Store::open(dir.join("fresh.db")).unwrap();
     fresh.restore_from(&file).unwrap();
-    assert_eq!(fresh.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &[]).unwrap(), want);
+    assert_eq!(fresh.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &Sales::default()).unwrap(), want);
 
     let mut from_old = Store::open(dir.join("from-old.db")).unwrap();
     from_old.restore_from(FIXTURE).unwrap();
-    assert_eq!(from_old.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &[]).unwrap(), want, "an Expo .db backup restores and migrates");
+    assert_eq!(from_old.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &Sales::default()).unwrap(), want, "an Expo .db backup restores and migrates");
 
     let junk = dir.join("junk.db");
     std::fs::write(&junk, b"not a database at all, just bytes that are long enough to be a header?").unwrap();
@@ -201,7 +201,7 @@ fn backups_round_trip_and_old_backups_restore() {
     let empty = dir.join("empty.db");
     drop(Connection::open(&empty).unwrap());
     assert!(matches!(fresh.restore_from(&empty), Err(StoreError::NotABackup(_))));
-    assert_eq!(fresh.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &[]).unwrap(), want, "a refused file leaves the store as it was");
+    assert_eq!(fresh.daily_revenue(DateRange::parse("2026-01-01", "2026-12-31").unwrap(), &Sales::default()).unwrap(), want, "a refused file leaves the store as it was");
 }
 
 #[test]
@@ -215,7 +215,7 @@ fn wiping_leaves_a_store_like_a_new_one() {
     let store = Store::open(&path).unwrap();
     let conn = Connection::open(&path).unwrap();
     let left: Vec<(String, i64)> = conn
-        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'settings'")
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT IN ('settings', 'staff')")
         .unwrap()
         .query_map([], |r| r.get::<_, String>(0))
         .unwrap()
@@ -223,8 +223,9 @@ fn wiping_leaves_a_store_like_a_new_one() {
         .map(|t| (t.clone(), conn.query_row(&format!("SELECT COUNT(*) FROM \"{t}\""), [], |r| r.get(0)).unwrap()))
         .filter(|(_, n)| *n > 0)
         .collect();
-    assert_eq!(left, vec![], "every table but settings is empty");
+    assert_eq!(left, vec![], "every table but settings and staff is empty");
     let fresh = Store::open_in_memory().unwrap();
+    assert_eq!(store.staff().unwrap(), fresh.staff().unwrap(), "only the two first staff are left");
     assert_eq!(store.settings().unwrap(), fresh.settings().unwrap(), "settings are back to the defaults");
     assert_eq!(conn.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0)).unwrap(), SCHEMA_VERSION);
 }
@@ -330,4 +331,54 @@ fn p4_shrinking_an_old_photo_never_overwrites_a_newer_one() {
 
     assert!(store.set_menu_photo_if("latte", Some("data:image/jpeg;base64,NEW"), Some("data:image/jpeg;base64,SHRUNK")).unwrap());
     assert_eq!(store.menus().unwrap()[0].image_path.as_deref(), Some("data:image/jpeg;base64,SHRUNK"));
+}
+
+#[test]
+fn old_bills_name_the_first_two_staff_after_v6_and_v11_files_upgrade() {
+    use mekha_core::model::{Role, StaffId};
+    let dir = scratch("staff");
+    let v6 = migrated_copy(&dir);
+
+    let v11 = dir.join("v11.db");
+    std::fs::copy(&v6, &v11).unwrap();
+    let conn = Connection::open(&v11).unwrap();
+    conn.execute_batch("DROP TABLE staff; PRAGMA user_version = 11;").unwrap();
+    drop(conn);
+
+    for path in [&v6, &v11] {
+        let store = Store::open(path).unwrap();
+        let staff = store.staff().unwrap();
+        let named: Vec<(&str, &str, Role, bool)> = staff.iter().map(|s| (s.id.as_str(), s.name.as_str(), s.role, s.active)).collect();
+        assert_eq!(named, vec![("owner", "เจ้าของร้าน", Role::Owner, true), ("cashier", "แคชเชียร์", Role::Cashier, true)], "{path:?}");
+        let all = store.transactions(&TransactionFilter::default()).unwrap();
+        assert!(all.iter().all(|t| t.cashier.as_ref().is_some_and(|c| store.staff_member(c).unwrap().is_some())), "every old bill names a staff member");
+        let by_cashier = store.transactions(&TransactionFilter { cashier: Some(StaffId::cashier()), ..Default::default() }).unwrap();
+        assert_eq!(by_cashier.len(), 352, "{path:?}");
+    }
+
+    let mut fresh = Store::open(dir.join("fresh.db")).unwrap();
+    fresh.add_staff("น้องมด", Role::Cashier).unwrap();
+    fresh.restore_from(FIXTURE).unwrap();
+    assert_eq!(fresh.staff().unwrap().len(), 2, "a v6 backup brings the two first staff, not this device's");
+}
+
+#[test]
+fn staff_names_are_unique_and_the_last_owner_stays_on() {
+    use mekha_core::model::{Role, StaffId};
+    let mut store = Store::open_in_memory().unwrap();
+    let mod_ = store.add_staff("  น้องมด ", Role::Cashier).unwrap();
+    assert_eq!(store.staff_member(&mod_).unwrap().unwrap().name, "น้องมด", "names are trimmed");
+    assert!(matches!(store.add_staff("น้องมด", Role::Cashier), Err(StoreError::Invalid(_))), "a second น้องมด is refused");
+    assert!(matches!(store.add_staff("   ", Role::Cashier), Err(StoreError::Invalid(_))));
+    assert!(matches!(store.rename_staff(&mod_, "แคชเชียร์"), Err(StoreError::Invalid(_))), "renaming onto someone else's name is refused");
+    store.rename_staff(&mod_, "น้องมด").unwrap();
+
+    assert!(matches!(store.set_staff_active(&StaffId::owner(), false), Err(StoreError::Invalid(_))), "the only owner cannot be turned off");
+    let second = store.add_staff("พี่ขิง", Role::Owner).unwrap();
+    store.set_staff_active(&StaffId::owner(), false).unwrap();
+    assert!(matches!(store.set_staff_active(&second, false), Err(StoreError::Invalid(_))), "now พี่ขิง is the last owner");
+    store.set_staff_active(&StaffId::owner(), true).unwrap();
+    store.set_staff_active(&mod_, false).unwrap();
+    let order: Vec<(String, bool)> = store.staff().unwrap().into_iter().map(|s| (s.name, s.active)).collect();
+    assert_eq!(order, vec![("เจ้าของร้าน".into(), true), ("พี่ขิง".into(), true), ("แคชเชียร์".into(), true), ("น้องมด".into(), false)], "owners first, then by when they were added");
 }

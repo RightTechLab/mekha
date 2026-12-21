@@ -1,5 +1,6 @@
 package com.mekha.app.ui
 
+import com.mekha.ffi.StaffMember
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -60,9 +61,10 @@ import kotlinx.coroutines.delay
 private val periods = listOf("วันนี้" to Period.Today, "เมื่อวาน" to Period.Yesterday, "7 วัน" to Period.LastDays(7u), "30 วัน" to Period.LastDays(30u))
 
 /** The transactions screen. Every figure on it comes from one `history` call, so they agree. */
-class Ledger(private val shop: Shop, private val role: Role) {
+class Ledger(private val shop: Shop, private val me: StaffMember) {
     var period by mutableStateOf<Period>(Period.Today)
     var methods by mutableStateOf(emptySet<String>())
+    var cashier by mutableStateOf<String?>(null)
     var showVoided by mutableStateOf(false)
     var history by mutableStateOf(load())
         private set
@@ -72,7 +74,7 @@ class Ledger(private val shop: Shop, private val role: Role) {
 
     val selected: HistoryRow? get() = history.rows.firstOrNull { it.id == selectedId }
 
-    private fun load(): History = shop.history(period, methods.toList(), showVoided)
+    private fun load(): History = shop.history(period, methods.toList(), cashier, showVoided)
 
     fun refresh() {
         history = load()
@@ -95,15 +97,16 @@ class Ledger(private val shop: Shop, private val role: Role) {
 
     /** Null when done, else what went wrong. */
     fun void(orderId: String, reason: String, ownerPin: String?): String? = try {
-        shop.voidBill(orderId, reason, role, ownerPin)
+        shop.voidBill(orderId, reason, me.id, ownerPin)
         refresh()
         null
     } catch (e: MekhaException) { e.text }
 }
 
 @Composable
-fun TransactionsScreen(shop: Shop, role: Role, onLock: () -> Unit = {}, onOpenBill: (String) -> Unit) {
-    val l = remember { Ledger(shop, role) }
+fun TransactionsScreen(shop: Shop, me: StaffMember, onLock: () -> Unit = {}, onOpenBill: (String) -> Unit) {
+    val l = remember { Ledger(shop, me) }
+    val role = me.role
     val files = LocalFiles.current
     val receipt: (HistoryRow) -> Unit = { r -> files.sharePdf(shop.receiptHtml(r.id), "receipt-" + (r.serial?.toString()?.padStart(4, '0') ?: r.id.take(8)), Paper.Receipt) }
     var voiding by remember { mutableStateOf<HistoryRow?>(null) }
@@ -129,6 +132,8 @@ fun TransactionsScreen(shop: Shop, role: Role, onLock: () -> Unit = {}, onOpenBi
                 Method.entries.map { it.wire }.forEach { m -> DotPill(methodName(m), methodTint(m), m in l.methods, "filter-$m") { l.toggle(m) } }
                 Spacer(Modifier.width(8.dp))
                 DotPill("แสดงที่ยกเลิก", null, l.showVoided, "show-voided") { l.showVoided = !l.showVoided; l.refresh() }
+                Spacer(Modifier.width(8.dp))
+                StaffFilter(shop, l.cashier) { l.cashier = it; l.refresh() }
             }
             Summary(l.history, compact, phone)
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -136,7 +141,7 @@ fun TransactionsScreen(shop: Shop, role: Role, onLock: () -> Unit = {}, onOpenBi
                     if (l.history.rows.isEmpty()) {
                         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                             Empty("ไม่มีรายการ" + periods.first { it.second == l.period }.first.let { " · $it" } + if (l.methods.isEmpty()) "" else " · " + l.methods.joinToString(", ") { methodName(it) })
-                            if (l.methods.isNotEmpty() || l.showVoided) TextAction(MekhaIcons.x, "ล้างตัวกรอง") { l.methods = emptySet(); l.showVoided = false; l.refresh() }
+                            if (l.methods.isNotEmpty() || l.showVoided || l.cashier != null) TextAction(MekhaIcons.x, "ล้างตัวกรอง") { l.methods = emptySet(); l.showVoided = false; l.cashier = null; l.refresh() }
                         }
                     } else LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         items(l.history.rows, key = { it.id }) { r -> Line(r, r.id == l.selectedId, compact, phone) { l.select(r) } }
@@ -321,13 +326,13 @@ internal fun Detail(r: HistoryRow?, audit: List<AuditView>, modifier: Modifier, 
             if (r.items.isNotEmpty()) Text(r.items, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             MoneyRow("วิธีชำระ", methodName(r.method) + (r.amountSat?.let { " · $it sats" } ?: ""))
             r.person?.let { MoneyRow("ส่วนของ", "คนที่ ${it + 1u}") }
-            r.cashier?.let { MoneyRow("รับโดย", if (it == Role.OWNER) "เจ้าของร้าน" else "แคชเชียร์") }
+            r.cashier?.let { MoneyRow("รับโดย", it) }
             r.lightningPreimage?.let { Text("preimage $it", style = MaterialTheme.typography.labelSmall, color = Mekha.colors.inkFaint, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             if (r.status == "voided") Column(Modifier.fillMaxWidth().background(Mekha.colors.voidedSoft, RoundedCornerShape(12.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Label("เหตุผลที่ยกเลิก")
                 Text(r.voidReason ?: "", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                 audit.filter { it.action == "void" }.forEach { a ->
-                    Text("${if (a.by == Role.OWNER) "เจ้าของร้าน" else "แคชเชียร์"} · ${a.at}", Modifier.testTag("voided-by"), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.voided)
+                    Text("${a.by ?: "-"} · ${a.at}", Modifier.testTag("voided-by"), style = MaterialTheme.typography.labelMedium, color = Mekha.colors.voided)
                 }
             }
             val files = LocalFiles.current

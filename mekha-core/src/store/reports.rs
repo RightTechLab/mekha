@@ -6,7 +6,7 @@ use rusqlite::ToSql;
 use super::sales::BANGKOK_DATE;
 use super::{Result, Store, parse_enum};
 use crate::date::{DateRange, Day};
-use crate::model::PaymentMethod;
+use crate::model::{PaymentMethod, StaffId};
 use crate::money::Satang;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,14 +51,33 @@ pub struct HourlyRevenue {
     pub total: Satang,
 }
 
-/// `status = 'completed'` in the range, and of the given methods (all when empty).
-fn completed_in(range: DateRange, methods: &[PaymentMethod]) -> (String, Vec<Box<dyn ToSql>>) {
+/// Which completed payments a report counts, besides its dates.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Sales {
+    /// All methods when empty.
+    pub methods: Vec<PaymentMethod>,
+    /// Everyone's when `None`.
+    pub cashier: Option<StaffId>,
+}
+
+impl Sales {
+    pub fn of(methods: &[PaymentMethod]) -> Self {
+        Sales { methods: methods.to_vec(), cashier: None }
+    }
+}
+
+/// `status = 'completed'` in the range, and of the given methods and cashier.
+fn completed_in(range: DateRange, sales: &Sales) -> (String, Vec<Box<dyn ToSql>>) {
     let mut sql = format!("status = 'completed' AND {BANGKOK_DATE} BETWEEN ?1 AND ?2");
     let mut args: Vec<Box<dyn ToSql>> = vec![Box::new(range.from.to_string()), Box::new(range.to.to_string())];
-    if !methods.is_empty() {
-        let marks: Vec<String> = (0..methods.len()).map(|i| format!("?{}", i + 3)).collect();
+    if !sales.methods.is_empty() {
+        let marks: Vec<String> = (0..sales.methods.len()).map(|i| format!("?{}", i + 3)).collect();
         sql += &format!(" AND payment_method IN ({})", marks.join(", "));
-        args.extend(methods.iter().map(|m| Box::new(m.as_str()) as Box<dyn ToSql>));
+        args.extend(sales.methods.iter().map(|m| Box::new(m.as_str()) as Box<dyn ToSql>));
+    }
+    if let Some(c) = &sales.cashier {
+        sql += &format!(" AND cashier_id = ?{}", args.len() + 1);
+        args.push(Box::new(c.0.clone()));
     }
     (sql, args)
 }
@@ -68,8 +87,8 @@ fn refs(args: &[Box<dyn ToSql>]) -> Vec<&dyn ToSql> {
 }
 
 impl Store {
-    pub fn sales_summary(&self, range: DateRange, methods: &[PaymentMethod]) -> Result<Summary> {
-        let (cond, args) = completed_in(range, methods);
+    pub fn sales_summary(&self, range: DateRange, sales: &Sales) -> Result<Summary> {
+        let (cond, args) = completed_in(range, sales);
         Ok(self.conn.query_row(
             &format!("SELECT COALESCE(SUM(amount_satang), 0), COUNT(*), COUNT(DISTINCT COALESCE(order_id, id)) FROM transactions WHERE {cond}"),
             refs(&args).as_slice(),
@@ -77,8 +96,9 @@ impl Store {
         )?)
     }
 
-    pub fn method_breakdown(&self, range: DateRange) -> Result<Vec<MethodTotal>> {
-        let (cond, args) = completed_in(range, &[]);
+    /// Every method, whatever `sales.methods` holds.
+    pub fn method_breakdown(&self, range: DateRange, sales: &Sales) -> Result<Vec<MethodTotal>> {
+        let (cond, args) = completed_in(range, &Sales { methods: vec![], cashier: sales.cashier.clone() });
         let mut st = self.conn.prepare(&format!(
             "SELECT payment_method, SUM(amount_satang), COUNT(*) FROM transactions WHERE {cond}
              GROUP BY payment_method ORDER BY payment_method"
@@ -94,8 +114,8 @@ impl Store {
     }
 
     /// Days with sales only. A caller drawing bars fills the quiet days.
-    pub fn daily_revenue(&self, range: DateRange, methods: &[PaymentMethod]) -> Result<Vec<DailyRevenue>> {
-        let (cond, args) = completed_in(range, methods);
+    pub fn daily_revenue(&self, range: DateRange, sales: &Sales) -> Result<Vec<DailyRevenue>> {
+        let (cond, args) = completed_in(range, sales);
         let mut st = self.conn.prepare(&format!(
             "SELECT {BANGKOK_DATE}, SUM(amount_satang), COUNT(*) FROM transactions WHERE {cond}
              GROUP BY {BANGKOK_DATE} ORDER BY {BANGKOK_DATE}"
@@ -106,8 +126,8 @@ impl Store {
     }
 
     /// Hours of one Bangkok day that had sales.
-    pub fn hourly_revenue(&self, day: Day, methods: &[PaymentMethod]) -> Result<Vec<HourlyRevenue>> {
-        let (cond, args) = completed_in(DateRange { from: day, to: day }, methods);
+    pub fn hourly_revenue(&self, day: Day, sales: &Sales) -> Result<Vec<HourlyRevenue>> {
+        let (cond, args) = completed_in(DateRange { from: day, to: day }, sales);
         let mut st = self.conn.prepare(&format!(
             "SELECT CAST(strftime('%H', created_at, '+7 hours') AS INTEGER) AS h, SUM(amount_satang) FROM transactions
              WHERE {cond} GROUP BY h ORDER BY h"
@@ -121,8 +141,8 @@ impl Store {
     /// counts in proportion to its payments that fall in the range and methods: a bill paid half
     /// in cash and half by PromptPay gives each method half its units and half its money. So the
     /// best sellers' revenue adds up to `sales_summary` for the same filter.
-    pub fn top_items(&self, range: DateRange, methods: &[PaymentMethod], limit: u32) -> Result<Vec<TopItem>> {
-        let (cond, args) = completed_in(range, methods);
+    pub fn top_items(&self, range: DateRange, sales: &Sales, limit: u32) -> Result<Vec<TopItem>> {
+        let (cond, args) = completed_in(range, sales);
         let mut st = self.conn.prepare(&format!(
             "WITH counted AS (
                  SELECT order_id, SUM(amount_satang) AS got FROM transactions

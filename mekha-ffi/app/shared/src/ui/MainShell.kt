@@ -1,5 +1,6 @@
 package com.mekha.app.ui
 
+import com.mekha.ffi.StaffMember
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -72,8 +73,8 @@ val SafeArea: WindowInsets
 
 /** Tablet: nav rail on the left (the bottom edge belongs to each screen's pay button). Phone: bottom bar. */
 @Composable
-fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, content: @Composable (Tab) -> Unit) {
-    val tabs = Tab.entries.filter { it.allowedFor(role) }
+fun MainShell(staff: StaffMember, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, content: @Composable (Tab) -> Unit) {
+    val tabs = Tab.entries.filter { it.allowedFor(staff.role) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Mekha.colors.groundBrush)) {
         if (maxWidth >= PhoneWidth) {
             Row(Modifier.fillMaxSize()) {
@@ -87,6 +88,7 @@ fun MainShell(role: Role, tab: Tab, onTab: (Tab) -> Unit, onLock: () -> Unit, co
                     Spacer(Modifier.height(16.dp))
                     tabs.forEach { NavItem(it, it == tab) { onTab(it) } }
                     Spacer(Modifier.weight(1f))
+                    FitText(staff.name, Modifier.width(88.dp).testTag("signed-in"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, minFontSize = 10.sp, textAlign = TextAlign.Center)
                     Column(
                         Modifier.width(88.dp).heightIn(min = 72.dp).clickable(onClick = onLock).padding(vertical = 4.dp).testTag("lock-app"),
                         horizontalAlignment = Alignment.CenterHorizontally,

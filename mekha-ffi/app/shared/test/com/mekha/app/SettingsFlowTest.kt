@@ -5,6 +5,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -54,11 +55,17 @@ class SettingsFlowTest {
         onNodeWithTag("tables-on").performClick()
         onNodeWithContentDescription("ลดโต๊ะ").performClick()
         saved()
-        onNodeWithText("ตั้ง PIN").performClick()
+        onNodeWithTag("manage-staff").performScrollTo().performClick()
+        onNodeWithTag("staff-owner-pin").performTextInput("123456")
+        onNodeWithTag("staff-owner-go").performClick()
+        waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag("reset-pin-แคชเชียร์").assertExists() }.isSuccess }
+        onNodeWithText("แคชเชียร์ · ยังไม่มี PIN").assertExists()
+        onNodeWithTag("reset-pin-แคชเชียร์").performClick()
         onNodeWithTag("pin-first").performTextInput("222222")
         onNodeWithTag("pin-second").performTextInput("222222")
         onNodeWithText("บันทึก PIN").performClick()
-        onNodeWithText("ตั้งแล้ว · ใช้เปิดหน้าขาย").assertExists()
+        waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithText("แคชเชียร์ · ใช้งานอยู่").assertExists() }.isSuccess }
+        onNodeWithTag("staff-close").performClick()
         saveScreenshot(onRoot().captureToImage(), "p7-settings.png")
 
         val shop = Shop.open("$dir/mekha.db", secrets)
@@ -70,7 +77,7 @@ class SettingsFlowTest {
         assertEquals(false, s.vatIncluded)
         assertEquals(true, s.tablesEnabled)
         assertEquals(5u, s.tableCount)
-        assertTrue(shop.unlock(com.mekha.ffi.Role.CASHIER, "222222"))
+        assertTrue(shop.unlock("cashier", "222222"))
     }
 
     @Test

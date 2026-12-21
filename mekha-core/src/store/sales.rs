@@ -3,7 +3,7 @@
 use rusqlite::{OptionalExtension, ToSql};
 
 use super::{Result, Store, StoreError, parse_enum};
-use crate::model::{Order, OrderItem, OrderStatus, PaymentMethod, Role, Transaction, TransactionStatus};
+use crate::model::{Order, OrderItem, OrderStatus, PaymentMethod, StaffId, Transaction, TransactionStatus};
 use crate::date::DateRange;
 use crate::money::Satang;
 
@@ -20,6 +20,7 @@ pub struct TransactionFilter {
     pub range: Option<DateRange>,
     pub method: Option<PaymentMethod>,
     pub status: Option<TransactionStatus>,
+    pub cashier: Option<StaffId>,
     pub limit: Option<u32>,
 }
 
@@ -40,6 +41,10 @@ impl Store {
         if let Some(s) = f.status {
             sql += " AND status = ?";
             args.push(Box::new(s.as_str()));
+        }
+        if let Some(c) = &f.cashier {
+            sql += " AND cashier_id = ?";
+            args.push(Box::new(c.0.clone()));
         }
         sql += " ORDER BY created_at DESC, rowid DESC";
         if let Some(l) = f.limit {
@@ -182,7 +187,7 @@ impl RawTxn {
             lightning_verify_url: self.lightning_verify_url,
             lightning_preimage: self.lightning_preimage,
             promptpay_ref: self.promptpay_ref,
-            cashier: self.cashier.map(|c| parse_enum("transactions", "cashier_id", c, Role::parse)).transpose()?,
+            cashier: self.cashier.map(StaffId),
             void_reason: self.void_reason,
             created_at: self.created_at,
         })

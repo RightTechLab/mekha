@@ -91,13 +91,14 @@ private fun axis(satang: Long): String {
 fun DashboardScreen(shop: Shop) {
     var period by remember { mutableStateOf<Period>(Period.Today) }
     var methods by remember { mutableStateOf(emptySet<String>()) }
-    val d = remember(period, methods) { shop.dashboard(period, methods.toList()) }
+    var cashier by remember { mutableStateOf<String?>(null) }
+    val d = remember(period, methods, cashier) { shop.dashboard(period, methods.toList(), cashier) }
     val files = LocalFiles.current
     val title: @Composable (Boolean) -> Unit = { phone ->
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("ภาพรวม", Modifier.weight(1f), style = if (phone) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
             OutlineButton(MekhaIcons.download, "Export CSV", Modifier.testTag("export-csv")) {
-                files.share(exportFile("mekha-${d.from}-${d.to}.csv", shop.transactionsCsv(period, methods.toList())))
+                files.share(exportFile("mekha-${d.from}-${d.to}.csv", shop.transactionsCsv(period, methods.toList(), cashier)))
             }
         }
     }
@@ -117,6 +118,8 @@ fun DashboardScreen(shop: Shop) {
                 Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(32.dp).background(MaterialTheme.colorScheme.outlineVariant))
                 Pill("ทุกวิธี", methods.isEmpty()) { toggle(null) }
                 Method.entries.map { it.wire }.forEach { m -> DotPill(methodName(m), methodTint(m), m in methods, "filter-$m") { toggle(m) } }
+                Box(Modifier.padding(horizontal = 8.dp).width(1.dp).height(32.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                StaffFilter(shop, cashier) { cashier = it }
             }
         }
         if (phone) {

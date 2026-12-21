@@ -35,7 +35,7 @@ class LightningLiveTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveSettings(shop.settings().copy(vatBp = 0u, lightningAddress = address))
         shop.saveMenu(MenuItem("water", "น้ำเปล่า", 100, null, null, true, 0), emptyList())
 

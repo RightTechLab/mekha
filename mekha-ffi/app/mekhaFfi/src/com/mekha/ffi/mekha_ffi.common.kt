@@ -165,6 +165,9 @@ public interface ShopInterface {
     @Throws(MekhaException::class)
     public fun `addMenuToCart`(`orderId`: kotlin.String, `menuId`: kotlin.String, `optionIds`: List<kotlin.String>, `quantity`: kotlin.UInt, `note`: kotlin.String?): CartView
     
+    @Throws(MekhaException::class)
+    public fun `addStaff`(`owner`: OwnerKey, `name`: kotlin.String, `role`: Role, `pin`: kotlin.String): StaffMember
+    
     /**
      * Takes over the old app's data, once, on a shop that has no owner PIN yet. Returns `None` when
      * there was nothing to do. If it stops part way, the next launch runs it again from the start.
@@ -217,16 +220,22 @@ public interface ShopInterface {
     public fun `categories`(): List<Category>
     
     /**
+     * Anyone can change their own PIN by giving the current one.
+     */
+    @Throws(MekhaException::class)
+    public fun `changeOwnPin`(`staffId`: kotlin.String, `current`: kotlin.String, `newPin`: kotlin.String)
+    
+    /**
      * The cashier saw the money arrive. Confirming twice changes nothing.
      */
     @Throws(MekhaException::class)
     public fun `confirmPayment`(`paymentId`: kotlin.String): BillView
     
     /**
-     * `methods` empty means every method.
+     * `methods` empty means every method, and `cashier` none means everyone's sales.
      */
     @Throws(MekhaException::class)
-    public fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>): Dashboard
+    public fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?): Dashboard
     
     @Throws(MekhaException::class)
     public fun `deleteCategory`(`categoryId`: kotlin.String)
@@ -235,11 +244,11 @@ public interface ShopInterface {
     public fun `exportMenuJson`(`withTables`: kotlin.Boolean, `exportedAt`: kotlin.String): kotlin.String
     
     /**
-     * Payments of a period, newest first. `methods` empty means every method. Voided and cancelled
-     * payments are left out unless `include_voided`.
+     * Payments of a period, newest first. `methods` empty means every method, and `cashier` none
+     * means everyone's. Voided and cancelled payments are left out unless `include_voided`.
      */
     @Throws(MekhaException::class)
-    public fun `history`(`period`: Period, `methods`: List<kotlin.String>, `includeVoided`: kotlin.Boolean): History
+    public fun `history`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?, `includeVoided`: kotlin.Boolean): History
     
     @Throws(MekhaException::class)
     public fun `importMenuJson`(`json`: kotlin.String): ImportReport
@@ -272,6 +281,12 @@ public interface ShopInterface {
     public fun `menusOnSale`(): List<MenuItem>
     
     /**
+     * No active owner has a PIN, so nobody could open settings: the app asks for one first.
+     */
+    @Throws(MekhaException::class)
+    public fun `needsFirstOwner`(): kotlin.Boolean
+    
+    /**
      * Bills started at the till and not yet paid in full, oldest first.
      */
     @Throws(MekhaException::class)
@@ -283,22 +298,20 @@ public interface ShopInterface {
      * main thread.
      */
     @Throws(MekhaException::class)
-    public fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
+    public fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView
     
     /**
      * A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
      * the customer's slip.
      */
     @Throws(MekhaException::class)
-    public fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
+    public fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView
     
     /**
      * Cash in hand: recorded as received at once.
      */
     @Throws(MekhaException::class)
-    public fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
-    
-    public fun `pinSetup`(): PinSetup
+    public fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView
     
     /**
      * The receipt of one payment, with the whole bill, as an HTML page.
@@ -306,14 +319,17 @@ public interface ShopInterface {
     @Throws(MekhaException::class)
     public fun `receiptHtml`(`paymentId`: kotlin.String): kotlin.String
     
-    /**
-     * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
-     */
     @Throws(MekhaException::class)
-    public fun `removePin`(`role`: Role)
+    public fun `renameStaff`(`owner`: OwnerKey, `staffId`: kotlin.String, `name`: kotlin.String)
     
     @Throws(MekhaException::class)
     public fun `reorderCategories`(`ids`: List<kotlin.String>)
+    
+    /**
+     * For someone who forgot their PIN, or who has none yet.
+     */
+    @Throws(MekhaException::class)
+    public fun `resetStaffPin`(`owner`: OwnerKey, `staffId`: kotlin.String, `pin`: kotlin.String)
     
     /**
      * Replaces the shop with the backup at `path`, after backing up what is here now into
@@ -354,25 +370,37 @@ public interface ShopInterface {
     public fun `setCartQuantity`(`orderId`: kotlin.String, `lineId`: kotlin.String, `quantity`: kotlin.UInt): CartView
     
     /**
+     * Gives the first active owner a PIN. Refused once any active owner has one.
+     */
+    @Throws(MekhaException::class)
+    public fun `setFirstOwnerPin`(`pin`: kotlin.String): StaffMember
+    
+    /**
      * Replaces the photo only if the stored value still equals `expected`.
      */
     @Throws(MekhaException::class)
     public fun `setMenuPhotoIf`(`menuId`: kotlin.String, `expected`: kotlin.String?, `photo`: kotlin.String?): kotlin.Boolean
     
-    /**
-     * Sets a role's PIN. Exactly six digits.
-     */
-    @Throws(MekhaException::class)
-    public fun `setPin`(`role`: Role, `pin`: kotlin.String)
-    
     @Throws(MekhaException::class)
     public fun `setSplit`(`orderId`: kotlin.String, `split`: Plan): BillView
+    
+    /**
+     * Turning someone off keeps their PIN, so turning them back on needs no new one.
+     */
+    @Throws(MekhaException::class)
+    public fun `setStaffActive`(`owner`: OwnerKey, `staffId`: kotlin.String, `active`: kotlin.Boolean)
     
     @Throws(MekhaException::class)
     public fun `setTheme`(`theme`: ThemeMode)
     
     @Throws(MekhaException::class)
     public fun `settings`(): ShopSettings
+    
+    /**
+     * Everyone, active or not, owners first. The lock screen shows those active with a PIN.
+     */
+    @Throws(MekhaException::class)
+    public fun `staff`(): List<StaffMember>
     
     /**
      * Freezes the cart's prices with today's settings and opens it for payment.
@@ -387,22 +415,23 @@ public interface ShopInterface {
     public fun `theme`(): ThemeMode
     
     /**
-     * Every payment of the period, of the given methods (all when empty), as CSV for Excel.
+     * Every payment of the period, of the given methods (all when empty) and cashier (everyone's
+     * when none), as CSV for Excel.
      */
     @Throws(MekhaException::class)
-    public fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>): kotlin.String
+    public fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?): kotlin.String
     
     /**
-     * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
-     * Argon2 on its first use.
+     * True when `pin` is this active person's PIN. A PIN carried over from the old app is upgraded
+     * to Argon2 on its first use.
      */
-    public fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean
+    public fun `unlock`(`staffId`: kotlin.String, `pin`: kotlin.String): kotlin.Boolean
     
     /**
-     * Voids a whole bill. A cashier needs the owner's PIN; the owner does not.
+     * Voids a whole bill as `by`. A cashier needs an owner's PIN; an owner does not.
      */
     @Throws(MekhaException::class)
-    public fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `role`: Role, `ownerPin`: kotlin.String?)
+    public fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `by`: kotlin.String, `ownerPin`: kotlin.String?)
     
     /**
      * Waits up to `wait_ms` for the payment, then reports. A payment seen by the watch is recorded
@@ -413,11 +442,11 @@ public interface ShopInterface {
     public fun `watchLightning`(`paymentId`: kotlin.String, `waitMs`: kotlin.UInt): LightningStatus
     
     /**
-     * Deletes menus, bills, tables, settings and both PINs, after the owner's PIN and a backup
-     * into `backup_dir`. The app then starts over at creating the owner PIN.
+     * Deletes menus, bills, tables, settings, staff and every PIN, after an owner's PIN and a
+     * backup into `backup_dir`. The app then starts over at creating the owner PIN.
      */
     @Throws(MekhaException::class)
-    public fun `wipeAll`(`ownerPin`: kotlin.String, `backupDir`: kotlin.String)
+    public fun `wipeAll`(`owner`: OwnerKey, `backupDir`: kotlin.String)
     
     public companion object
 }
@@ -446,6 +475,9 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `addMenuToCart`(`orderId`: kotlin.String, `menuId`: kotlin.String, `optionIds`: List<kotlin.String>, `quantity`: kotlin.UInt, `note`: kotlin.String?): CartView
+    
+    @Throws(MekhaException::class)
+    public override fun `addStaff`(`owner`: OwnerKey, `name`: kotlin.String, `role`: Role, `pin`: kotlin.String): StaffMember
     
     /**
      * Takes over the old app's data, once, on a shop that has no owner PIN yet. Returns `None` when
@@ -499,16 +531,22 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `categories`(): List<Category>
     
     /**
+     * Anyone can change their own PIN by giving the current one.
+     */
+    @Throws(MekhaException::class)
+    public override fun `changeOwnPin`(`staffId`: kotlin.String, `current`: kotlin.String, `newPin`: kotlin.String)
+    
+    /**
      * The cashier saw the money arrive. Confirming twice changes nothing.
      */
     @Throws(MekhaException::class)
     public override fun `confirmPayment`(`paymentId`: kotlin.String): BillView
     
     /**
-     * `methods` empty means every method.
+     * `methods` empty means every method, and `cashier` none means everyone's sales.
      */
     @Throws(MekhaException::class)
-    public override fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>): Dashboard
+    public override fun `dashboard`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?): Dashboard
     
     @Throws(MekhaException::class)
     public override fun `deleteCategory`(`categoryId`: kotlin.String)
@@ -517,11 +555,11 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `exportMenuJson`(`withTables`: kotlin.Boolean, `exportedAt`: kotlin.String): kotlin.String
     
     /**
-     * Payments of a period, newest first. `methods` empty means every method. Voided and cancelled
-     * payments are left out unless `include_voided`.
+     * Payments of a period, newest first. `methods` empty means every method, and `cashier` none
+     * means everyone's. Voided and cancelled payments are left out unless `include_voided`.
      */
     @Throws(MekhaException::class)
-    public override fun `history`(`period`: Period, `methods`: List<kotlin.String>, `includeVoided`: kotlin.Boolean): History
+    public override fun `history`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?, `includeVoided`: kotlin.Boolean): History
     
     @Throws(MekhaException::class)
     public override fun `importMenuJson`(`json`: kotlin.String): ImportReport
@@ -554,6 +592,12 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `menusOnSale`(): List<MenuItem>
     
     /**
+     * No active owner has a PIN, so nobody could open settings: the app asks for one first.
+     */
+    @Throws(MekhaException::class)
+    public override fun `needsFirstOwner`(): kotlin.Boolean
+    
+    /**
      * Bills started at the till and not yet paid in full, oldest first.
      */
     @Throws(MekhaException::class)
@@ -565,22 +609,20 @@ public expect open class Shop: Disposable, ShopInterface {
      * main thread.
      */
     @Throws(MekhaException::class)
-    public override fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
+    public override fun `openLightning`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView
     
     /**
      * A pending PromptPay payment with its QR payload, for the cashier to confirm after reading
      * the customer's slip.
      */
     @Throws(MekhaException::class)
-    public override fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
+    public override fun `openPromptpay`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView
     
     /**
      * Cash in hand: recorded as received at once.
      */
     @Throws(MekhaException::class)
-    public override fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: Role): BillView
-    
-    public override fun `pinSetup`(): PinSetup
+    public override fun `payCash`(`orderId`: kotlin.String, `target`: Target, `cashier`: kotlin.String): BillView
     
     /**
      * The receipt of one payment, with the whole bill, as an HTML page.
@@ -588,14 +630,17 @@ public expect open class Shop: Disposable, ShopInterface {
     @Throws(MekhaException::class)
     public override fun `receiptHtml`(`paymentId`: kotlin.String): kotlin.String
     
-    /**
-     * Removes a role's PIN. The owner's PIN cannot be removed, only changed.
-     */
     @Throws(MekhaException::class)
-    public override fun `removePin`(`role`: Role)
+    public override fun `renameStaff`(`owner`: OwnerKey, `staffId`: kotlin.String, `name`: kotlin.String)
     
     @Throws(MekhaException::class)
     public override fun `reorderCategories`(`ids`: List<kotlin.String>)
+    
+    /**
+     * For someone who forgot their PIN, or who has none yet.
+     */
+    @Throws(MekhaException::class)
+    public override fun `resetStaffPin`(`owner`: OwnerKey, `staffId`: kotlin.String, `pin`: kotlin.String)
     
     /**
      * Replaces the shop with the backup at `path`, after backing up what is here now into
@@ -636,25 +681,37 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `setCartQuantity`(`orderId`: kotlin.String, `lineId`: kotlin.String, `quantity`: kotlin.UInt): CartView
     
     /**
+     * Gives the first active owner a PIN. Refused once any active owner has one.
+     */
+    @Throws(MekhaException::class)
+    public override fun `setFirstOwnerPin`(`pin`: kotlin.String): StaffMember
+    
+    /**
      * Replaces the photo only if the stored value still equals `expected`.
      */
     @Throws(MekhaException::class)
     public override fun `setMenuPhotoIf`(`menuId`: kotlin.String, `expected`: kotlin.String?, `photo`: kotlin.String?): kotlin.Boolean
     
-    /**
-     * Sets a role's PIN. Exactly six digits.
-     */
-    @Throws(MekhaException::class)
-    public override fun `setPin`(`role`: Role, `pin`: kotlin.String)
-    
     @Throws(MekhaException::class)
     public override fun `setSplit`(`orderId`: kotlin.String, `split`: Plan): BillView
+    
+    /**
+     * Turning someone off keeps their PIN, so turning them back on needs no new one.
+     */
+    @Throws(MekhaException::class)
+    public override fun `setStaffActive`(`owner`: OwnerKey, `staffId`: kotlin.String, `active`: kotlin.Boolean)
     
     @Throws(MekhaException::class)
     public override fun `setTheme`(`theme`: ThemeMode)
     
     @Throws(MekhaException::class)
     public override fun `settings`(): ShopSettings
+    
+    /**
+     * Everyone, active or not, owners first. The lock screen shows those active with a PIN.
+     */
+    @Throws(MekhaException::class)
+    public override fun `staff`(): List<StaffMember>
     
     /**
      * Freezes the cart's prices with today's settings and opens it for payment.
@@ -669,22 +726,23 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `theme`(): ThemeMode
     
     /**
-     * Every payment of the period, of the given methods (all when empty), as CSV for Excel.
+     * Every payment of the period, of the given methods (all when empty) and cashier (everyone's
+     * when none), as CSV for Excel.
      */
     @Throws(MekhaException::class)
-    public override fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>): kotlin.String
+    public override fun `transactionsCsv`(`period`: Period, `methods`: List<kotlin.String>, `cashier`: kotlin.String?): kotlin.String
     
     /**
-     * True when `pin` is the role's PIN. A PIN carried over from the old app is upgraded to
-     * Argon2 on its first use.
+     * True when `pin` is this active person's PIN. A PIN carried over from the old app is upgraded
+     * to Argon2 on its first use.
      */
-    public override fun `unlock`(`role`: Role, `pin`: kotlin.String): kotlin.Boolean
+    public override fun `unlock`(`staffId`: kotlin.String, `pin`: kotlin.String): kotlin.Boolean
     
     /**
-     * Voids a whole bill. A cashier needs the owner's PIN; the owner does not.
+     * Voids a whole bill as `by`. A cashier needs an owner's PIN; an owner does not.
      */
     @Throws(MekhaException::class)
-    public override fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `role`: Role, `ownerPin`: kotlin.String?)
+    public override fun `voidBill`(`orderId`: kotlin.String, `reason`: kotlin.String, `by`: kotlin.String, `ownerPin`: kotlin.String?)
     
     /**
      * Waits up to `wait_ms` for the payment, then reports. A payment seen by the watch is recorded
@@ -695,11 +753,11 @@ public expect open class Shop: Disposable, ShopInterface {
     public override fun `watchLightning`(`paymentId`: kotlin.String, `waitMs`: kotlin.UInt): LightningStatus
     
     /**
-     * Deletes menus, bills, tables, settings and both PINs, after the owner's PIN and a backup
-     * into `backup_dir`. The app then starts over at creating the owner PIN.
+     * Deletes menus, bills, tables, settings, staff and every PIN, after an owner's PIN and a
+     * backup into `backup_dir`. The app then starts over at creating the owner PIN.
      */
     @Throws(MekhaException::class)
-    public override fun `wipeAll`(`ownerPin`: kotlin.String, `backupDir`: kotlin.String)
+    public override fun `wipeAll`(`owner`: OwnerKey, `backupDir`: kotlin.String)
     
 
     public companion object {
@@ -736,7 +794,10 @@ public data class Adopted (
 
 public data class AuditView (
     var `action`: kotlin.String, 
-    var `by`: Role?, 
+    /**
+     * The name of who did it.
+     */
+    var `by`: kotlin.String?, 
     var `reason`: kotlin.String?, 
     /**
      * Bangkok `YYYY-MM-DD HH:MM`.
@@ -983,7 +1044,10 @@ public data class HistoryRow (
      */
     var `person`: kotlin.UInt?, 
     var `amountSat`: kotlin.Long?, 
-    var `cashier`: Role?, 
+    /**
+     * The name of who took the payment.
+     */
+    var `cashier`: kotlin.String?, 
     var `voidReason`: kotlin.String?, 
     var `promptpayPayload`: kotlin.String?, 
     var `lightningInvoice`: kotlin.String?, 
@@ -1099,6 +1163,19 @@ public data class OptionGroup (
 
 
 
+/**
+ * An owner proving who they are before a change to staff.
+ */
+
+public data class OwnerKey (
+    var `staffId`: kotlin.String, 
+    var `pin`: kotlin.String
+) {
+    public companion object
+}
+
+
+
 
 public data class PaymentView (
     var `id`: kotlin.String, 
@@ -1122,19 +1199,6 @@ public data class PaymentView (
      * Unix seconds.
      */
     var `expiresAt`: kotlin.Long?
-) {
-    public companion object
-}
-
-
-
-/**
- * Which PINs exist. With no owner PIN the app asks for one before anything else.
- */
-
-public data class PinSetup (
-    var `owner`: kotlin.Boolean, 
-    var `cashier`: kotlin.Boolean
 ) {
     public companion object
 }
@@ -1171,6 +1235,26 @@ public data class ShopSettings (
     var `tableCount`: kotlin.UInt, 
     var `promptpayId`: kotlin.String?, 
     var `lightningAddress`: kotlin.String?
+) {
+    public companion object
+}
+
+
+
+
+public data class StaffMember (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `role`: Role, 
+    /**
+     * Off: cannot unlock the till. Old bills still show the name.
+     */
+    var `active`: kotlin.Boolean, 
+    /**
+     * False for the first cashier until someone gives them a PIN, and for staff restored from
+     * another device, whose PINs stayed there.
+     */
+    var `hasPin`: kotlin.Boolean
 ) {
     public companion object
 }

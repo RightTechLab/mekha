@@ -34,6 +34,34 @@ text_enum!(OrderStatus { Draft = "draft", Open = "open", Held = "held", Paid = "
 text_enum!(TableStatus { Available = "available", Occupied = "occupied", Reserved = "reserved" });
 text_enum!(Role { Owner = "owner", Cashier = "cashier" });
 
+/// A person at the till. The old app knew only two people, by role, so their ids are `owner` and
+/// `cashier`, and the role names it wrote into old bills already point at them.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct StaffId(pub String);
+
+impl StaffId {
+    pub fn owner() -> Self {
+        StaffId("owner".into())
+    }
+
+    pub fn cashier() -> Self {
+        StaffId("cashier".into())
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Staff {
+    pub id: StaffId,
+    pub name: String,
+    pub role: Role,
+    /// Off: cannot unlock the till. Never deleted, because old bills still name them.
+    pub active: bool,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Menu {
     pub id: String,
@@ -139,8 +167,8 @@ pub struct Transaction {
     pub lightning_verify_url: Option<String>,
     pub lightning_preimage: Option<String>,
     pub promptpay_ref: Option<String>,
-    /// Who took the payment. The old app wrote the role here, not a person.
-    pub cashier: Option<Role>,
+    /// Who took the payment.
+    pub cashier: Option<StaffId>,
     pub void_reason: Option<String>,
     pub created_at: String,
 }

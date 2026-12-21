@@ -8,7 +8,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use super::{Result, Store, StoreError, parse_enum};
 use crate::checkout::{Bill, PayTarget, Rejection, Reservation, ReservationState, SplitPlan};
-use crate::model::{OrderStatus, Role, SelectedOption, TransactionStatus};
+use crate::model::{OrderStatus, SelectedOption, StaffId, TransactionStatus};
 use crate::money::{Rate, Satang, div_round_half_up};
 use crate::pricing::{CartLine, Discount, PricingSettings, Quote, Vat, quote};
 
@@ -42,7 +42,7 @@ pub enum PaymentDetails {
 #[derive(Clone, Debug, PartialEq)]
 pub struct AuditEntry {
     pub action: String,
-    pub by: Option<Role>,
+    pub by: Option<StaffId>,
     pub reason: Option<String>,
     /// UTC, as SQLite writes it.
     pub created_at: String,
@@ -346,7 +346,7 @@ impl Store {
 
     /// Takes a payment for `target`. Its amount comes from the bill, never from the caller.
     /// Returns the payment's id.
-    pub fn pay(&mut self, order_id: &str, target: &PayTarget, details: &PaymentDetails, cashier: Option<Role>) -> Result<String> {
+    pub fn pay(&mut self, order_id: &str, target: &PayTarget, details: &PaymentDetails, cashier: Option<&StaffId>) -> Result<String> {
         self.pay_expecting(order_id, target, None, details, cashier)
     }
 
@@ -358,7 +358,7 @@ impl Store {
         target: &PayTarget,
         expected: Option<Satang>,
         details: &PaymentDetails,
-        cashier: Option<Role>,
+        cashier: Option<&StaffId>,
     ) -> Result<String> {
         let tx = self.conn.transaction()?;
         let head = require(&tx, order_id, OrderStatus::Open, Rejection::NotOpen)?;
@@ -399,7 +399,7 @@ impl Store {
                 share(quote.vat).0,
                 head.vat_included,
                 status.as_str(),
-                cashier.map(Role::as_str),
+                cashier.map(StaffId::as_str),
                 person,
                 units
             ],
@@ -449,7 +449,7 @@ impl Store {
     /// Takes a bill out of the sales after money changed hands. Completed payments become voided and
     /// pending ones cancelled, so a slip shown later cannot revive it. The rows stay for the history;
     /// the reason and who did it go to the audit log.
-    pub fn void_bill(&mut self, order_id: &str, reason: &str, by: Role) -> Result<()> {
+    pub fn void_bill(&mut self, order_id: &str, reason: &str, by: &StaffId) -> Result<()> {
         let reason = reason.trim();
         if reason.is_empty() {
             return Err(Rejection::ReasonRequired.into());
@@ -482,7 +482,7 @@ impl Store {
         let rows = st.query_map([entity_id], |r| {
             Ok(AuditEntry {
                 action: r.get(0)?,
-                by: r.get::<_, Option<String>>(1)?.as_deref().and_then(Role::parse),
+                by: r.get::<_, Option<String>>(1)?.map(StaffId),
                 reason: r.get(2)?,
                 created_at: r.get(3)?,
             })

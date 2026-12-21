@@ -42,7 +42,7 @@ class PhoneTourTest {
         AppDirs.data = dir
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         shop.saveSettings(shop.settings().copy(promptpayId = "0812345678", tablesEnabled = true, tableCount = 4u))
         shop.saveMenu(MenuItem("latte", "ลาเต้เย็น", 8500, null, null, true, 0), emptyList())
         shop.saveMenu(MenuItem("croissant", "ครัวซองต์เนยสด", 6000, null, null, true, 1), emptyList())
@@ -68,7 +68,7 @@ class PhoneTourTest {
             onNodeWithTag("confirm-cash").performClick()
         }
         step("6-transactions") { onNodeWithTag("new-bill").performClick(); onNodeWithText("ธุรกรรม").performClick() }
-        step("6b-detail") { onNodeWithTag("row-" + shop.history(com.mekha.ffi.Period.Today, emptyList(), false).rows.first().id).performClick() }
+        step("6b-detail") { onNodeWithTag("row-" + shop.history(com.mekha.ffi.Period.Today, emptyList(), null, false).rows.first().id).performClick() }
         step("7-menu") { onNodeWithTag("close-sheet").performClick(); onNodeWithText("เมนู").performClick() }
         step("7b-edit") { onNodeWithText("ลาเต้เย็น").performClick() }
         step("8-settings") { onNodeWithTag("close-sheet").performClick(); onNodeWithText("ตั้งค่า").performClick() }

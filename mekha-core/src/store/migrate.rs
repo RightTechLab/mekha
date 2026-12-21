@@ -4,12 +4,13 @@
 //! Version 8 makes SQLite the only home of a bill: carts become draft orders, an open order keeps
 //! its quote and split plan, and each payment records which person or units it pays for.
 //! Version 9 separates a menu taken off sale (`is_active = 0`) from a deleted one (`archived`).
+//! Version 12 adds people: the old app's two roles become the first two staff, keeping their ids.
 
 use rusqlite::{Connection, OptionalExtension, Transaction};
 
 use super::{Result, StoreError};
 
-pub const CURRENT: i64 = 11;
+pub const CURRENT: i64 = 12;
 
 const V1_TABLES: &str = include_str!("legacy_v1.sql");
 
@@ -80,10 +81,25 @@ pub fn run(conn: &mut Connection) -> Result<()> {
     if version < 11 {
         migrate_legacy_open_and_held(&tx)?;
     }
+    if version < 12 {
+        tx.execute_batch(V12)?;
+    }
     tx.pragma_update(None, "user_version", CURRENT)?;
     tx.commit()?;
     Ok(())
 }
+
+const V12: &str = "
+    CREATE TABLE staff (
+        id         TEXT PRIMARY KEY,
+        name       TEXT NOT NULL UNIQUE,
+        role       TEXT NOT NULL,
+        active     INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT DEFAULT (datetime('now'))
+    );
+    INSERT INTO staff (id, name, role) VALUES ('owner', 'เจ้าของร้าน', 'owner');
+    INSERT INTO staff (id, name, role) VALUES ('cashier', 'แคชเชียร์', 'cashier');
+";
 
 const V8: &str = "
     ALTER TABLE orders ADD COLUMN discount_kind TEXT;

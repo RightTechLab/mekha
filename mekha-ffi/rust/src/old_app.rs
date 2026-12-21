@@ -6,7 +6,7 @@ use mekha_core::net::LightningAddress;
 use mekha_core::promptpay::PromptPayId;
 
 use crate::shop::pin_key;
-use crate::{MekhaError, Role, Shop};
+use crate::{MekhaError, Shop};
 
 /// Marks a finished takeover, so it never runs again, not even after the owner wipes the shop.
 const DONE: &str = "adopted.expo";
@@ -38,7 +38,7 @@ impl Shop {
     /// Takes over the old app's data, once, on a shop that has no owner PIN yet. Returns `None` when
     /// there was nothing to do. If it stops part way, the next launch runs it again from the start.
     pub fn adopt_old_app(&self, old: OldApp) -> Result<Option<Adopted>, MekhaError> {
-        if self.secrets.get(DONE.into()).is_some() || self.secrets.get(pin_key(Role::Owner)).is_some() {
+        if self.secrets.get(DONE.into()).is_some() || self.secrets.get(pin_key("owner")).is_some() {
             return Ok(None);
         }
         let mut got = Adopted::default();
@@ -63,15 +63,15 @@ impl Shop {
             store.save_settings(&settings)?;
         }
         // The owner's PIN goes last: once it is there, this never runs again.
-        let pin = |role: Role, hash: &Option<String>| match hash.as_deref().map(str::trim) {
+        let pin = |staff_id: &str, hash: &Option<String>| match hash.as_deref().map(str::trim) {
             Some(h) if h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit()) => {
-                self.secrets.put(pin_key(role), h.to_ascii_lowercase());
+                self.secrets.put(pin_key(staff_id), h.to_ascii_lowercase());
                 true
             }
             _ => false,
         };
-        got.cashier_pin = pin(Role::Cashier, &old.cashier_pin_hash);
-        got.owner_pin = pin(Role::Owner, &old.owner_pin_hash);
+        got.cashier_pin = pin("cashier", &old.cashier_pin_hash);
+        got.owner_pin = pin("owner", &old.owner_pin_hash);
 
         if got == Adopted::default() {
             return Ok(None);
@@ -142,9 +142,9 @@ mod tests {
         assert_eq!(got, Some(Adopted { database: true, owner_pin: true, cashier_pin: true, promptpay_id: true, lightning_address: true }));
 
         assert!(!shop.menus().unwrap().is_empty(), "the old menus came over");
-        assert!(shop.unlock(Role::Owner, "246810".into()), "the owner's old PIN opens the till");
-        assert!(shop.unlock(Role::Cashier, "135791".into()), "and the cashier's");
-        assert!(!shop.unlock(Role::Owner, "135791".into()));
+        assert!(shop.unlock("owner".into(), "246810".into()), "the owner's old PIN opens the till");
+        assert!(shop.unlock("cashier".into(), "135791".into()), "and the cashier's");
+        assert!(!shop.unlock("owner".into(), "135791".into()));
         let s = shop.settings().unwrap();
         assert_eq!((s.promptpay_id.as_deref(), s.lightning_address.as_deref()), (Some("0812345678"), Some("kritta@walletofsatoshi.com")));
         assert_eq!(std::fs::read(&old_db).unwrap(), before, "the old app's file is untouched");
@@ -163,10 +163,10 @@ mod tests {
     #[test]
     fn a_shop_set_up_in_the_new_app_is_never_overwritten() {
         let (shop, old_db) = first_launch("setup");
-        shop.set_pin(Role::Owner, "999999".into()).unwrap();
+        shop.set_first_owner_pin("999999".into()).unwrap();
         assert_eq!(shop.adopt_old_app(everything(&old_db)).unwrap(), None);
         assert!(shop.menus().unwrap().is_empty());
-        assert!(shop.unlock(Role::Owner, "999999".into()));
+        assert!(shop.unlock("owner".into(), "999999".into()));
     }
 
     #[test]
@@ -174,7 +174,7 @@ mod tests {
         let (shop, _) = first_launch("partial");
         let got = shop.adopt_old_app(OldApp { promptpay_id: Some("12345".into()), cashier_pin_hash: Some("not a hash".into()), lightning_address: Some("kritta@walletofsatoshi.com".into()), ..Default::default() }).unwrap();
         assert_eq!(got, Some(Adopted { lightning_address: true, ..Default::default() }));
-        assert!(!shop.pin_setup().owner, "with no owner PIN the app asks for a new one");
+        assert!(!!shop.needs_first_owner().unwrap(), "with no owner PIN the app asks for a new one");
         assert_eq!(shop.settings().unwrap().promptpay_id, None, "a PromptPay ID that does not parse is not kept");
     }
 

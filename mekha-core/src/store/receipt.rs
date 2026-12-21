@@ -22,6 +22,8 @@ pub struct Receipt {
     pub vat_included: bool,
     /// The bill's other pending or completed payments, oldest first.
     pub other_payments: Vec<Transaction>,
+    /// Who took this payment, by the name they have now.
+    pub cashier_name: Option<String>,
 }
 
 impl Store {
@@ -64,7 +66,12 @@ impl Store {
                 total: sum(|t| t.amount),
             },
         };
+        let cashier_name = match &payment.cashier {
+            Some(id) => self.staff_member(id)?.map(|s| s.name),
+            None => None,
+        };
         Ok(Receipt {
+            cashier_name,
             shop_name: self.settings()?.shop_name,
             paid_at: bangkok(&payment.created_at).unwrap_or_default(),
             vat_included: payment.vat_included,

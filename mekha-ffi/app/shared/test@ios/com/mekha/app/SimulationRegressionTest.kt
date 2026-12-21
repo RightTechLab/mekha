@@ -61,7 +61,7 @@ class SimulationRegressionTest {
         makeDir(AppDirs.backups)
         val secrets = MemorySecrets()
         val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setPin(Role.OWNER, "123456")
+        shop.setFirstOwnerPin("123456")
         return Triple(dir, secrets, shop)
     }
 
@@ -157,7 +157,11 @@ class SimulationRegressionTest {
         unlock()
         onAllNodesWithText("ตั้งค่า")[0].performClick()
         waitForIdle()
-        onNodeWithText("ตั้ง PIN").performScrollTo().performClick()
+        onNodeWithTag("manage-staff").performScrollTo().performClick()
+        onNodeWithTag("staff-owner-pin").performTextInput("123456")
+        onNodeWithTag("staff-owner-go").performClick()
+        waitUntil(timeoutMillis = 5_000) { runCatching { onNodeWithTag("reset-pin-แคชเชียร์").assertExists() }.isSuccess }
+        onNodeWithTag("reset-pin-แคชเชียร์").performClick()
         waitForIdle()
         val firstField = onNodeWithTag("pin-first", useUnmergedTree = true).fetchSemanticsNode()
         val secondField = onNodeWithTag("pin-second", useUnmergedTree = true).fetchSemanticsNode()
@@ -196,12 +200,12 @@ class SimulationRegressionTest {
     @Test
     fun s14_s30_iphone_se_dialogs_scroll_with_pinned_actions() = runSkikoComposeUiTest(Size(750f, 1294f), Density(2f)) {
         val (_, secrets, shop) = setupShop("s14-dlg")
-        shop.setPin(Role.CASHIER, "654321")
+        shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "654321")
         shop.saveMenu(MenuItem("m1", "ลาเต้เย็น", 8500, "กาแฟ", null, true, 0), emptyList())
         val ord = shop.cart(null).orderId
         shop.addMenuToCart(ord, "m1", emptyList(), 1u, null)
         shop.startCheckout(ord)
-        shop.payCash(ord, Target.Remaining, Role.CASHIER)
+        shop.payCash(ord, Target.Remaining, "cashier")
         shop.backupNow(AppDirs.backups)
         val base = shop.backups(AppDirs.backups).first().path
         for (i in 1..6) {
@@ -211,7 +215,7 @@ class SimulationRegressionTest {
         setContent { App(secrets, FakeFiles()) }
         unlock("654321")
         onAllNodesWithText("ธุรกรรม")[0].performClick()
-        val txnId = shop.history(Period.Today, emptyList(), false).rows.first().id
+        val txnId = shop.history(Period.Today, emptyList(), null, false).rows.first().id
         onNodeWithTag("row-$txnId").performClick()
         onNodeWithTag("void").performClick()
         waitForIdle()
@@ -328,11 +332,11 @@ class SimulationRegressionTest {
         val o1 = shop.cart(null).orderId
         shop.addMenuToCart(o1, "m1", emptyList(), 1u, null)
         shop.startCheckout(o1)
-        shop.payCash(o1, Target.Remaining, Role.OWNER)
+        shop.payCash(o1, Target.Remaining, "owner")
         val o2 = shop.cart(null).orderId
         shop.addMenuToCart(o2, "m1", emptyList(), 1u, null)
         shop.startCheckout(o2)
-        val b2 = shop.openPromptpay(o2, Target.Remaining, Role.OWNER)
+        val b2 = shop.openPromptpay(o2, Target.Remaining, "owner")
         shop.confirmPayment(b2.payments.last().id)
 
         setContent { App(secrets, FakeFiles()) }

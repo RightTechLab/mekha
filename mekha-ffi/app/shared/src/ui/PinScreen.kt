@@ -1,5 +1,8 @@
 package com.mekha.app.ui
 
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
@@ -44,27 +47,29 @@ import com.mekha.app.BangkokNow
 import com.mekha.app.bangkokNow
 import com.mekha.app.ui.theme.DisplayFamily
 import com.mekha.app.ui.theme.Mekha
-import com.mekha.ffi.Role
+import com.mekha.ffi.StaffMember
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val PIN_LENGTH = 6
 
 /**
- * Design T01. `roles` is what can be chosen (empty while the first owner PIN is being set).
- * `onPin` gets six digits and answers whether they were accepted; a refusal shakes and clears.
+ * Design T01. `people` is who can be chosen (empty while the first owner PIN is being set); the
+ * PIN is checked against `chosen` only. `onPin` gets six digits and answers whether they were
+ * accepted; a refusal shakes and clears.
  */
 @Composable
 fun PinScreen(
     shopName: String,
     title: String,
-    roles: List<Role>,
-    role: Role,
-    onRole: (Role) -> Unit,
+    people: List<StaffMember>,
+    chosen: StaffMember?,
+    onChoose: (StaffMember) -> Unit,
     hint: String?,
+    onChangePin: (() -> Unit)? = null,
     onPin: suspend (String) -> Boolean,
 ) {
-    var pin by remember(title, role) { mutableStateOf("") }
+    var pin by remember(title, chosen?.id) { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val shake = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -92,7 +97,7 @@ fun PinScreen(
         val wide = maxWidth >= 840.dp
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(SafeArea)) {
         // On a short phone the keys and gaps shrink together so all of it fits; the text keeps its size.
-        val switch = roles.size > 1
+        val switch = people.size > 1
         val text = 180.dp + if (switch) 56.dp else 0.dp
         val shrinkable = 444.dp + 64.dp + 28.dp * if (switch) 5 else 4
         val fit = ((maxHeight - text) / shrinkable).coerceIn(0.5f, 1f)
@@ -104,7 +109,7 @@ fun PinScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp * fit, Alignment.CenterVertically),
             ) {
                 if (!wide) MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(56.dp * fit.coerceAtLeast(0.75f)))
-                if (roles.size > 1) RoleSwitch(roles, role, onRole)
+                if (people.size > 1) PeopleSwitch(people, chosen, onChoose)
                 FitText(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 18.sp, textAlign = TextAlign.Center)
                 Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                     repeat(PIN_LENGTH) { i ->
@@ -117,6 +122,7 @@ fun PinScreen(
                 }
                 Keypad(fit, ::press)
                 if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
+                if (onChangePin != null) TextAction(MekhaIcons.key, "เปลี่ยน PIN ของ ${chosen?.name.orEmpty()}", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-own-pin"), onClick = onChangePin)
             }
         }
         }
@@ -154,21 +160,26 @@ private fun Brand(shopName: String, now: BangkokNow, modifier: Modifier) {
     }
 }
 
+/** Scrolls sideways once there are more people than fit. */
 @Composable
-private fun RoleSwitch(roles: List<Role>, role: Role, onRole: (Role) -> Unit) {
-    Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        roles.forEach { r ->
-            val selected = r == role
+private fun PeopleSwitch(people: List<StaffMember>, chosen: StaffMember?, onChoose: (StaffMember) -> Unit) {
+    Row(
+        Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp).horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        people.forEach { r ->
+            val selected = r.id == chosen?.id
             Box(
                 Modifier.heightIn(min = 44.dp)
                     .clip(CircleShape)
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
-                    .clickable { onRole(r) }
+                    .clickable { onChoose(r) }
+                    .testTag("person-${r.name}")
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    if (r == Role.OWNER) "เจ้าของร้าน" else "แคชเชียร์",
+                    r.name,
                     style = MaterialTheme.typography.labelLarge,
                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

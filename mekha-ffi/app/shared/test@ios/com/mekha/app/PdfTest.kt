@@ -33,8 +33,8 @@ class PdfTest {
         val bill = shop.cart(null).orderId
         shop.addMenuToCart(bill, "latte", emptyList(), 2u, null)
         shop.startCheckout(bill)
-        shop.payCash(bill, Target.Remaining, Role.OWNER)
-        val payment = shop.history(Period.Today, emptyList(), false).rows.single().id
+        shop.payCash(bill, Target.Remaining, "owner")
+        val payment = shop.history(Period.Today, emptyList(), null, false).rows.single().id
 
         val path = "$dir/receipt.pdf"
         assertEquals(1, renderPdf(shop.receiptHtml(payment), path, Paper.Receipt))
