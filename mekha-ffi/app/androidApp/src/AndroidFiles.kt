@@ -60,6 +60,7 @@ class AndroidFiles(private val activity: ComponentActivity) : Files {
             "csv" -> "text/csv"
             "json" -> "application/json"
             "pdf" -> "application/pdf"
+            "txt" -> "text/plain"
             else -> "application/octet-stream"
         }
         val send = Intent(Intent.ACTION_SEND)
