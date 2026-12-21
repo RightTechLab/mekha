@@ -121,28 +121,4 @@ class StaffFlowTest {
         waitForText("น้องมด")
         onAllNodesWithText("รับโดย")[0].assertExists()
     }
-
-    @Test
-    fun anyoneChangesTheirOwnPinFromTheLockScreen() = runComposeUiTest {
-        val dir = "${platformDataDir()}/ownpin-${Random.nextLong()}".also { makeDir(it) }
-        AppDirs.data = dir
-        val secrets = MemorySecrets()
-        val shop = Shop.open("$dir/mekha.db", secrets)
-        shop.setFirstOwnerPin("123456")
-        shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "111111")
-
-        setContent { App(secrets, FakeFiles()) }
-        waitFor("change-own-pin")
-        onNodeWithTag("change-own-pin").performClick()
-        onNodeWithTag("own-pin-current").performTextInput("999999")
-        onNodeWithTag("own-pin-new").performTextInput("222222")
-        onNodeWithTag("own-pin-again").performTextInput("222222")
-        onNodeWithTag("own-pin-save").performClick()
-        waitForText("PIN เดิมไม่ถูกต้อง")
-        onNodeWithTag("own-pin-current").performTextClearance()
-        onNodeWithTag("own-pin-current").performTextInput("111111")
-        onNodeWithTag("own-pin-save").performClick()
-        waitFor("own-pin-done")
-        assertTrue(shop.unlock("cashier", "222222") && !shop.unlock("cashier", "111111"), "the lock screen opened on the cashier, whose PIN changed")
-    }
 }

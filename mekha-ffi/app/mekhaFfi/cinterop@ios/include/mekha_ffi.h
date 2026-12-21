@@ -211,8 +211,6 @@ RustBuffer uniffi_mekha_ffi_fn_method_shop_cart(void * ptr, RustBuffer tableId, 
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_categories(void * ptr, UniffiRustCallStatus *_Nonnull out_status
 );
-void uniffi_mekha_ffi_fn_method_shop_change_own_pin(void * ptr, RustBuffer staffId, RustBuffer current, RustBuffer newPin, UniffiRustCallStatus *_Nonnull out_status
-);
 RustBuffer uniffi_mekha_ffi_fn_method_shop_confirm_payment(void * ptr, RustBuffer paymentId, UniffiRustCallStatus *_Nonnull out_status
 );
 RustBuffer uniffi_mekha_ffi_fn_method_shop_dashboard(void * ptr, RustBuffer period, RustBuffer methods, RustBuffer cashier, UniffiRustCallStatus *_Nonnull out_status
@@ -483,9 +481,6 @@ int16_t uniffi_mekha_ffi_checksum_method_shop_cart(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_categories(void
-    
-);
-int16_t uniffi_mekha_ffi_checksum_method_shop_change_own_pin(void
     
 );
 int16_t uniffi_mekha_ffi_checksum_method_shop_confirm_payment(void

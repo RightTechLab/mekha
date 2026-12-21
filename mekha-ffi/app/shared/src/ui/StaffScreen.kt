@@ -134,32 +134,6 @@ private fun AddStaffDialog(onDismiss: () -> Unit, onAdd: (String, Role, String) 
     }
 }
 
-/** Anyone at the lock screen changes their own PIN by giving the one they have. */
-@Composable
-fun OwnPinDialog(shop: Shop, who: StaffMember, onClose: () -> Unit) {
-    var current by remember { mutableStateOf("") }
-    var next by remember { mutableStateOf("") }
-    var again by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-    var done by remember { mutableStateOf(false) }
-    Sheetlike("เปลี่ยน PIN ของ ${who.name}", onClose) {
-        if (done) {
-            Text("เปลี่ยน PIN แล้ว", Modifier.testTag("own-pin-done"), color = Mekha.colors.success, style = MaterialTheme.typography.bodyLarge)
-            PrimaryButton("ปิด", Modifier.fillMaxWidth(), onClick = onClose)
-            return@Sheetlike
-        }
-        Field("PIN เดิม", current, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "own-pin-current") { current = it; error = null }
-        Field("PIN ใหม่", next, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "own-pin-new") { next = it; error = null }
-        Field("ใส่ PIN ใหม่อีกครั้ง", again, Modifier.fillMaxWidth(), numeric = true, secret = true, digits = 6, tag = "own-pin-again") { again = it; error = null }
-        if (again.length == 6 && again != next) Text("PIN ไม่ตรงกัน", color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium)
-        error?.let { Text(it, Modifier.testTag("staff-error"), color = Mekha.colors.error, style = MaterialTheme.typography.bodyMedium) }
-        PrimaryButton("เปลี่ยน PIN", Modifier.fillMaxWidth().testTag("own-pin-save"), enabled = current.length == 6 && next.length == 6 && next == again) {
-            error = attempt { shop.changeOwnPin(who.id, current, next) }
-            if (error == null) done = true
-        }
-    }
-}
-
 /** "ทุกคน" then everyone who ever worked the till, since old bills still name people turned off. */
 @Composable
 internal fun StaffFilter(shop: Shop, selected: String?, onSelect: (String?) -> Unit) {

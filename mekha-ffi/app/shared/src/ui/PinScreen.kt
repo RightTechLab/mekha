@@ -78,7 +78,6 @@ fun PinScreen(
     picking: List<StaffMember>? = null,
     onPick: (StaffMember) -> Unit = {},
     hint: String?,
-    onChangePin: (() -> Unit)? = null,
     onPin: suspend (String) -> Boolean,
 ) {
     var pin by remember(title, chosen?.id) { mutableStateOf("") }
@@ -111,7 +110,7 @@ fun PinScreen(
         // On a short phone the keys and gaps shrink together so all of it fits; the text keeps its size.
         // Sized for the keypad whether or not names are showing, so the header never moves or resizes.
         val switch = groups.size > 1
-        val personRows = if (groups.isNotEmpty()) 2 else 0
+        val personRows = if (groups.isNotEmpty()) 1 else 0
         val text = 180.dp + (if (switch) 56.dp else 0.dp) + 46.dp * personRows
         val shrinkable = 444.dp + 64.dp + 28.dp * ((if (switch) 5 else 4) + personRows)
         val fit = ((maxHeight - text) / shrinkable).coerceIn(0.5f, 1f)
@@ -150,7 +149,6 @@ fun PinScreen(
                         }
                         Keypad(fit, ::press)
                         if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
-                        if (onChangePin != null) TextAction(MekhaIcons.key, "เปลี่ยน PIN ของ ${chosen?.name.orEmpty()}", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-own-pin"), onClick = onChangePin)
                     }
                 }
             }

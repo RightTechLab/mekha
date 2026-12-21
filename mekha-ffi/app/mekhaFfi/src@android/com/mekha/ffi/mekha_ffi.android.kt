@@ -1134,8 +1134,6 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
-
-
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1239,9 +1237,6 @@ internal object IntegrityCheckingUniffiLib : Library {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_categories() != 37806.toShort()) {
-            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-        }
-        if (uniffi_mekha_ffi_checksum_method_shop_change_own_pin() != 28654.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_method_shop_confirm_payment() != 24647.toShort()) {
@@ -1441,9 +1436,6 @@ internal object IntegrityCheckingUniffiLib : Library {
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_categories(
-    ): Short
-    @JvmStatic
-    external fun uniffi_mekha_ffi_checksum_method_shop_change_own_pin(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_method_shop_confirm_payment(
@@ -1735,14 +1727,6 @@ internal object UniffiLib : Library {
         `ptr`: Pointer?,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
-    @JvmStatic
-    external fun uniffi_mekha_ffi_fn_method_shop_change_own_pin(
-        `ptr`: Pointer?,
-        `staffId`: RustBufferByValue,
-        `current`: RustBufferByValue,
-        `newPin`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): Unit
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_method_shop_confirm_payment(
         `ptr`: Pointer?,
@@ -3125,24 +3109,6 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         })
-    }
-
-    /**
-     * Anyone can change their own PIN by giving the current one.
-     */
-    @Throws(MekhaException::class)
-    public actual override fun `changeOwnPin`(`staffId`: kotlin.String, `current`: kotlin.String, `newPin`: kotlin.String) {
-        callWithPointer {
-            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
-                UniffiLib.uniffi_mekha_ffi_fn_method_shop_change_own_pin(
-                    it,
-                    FfiConverterString.lower(`staffId`),
-                    FfiConverterString.lower(`current`),
-                    FfiConverterString.lower(`newPin`),
-                    uniffiRustCallStatus,
-                )
-            }
-        }
     }
 
     /**

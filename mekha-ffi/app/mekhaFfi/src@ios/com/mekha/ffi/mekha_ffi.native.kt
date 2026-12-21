@@ -1412,8 +1412,6 @@ internal val UniffiVTableCallbackInterfaceSecretStoreUniffiByValue.`uniffiFree`:
 
 
 
-
-
 internal object UniffiLib {
     init {
             uniffiCallbackInterfaceSecretStore.register(this)
@@ -1634,19 +1632,6 @@ internal object UniffiLib {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_categories(
         `ptr`,
-        uniffiCallStatus,
-    )
-    fun uniffi_mekha_ffi_fn_method_shop_change_own_pin(
-        `ptr`: Pointer?,
-        `staffId`: RustBufferByValue,
-        `current`: RustBufferByValue,
-        `newPin`: RustBufferByValue,
-        uniffiCallStatus: UniffiRustCallStatus,
-    ): Unit = mekha_ffi.cinterop.uniffi_mekha_ffi_fn_method_shop_change_own_pin(
-        `ptr`,
-        `staffId`,
-        `current`,
-        `newPin`,
         uniffiCallStatus,
     )
     fun uniffi_mekha_ffi_fn_method_shop_confirm_payment(
@@ -2551,9 +2536,6 @@ internal object UniffiLib {
     )
     fun uniffi_mekha_ffi_checksum_method_shop_categories(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_categories(
-    )
-    fun uniffi_mekha_ffi_checksum_method_shop_change_own_pin(
-    ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_change_own_pin(
     )
     fun uniffi_mekha_ffi_checksum_method_shop_confirm_payment(
     ): Short = mekha_ffi.cinterop.uniffi_mekha_ffi_checksum_method_shop_confirm_payment(
@@ -3522,24 +3504,6 @@ public actual open class Shop: Disposable, ShopInterface {
                 )
             }
         })
-    }
-
-    /**
-     * Anyone can change their own PIN by giving the current one.
-     */
-    @Throws(MekhaException::class)
-    public actual override fun `changeOwnPin`(`staffId`: kotlin.String, `current`: kotlin.String, `newPin`: kotlin.String) {
-        callWithPointer {
-            uniffiRustCallWithError(MekhaExceptionErrorHandler) { uniffiRustCallStatus ->
-                UniffiLib.uniffi_mekha_ffi_fn_method_shop_change_own_pin(
-                    it,
-                    FfiConverterString.lower(`staffId`),
-                    FfiConverterString.lower(`current`),
-                    FfiConverterString.lower(`newPin`),
-                    uniffiRustCallStatus,
-                )
-            }
-        }
     }
 
     /**

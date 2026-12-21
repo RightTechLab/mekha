@@ -162,15 +162,6 @@ impl Shop {
         self.store.lock().unwrap().set_staff_active(&StaffId(staff_id), active)?;
         Ok(())
     }
-
-    /// Anyone can change their own PIN by giving the current one.
-    pub fn change_own_pin(&self, staff_id: String, current: String, new_pin: String) -> Result<(), MekhaError> {
-        if !self.unlock(staff_id.clone(), current) {
-            return Err(invalid("PIN เดิมไม่ถูกต้อง"));
-        }
-        self.secrets.put(pin_key(&staff_id), hashed(&new_pin)?);
-        Ok(())
-    }
 }
 
 #[cfg(test)]
@@ -236,9 +227,6 @@ mod tests {
 
         shop.reset_staff_pin(owner("123456"), bee.id.clone(), "222222".into()).unwrap();
         assert!(!shop.unlock(bee.id.clone(), "111111".into()) && shop.unlock(bee.id.clone(), "222222".into()));
-        assert!(shop.change_own_pin(bee.id.clone(), "111111".into(), "333333".into()).is_err(), "needs the current PIN");
-        shop.change_own_pin(bee.id.clone(), "222222".into(), "333333".into()).unwrap();
-        assert!(shop.unlock(bee.id, "333333".into()));
         assert!(shop.set_staff_active(owner("123456"), "owner".into(), false).is_err(), "the last owner stays on");
     }
 

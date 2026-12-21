@@ -220,12 +220,6 @@ public interface ShopInterface {
     public fun `categories`(): List<Category>
     
     /**
-     * Anyone can change their own PIN by giving the current one.
-     */
-    @Throws(MekhaException::class)
-    public fun `changeOwnPin`(`staffId`: kotlin.String, `current`: kotlin.String, `newPin`: kotlin.String)
-    
-    /**
      * The cashier saw the money arrive. Confirming twice changes nothing.
      */
     @Throws(MekhaException::class)
@@ -529,12 +523,6 @@ public expect open class Shop: Disposable, ShopInterface {
     
     @Throws(MekhaException::class)
     public override fun `categories`(): List<Category>
-    
-    /**
-     * Anyone can change their own PIN by giving the current one.
-     */
-    @Throws(MekhaException::class)
-    public override fun `changeOwnPin`(`staffId`: kotlin.String, `current`: kotlin.String, `newPin`: kotlin.String)
     
     /**
      * The cashier saw the money arrive. Confirming twice changes nothing.

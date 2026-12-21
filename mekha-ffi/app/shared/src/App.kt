@@ -20,7 +20,6 @@ import com.mekha.app.ui.MainShell
 import com.mekha.app.ui.PhoneWidth
 import com.mekha.app.ui.PosScreen
 import com.mekha.app.ui.MenuScreen
-import com.mekha.app.ui.OwnPinDialog
 import com.mekha.app.ui.OwnerOnly
 import com.mekha.app.ui.SettingsScreen
 import com.mekha.app.ui.PinScreen
@@ -67,7 +66,6 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
     // Before the gate is chosen: a carried-over owner PIN means the till opens locked, not at a new PIN.
     val adoption = remember { runCatching { shop.adoptOldApp(oldApp()) } }
     var gate by remember { mutableStateOf(lockedGate(shop)) }
-    var changingPin by remember { mutableStateOf<StaffMember?>(null) }
     var theme by remember { mutableStateOf(shop.theme()) }
     val dark = when (theme) {
         ThemeMode.DARK -> true
@@ -118,7 +116,6 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
                     picking = if (g.staff == null) members else null,
                     onPick = { gate = Gate.Locked(g.group, it) },
                     hint = moved ?: "ลืม PIN? ให้เจ้าของร้านรีเซ็ตที่ ตั้งค่า › พนักงาน",
-                    onChangePin = g.staff?.let { s -> { changingPin = s } },
                 ) { pin ->
                     val who = g.staff ?: return@PinScreen false
                     val ok = withContext(Dispatchers.Default) { shop.unlock(who.id, pin) }
@@ -152,7 +149,6 @@ fun App(secrets: SecretStore, files: Files, oldApp: () -> OldApp = ::findOldApp)
                 }
             }
         }
-        changingPin?.let { who -> OwnPinDialog(shop, who) { changingPin = null } }
     }
     }
     }
