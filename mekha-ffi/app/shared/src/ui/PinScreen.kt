@@ -127,12 +127,12 @@ fun PinScreen(
                 FitText(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 18.sp, textAlign = TextAlign.Center)
                 if (picking != null) {
                     StaffGrid(picking, onPick, Modifier.weight(1f))
-                } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                    // Centred below the header when it fits; scrolls on the shortest phones.
+                } else Box(Modifier.weight(1f).fillMaxWidth()) {
+                    // Right under the title, any spare height left at the bottom; scrolls on the shortest phones.
                     Column(
-                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(24.dp * fit, Alignment.CenterVertically),
+                        verticalArrangement = gap,
                     ) {
                         if (groups.isNotEmpty() && chosen != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(chosen.name, Modifier.testTag("chosen-name"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
