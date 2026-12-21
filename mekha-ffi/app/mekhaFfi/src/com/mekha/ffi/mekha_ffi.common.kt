@@ -886,6 +886,21 @@ public data class ChosenOption (
 
 
 
+/**
+ * Facts about the build and the device. Nothing in it names the shop, its menu or its money.
+ */
+
+public data class CrashContext (
+    var `appVersion`: kotlin.String, 
+    var `device`: kotlin.String, 
+    var `os`: kotlin.String, 
+    var `screen`: kotlin.String
+) {
+    public companion object
+}
+
+
+
 
 public data class Dashboard (
     /**
@@ -1424,11 +1439,33 @@ public enum class ThemeMode {
 @Throws(MekhaException::class)
 public expect fun `checkLightningAddress`(`address`: kotlin.String): LightningCheck
 
+public expect fun `clearCrashReport`(`dir`: kotlin.String)
+
+/**
+ * A link that opens a new GitHub issue with `report` filled in, cut short if GitHub would refuse it.
+ */
+public expect fun `crashIssueUrl`(`report`: kotlin.String): kotlin.String
+
+/**
+ * Remembers each panic's message and place for the next crash report, then runs the previous hook.
+ */
+public expect fun `installPanicHook`()
+
+/**
+ * Panics on purpose, so a dev build can prove the report path end to end. The app offers it only in dev builds.
+ */
+public expect fun `panicForTest`()
+
 /**
  * "70", "69.5", "1,290.00", "฿ 45" as satang. `None` for anything that is not a non-negative amount
  * with at most two decimals.
  */
 public expect fun `parseBaht`(`text`: kotlin.String): kotlin.Long?
+
+/**
+ * The report the last crash left behind, if the shop has not yet sent or dismissed it.
+ */
+public expect fun `pendingCrashReport`(`dir`: kotlin.String): kotlin.String?
 
 /**
  * The modules of a QR code for `text`, medium error correction, without the quiet zone.
@@ -1438,6 +1475,11 @@ public expect fun `qrCode`(`text`: kotlin.String): QrCode
 
 @Throws(MekhaException::class)
 public expect fun `readTextFile`(`path`: kotlin.String): kotlin.String
+
+/**
+ * Called from the platform's crash hook, just before the app dies. Overwrites any earlier report.
+ */
+public expect fun `recordCrash`(`dir`: kotlin.String, `context`: CrashContext, `trace`: kotlin.String)
 
 /**
  * Writes `text` to `path`, replacing what was there, creating the folder if needed.

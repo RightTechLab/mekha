@@ -4,6 +4,7 @@ uniffi::setup_scaffolding!();
 
 mod cart;
 mod checkout;
+mod crash;
 mod dashboard;
 mod data;
 mod history;
@@ -14,6 +15,7 @@ mod shop;
 
 pub use cart::*;
 pub use checkout::*;
+pub use crash::*;
 pub use lightning::*;
 pub use menu::*;
 pub use old_app::*;

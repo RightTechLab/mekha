@@ -1126,6 +1126,18 @@ internal typealias UniffiVTableCallbackInterfaceSecretStoreUniffiByValue = Uniff
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 @Synchronized
 private fun findLibraryName(componentName: String): String {
     val libOverride = System.getProperty("uniffi.component.$componentName.libraryOverride")
@@ -1168,13 +1180,31 @@ internal object IntegrityCheckingUniffiLib : Library {
         if (uniffi_mekha_ffi_checksum_func_check_lightning_address() != 38819.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
+        if (uniffi_mekha_ffi_checksum_func_clear_crash_report() != 6277.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_func_crash_issue_url() != 51276.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_func_install_panic_hook() != 44712.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_func_panic_for_test() != 1392.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
         if (uniffi_mekha_ffi_checksum_func_parse_baht() != 31406.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_func_pending_crash_report() != 17795.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_func_qr_code() != 22506.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_func_read_text_file() != 22492.toShort()) {
+            throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+        }
+        if (uniffi_mekha_ffi_checksum_func_record_crash() != 60445.toShort()) {
             throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
         }
         if (uniffi_mekha_ffi_checksum_func_write_text_file() != 50292.toShort()) {
@@ -1355,13 +1385,31 @@ internal object IntegrityCheckingUniffiLib : Library {
     external fun uniffi_mekha_ffi_checksum_func_check_lightning_address(
     ): Short
     @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_clear_crash_report(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_crash_issue_url(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_install_panic_hook(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_panic_for_test(
+    ): Short
+    @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_parse_baht(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_pending_crash_report(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_qr_code(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_read_text_file(
+    ): Short
+    @JvmStatic
+    external fun uniffi_mekha_ffi_checksum_func_record_crash(
     ): Short
     @JvmStatic
     external fun uniffi_mekha_ffi_checksum_func_write_text_file(
@@ -1946,8 +1994,31 @@ internal object UniffiLib : Library {
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_clear_crash_report(
+        `dir`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_crash_issue_url(
+        `report`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_install_panic_hook(
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_panic_for_test(
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
+    @JvmStatic
     external fun uniffi_mekha_ffi_fn_func_parse_baht(
         `text`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_pending_crash_report(
+        `dir`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
     @JvmStatic
@@ -1960,6 +2031,13 @@ internal object UniffiLib : Library {
         `path`: RustBufferByValue,
         uniffiCallStatus: UniffiRustCallStatus,
     ): RustBufferByValue
+    @JvmStatic
+    external fun uniffi_mekha_ffi_fn_func_record_crash(
+        `dir`: RustBufferByValue,
+        `context`: RustBufferByValue,
+        `trace`: RustBufferByValue,
+        uniffiCallStatus: UniffiRustCallStatus,
+    ): Unit
     @JvmStatic
     external fun uniffi_mekha_ffi_fn_func_write_text_file(
         `path`: RustBufferByValue,
@@ -4016,6 +4094,34 @@ public object FfiConverterTypeChosenOption: FfiConverterRustBuffer<ChosenOption>
 
 
 
+public object FfiConverterTypeCrashContext: FfiConverterRustBuffer<CrashContext> {
+    override fun read(buf: ByteBuffer): CrashContext {
+        return CrashContext(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CrashContext): ULong = (
+            FfiConverterString.allocationSize(value.`appVersion`) +
+            FfiConverterString.allocationSize(value.`device`) +
+            FfiConverterString.allocationSize(value.`os`) +
+            FfiConverterString.allocationSize(value.`screen`)
+    )
+
+    override fun write(value: CrashContext, buf: ByteBuffer) {
+        FfiConverterString.write(value.`appVersion`, buf)
+        FfiConverterString.write(value.`device`, buf)
+        FfiConverterString.write(value.`os`, buf)
+        FfiConverterString.write(value.`screen`, buf)
+    }
+}
+
+
+
+
 public object FfiConverterTypeDashboard: FfiConverterRustBuffer<Dashboard> {
     override fun read(buf: ByteBuffer): Dashboard {
         return Dashboard(
@@ -5614,6 +5720,49 @@ public actual fun `checkLightningAddress`(`address`: kotlin.String): LightningCh
     })
 }
 
+public actual fun `clearCrashReport`(`dir`: kotlin.String) {
+    uniffiRustCall { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_clear_crash_report(
+            FfiConverterString.lower(`dir`),
+            uniffiRustCallStatus,
+        )
+    }
+}
+
+/**
+ * A link that opens a new GitHub issue with `report` filled in, cut short if GitHub would refuse it.
+ */
+public actual fun `crashIssueUrl`(`report`: kotlin.String): kotlin.String {
+    return FfiConverterString.lift(uniffiRustCall { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_crash_issue_url(
+            FfiConverterString.lower(`report`),
+            uniffiRustCallStatus,
+        )
+    })
+}
+
+/**
+ * Remembers each panic's message and place for the next crash report, then runs the previous hook.
+ */
+public actual fun `installPanicHook`() {
+    uniffiRustCall { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_install_panic_hook(
+            uniffiRustCallStatus,
+        )
+    }
+}
+
+/**
+ * Panics on purpose, so a dev build can prove the report path end to end. The app offers it only in dev builds.
+ */
+public actual fun `panicForTest`() {
+    uniffiRustCall { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_panic_for_test(
+            uniffiRustCallStatus,
+        )
+    }
+}
+
 /**
  * "70", "69.5", "1,290.00", "฿ 45" as satang. `None` for anything that is not a non-negative amount
  * with at most two decimals.
@@ -5622,6 +5771,18 @@ public actual fun `parseBaht`(`text`: kotlin.String): kotlin.Long? {
     return FfiConverterOptionalLong.lift(uniffiRustCall { uniffiRustCallStatus ->
         UniffiLib.uniffi_mekha_ffi_fn_func_parse_baht(
             FfiConverterString.lower(`text`),
+            uniffiRustCallStatus,
+        )
+    })
+}
+
+/**
+ * The report the last crash left behind, if the shop has not yet sent or dismissed it.
+ */
+public actual fun `pendingCrashReport`(`dir`: kotlin.String): kotlin.String? {
+    return FfiConverterOptionalString.lift(uniffiRustCall { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_pending_crash_report(
+            FfiConverterString.lower(`dir`),
             uniffiRustCallStatus,
         )
     })
@@ -5648,6 +5809,20 @@ public actual fun `readTextFile`(`path`: kotlin.String): kotlin.String {
             uniffiRustCallStatus,
         )
     })
+}
+
+/**
+ * Called from the platform's crash hook, just before the app dies. Overwrites any earlier report.
+ */
+public actual fun `recordCrash`(`dir`: kotlin.String, `context`: CrashContext, `trace`: kotlin.String) {
+    uniffiRustCall { uniffiRustCallStatus ->
+        UniffiLib.uniffi_mekha_ffi_fn_func_record_crash(
+            FfiConverterString.lower(`dir`),
+            FfiConverterTypeCrashContext.lower(`context`),
+            FfiConverterString.lower(`trace`),
+            uniffiRustCallStatus,
+        )
+    }
 }
 
 /**
