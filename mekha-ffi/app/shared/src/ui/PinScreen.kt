@@ -1,8 +1,14 @@
 package com.mekha.app.ui
 
-import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.keyframes
@@ -47,6 +53,7 @@ import com.mekha.app.BangkokNow
 import com.mekha.app.bangkokNow
 import com.mekha.app.ui.theme.DisplayFamily
 import com.mekha.app.ui.theme.Mekha
+import com.mekha.ffi.Role
 import com.mekha.ffi.StaffMember
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -54,17 +61,22 @@ import kotlinx.coroutines.launch
 private const val PIN_LENGTH = 6
 
 /**
- * Design T01. `people` is who can be chosen (empty while the first owner PIN is being set); the
- * PIN is checked against `chosen` only. `onPin` gets six digits and answers whether they were
- * accepted; a refusal shakes and clears.
+ * Design T01. `groups` is which of owners and cashiers can be chosen (empty while the first owner
+ * PIN is being set). While `picking` is set, the keypad gives way to those names; otherwise the PIN
+ * is checked against `chosen` only. `onPin` gets six digits and answers whether they were accepted;
+ * a refusal shakes and clears.
  */
 @Composable
 fun PinScreen(
     shopName: String,
     title: String,
-    people: List<StaffMember>,
-    chosen: StaffMember?,
-    onChoose: (StaffMember) -> Unit,
+    groups: List<Role> = emptyList(),
+    group: Role? = null,
+    onGroup: (Role) -> Unit = {},
+    chosen: StaffMember? = null,
+    onChangePerson: (() -> Unit)? = null,
+    picking: List<StaffMember>? = null,
+    onPick: (StaffMember) -> Unit = {},
     hint: String?,
     onChangePin: (() -> Unit)? = null,
     onPin: suspend (String) -> Boolean,
@@ -97,32 +109,44 @@ fun PinScreen(
         val wide = maxWidth >= 840.dp
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(SafeArea)) {
         // On a short phone the keys and gaps shrink together so all of it fits; the text keeps its size.
-        val switch = people.size > 1
-        val text = 180.dp + if (switch) 56.dp else 0.dp
-        val shrinkable = 444.dp + 64.dp + 28.dp * if (switch) 5 else 4
+        val switch = groups.size > 1
+        val text = 180.dp + (if (switch) 56.dp else 0.dp) + (if (groups.isNotEmpty() && chosen != null) 44.dp else 0.dp) + (if (onChangePin != null) 48.dp else 0.dp)
+        val extraRows = listOf(groups.isNotEmpty() && chosen != null, onChangePin != null).count { it }
+        val shrinkable = 444.dp + 64.dp + 28.dp * ((if (switch) 5 else 4) + extraRows)
         val fit = ((maxHeight - text) / shrinkable).coerceIn(0.5f, 1f)
+        val screenHeight = maxHeight
         Row(Modifier.fillMaxSize()) {
             if (wide) Brand(shopName, now, Modifier.weight(1f).fillMaxHeight().padding(64.dp))
             Column(
-                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f)).fillMaxHeight().padding(horizontal = 16.dp, vertical = 24.dp * fit),
+                Modifier.then(if (wide) Modifier.width(560.dp) else Modifier.weight(1f))
+                    // Centred when it fits; scrolls on the shortest phones. The name grid scrolls itself.
+                    .then(if (picking == null) Modifier.verticalScroll(rememberScrollState()).heightIn(min = screenHeight) else Modifier.fillMaxHeight()).padding(horizontal = 16.dp, vertical = 24.dp * fit),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(24.dp * fit, Alignment.CenterVertically),
             ) {
                 if (!wide) MekhaMark(MaterialTheme.colorScheme.primary, Modifier.size(56.dp * fit.coerceAtLeast(0.75f)))
-                if (people.size > 1) PeopleSwitch(people, chosen, onChoose)
+                if (switch && group != null) GroupSwitch(groups, group, onGroup)
                 FitText(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface, minFontSize = 18.sp, textAlign = TextAlign.Center)
-                Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    repeat(PIN_LENGTH) { i ->
-                        val on = i < pin.length
-                        Box(
-                            Modifier.size(20.dp).border(2.dp, if (on) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkFaint, CircleShape)
-                                .then(if (on) Modifier.background(MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
-                        )
+                if (picking != null) {
+                    StaffGrid(picking, onPick, Modifier.weight(1f, fill = false))
+                } else {
+                    if (groups.isNotEmpty() && chosen != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(chosen.name, Modifier.testTag("chosen-name"), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        if (onChangePerson != null) TextAction(MekhaIcons.users, "เปลี่ยนคน", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-person"), onClick = onChangePerson)
                     }
+                    Row(Modifier.offset(x = shake.value.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        repeat(PIN_LENGTH) { i ->
+                            val on = i < pin.length
+                            Box(
+                                Modifier.size(20.dp).border(2.dp, if (on) MaterialTheme.colorScheme.onSurface else Mekha.colors.inkFaint, CircleShape)
+                                    .then(if (on) Modifier.background(MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier),
+                            )
+                        }
+                    }
+                    Keypad(fit, ::press)
+                    if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
+                    if (onChangePin != null) TextAction(MekhaIcons.key, "เปลี่ยน PIN ของ ${chosen?.name.orEmpty()}", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-own-pin"), onClick = onChangePin)
                 }
-                Keypad(fit, ::press)
-                if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
-                if (onChangePin != null) TextAction(MekhaIcons.key, "เปลี่ยน PIN ของ ${chosen?.name.orEmpty()}", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-own-pin"), onClick = onChangePin)
             }
         }
         }
@@ -160,29 +184,49 @@ private fun Brand(shopName: String, now: BangkokNow, modifier: Modifier) {
     }
 }
 
-/** Scrolls sideways once there are more people than fit. */
 @Composable
-private fun PeopleSwitch(people: List<StaffMember>, chosen: StaffMember?, onChoose: (StaffMember) -> Unit) {
-    Row(
-        Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp).horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        people.forEach { r ->
-            val selected = r.id == chosen?.id
+private fun GroupSwitch(groups: List<Role>, group: Role, onGroup: (Role) -> Unit) {
+    Row(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        groups.forEach { r ->
+            val selected = r == group
             Box(
                 Modifier.heightIn(min = 44.dp)
                     .clip(CircleShape)
                     .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest, CircleShape)
-                    .clickable { onChoose(r) }
-                    .testTag("person-${r.name}")
+                    .clickable { onGroup(r) }
+                    .testTag(if (r == Role.OWNER) "group-owner" else "group-staff")
                     .padding(horizontal = 20.dp, vertical = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    r.name,
+                    if (r == Role.OWNER) "เจ้าของร้าน" else "พนักงาน",
                     style = MaterialTheme.typography.labelLarge,
                     color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+    }
+}
+
+/** Names as cards that scroll down, so a long staff list stays easy to scan. */
+@Composable
+private fun StaffGrid(people: List<StaffMember>, onPick: (StaffMember) -> Unit, modifier: Modifier) {
+    LazyVerticalGrid(
+        GridCells.Adaptive(140.dp),
+        modifier.widthIn(max = 520.dp).fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(people, key = { it.id }) { p ->
+            Box(
+                Modifier.heightIn(min = 64.dp).clip(RoundedCornerShape(16.dp))
+                    .border(1.5.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp))
+                    .clickable { onPick(p) }
+                    .testTag("staff-card-${p.name}")
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                FitText(p.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, minFontSize = 12.sp, textAlign = TextAlign.Center)
             }
         }
     }

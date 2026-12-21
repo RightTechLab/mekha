@@ -287,7 +287,7 @@ class FeedbackRegressionTest {
         shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "654321")
         setContent { App(secrets, FakeFiles()) }
 
-        onNodeWithText("เจ้าของร้าน").performClick()
+        onNodeWithTag("group-owner").performClick()
         typePin("123456")
 
         onNodeWithText("จ").assertDoesNotExist()
@@ -301,7 +301,7 @@ class FeedbackRegressionTest {
         waitForIdle()
         onNodeWithText("ใส่ PIN เพื่อเริ่มขาย").assertExists()
 
-        onNodeWithText("แคชเชียร์").performClick()
+        onNodeWithTag("group-staff").performClick()
         typePin("654321")
 
         assertTrue(onAllNodesWithText("ขาย").fetchSemanticsNodes().isNotEmpty(), "Cashier must see 'ขาย'")

@@ -176,7 +176,7 @@ class LayoutAuditTest {
 
         // 1. PIN screen (with Cashier/Owner switch)
         auditScreen(profile, "1-pin")
-        onNodeWithText("เจ้าของร้าน").performClick()
+        onNodeWithTag("group-owner").performClick()
         waitForIdle()
         "123456".forEach { onNodeWithText(it.toString()).performClick() }
         waitForIdle()

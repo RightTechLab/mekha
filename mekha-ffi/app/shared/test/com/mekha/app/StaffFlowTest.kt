@@ -2,6 +2,7 @@ package com.mekha.app
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.isRoot
@@ -79,11 +80,16 @@ class StaffFlowTest {
         assertTrue(shop.staff().any { it.name == "น้องมด" && it.hasPin }, "added with a PIN")
 
         val bill = shop.cart(null).orderId
+        shop.resetStaffPin(com.mekha.ffi.OwnerKey("owner", "123456"), "cashier", "111111")
         onNodeWithTag("staff-close").performClick()
         onAllNodesWithTag("lock-app")[0].performClick()
-        waitFor("person-น้องมด")
-        onNodeWithTag("person-น้องมด").performClick()
-        saveScreenshot(onRoot().captureToImage(), "d-lock-three.png")
+        waitFor("chosen-name")
+        onNodeWithTag("group-staff").performClick()
+        waitFor("staff-card-น้องมด")
+        saveScreenshot(onRoot().captureToImage(), "d-lock-grid.png")
+        onNodeWithTag("staff-card-น้องมด").performClick()
+        waitFor("change-person")
+        saveScreenshot(onRoot().captureToImage(), "d-lock-chosen.png")
         type("333333")
         waitFor("menu-ลาเต้")
         onNodeWithTag("signed-in").assertExists()
@@ -98,8 +104,10 @@ class StaffFlowTest {
 
         onNodeWithTag("new-bill").performClick()
         onAllNodesWithTag("lock-app")[0].performClick()
-        waitFor("person-เจ้าของร้าน")
-        onNodeWithTag("person-เจ้าของร้าน").performClick()
+        waitFor("change-person")
+        onNodeWithTag("chosen-name").assertTextEquals("น้องมด")
+        onNodeWithTag("group-owner").performClick()
+        onNodeWithTag("chosen-name").assertTextEquals("เจ้าของร้าน")
         type("123456")
         waitForText("ธุรกรรม")
         onAllNodesWithText("ธุรกรรม")[0].performClick()
