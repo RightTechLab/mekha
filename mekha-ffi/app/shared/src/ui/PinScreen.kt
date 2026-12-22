@@ -128,12 +128,15 @@ fun PinScreen(
                 if (picking != null) {
                     StaffGrid(picking, onPick, Modifier.weight(1f))
                 } else BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                    // The keys take the height left under the header: name, dots and hint keep their size,
-                    // the keys and the gaps between rows share the rest. Scrolls only below half size.
+                    // The keys take the height left under the header: name, dots, hint and the gaps between keys
+                    // keep their size, the keys and the gaps between rows share the rest. Scrolls only below half size.
                     val named = chosen?.takeIf { groups.isNotEmpty() }
                     val rows = listOf(named != null, true, true, hint != null).count { it }
                     val fixed = (if (named != null) 48.dp else 0.dp) + 20.dp + (if (hint != null) 40.dp else 0.dp)
-                    val keyFit = minOf((maxHeight - fixed) / (KEYPAD_HEIGHT + 24.dp * (rows - 1)), maxWidth / KEYPAD_WIDTH).coerceIn(0.5f, 1f)
+                    val keyFit = minOf(
+                        (maxHeight - fixed - KEY_ROW_GAPS * fit) / (KEY * 4 + 24.dp * (rows - 1)),
+                        (maxWidth - KEY_COLUMN_GAPS * fit) / (KEY * 3),
+                    ).coerceIn(0.5f, 1f)
                     Column(
                         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -144,7 +147,7 @@ fun PinScreen(
                             if (onChangePerson != null) TextAction(MekhaIcons.users, "เปลี่ยนคน", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("change-person"), onClick = onChangePerson)
                         }
                         // As wide as the keys, so the dots line up with the outer columns.
-                        Row(Modifier.width(KEYPAD_WIDTH * keyFit).offset(x = shake.value.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Row(Modifier.width(KEY * 3 * keyFit + KEY_COLUMN_GAPS * fit).offset(x = shake.value.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                             repeat(PIN_LENGTH) { i ->
                                 val on = i < pin.length
                                 Box(
@@ -153,7 +156,7 @@ fun PinScreen(
                                 )
                             }
                         }
-                        Keypad(keyFit, ::press)
+                        Keypad(keyFit, fit, ::press)
                         if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = Mekha.colors.inkFaint, textAlign = TextAlign.Center)
                     }
                 }
@@ -242,17 +245,18 @@ private fun StaffGrid(people: List<StaffMember>, onPick: (StaffMember) -> Unit, 
     }
 }
 
-/** Three 96dp keys with two 32dp gaps; four rows with three 20dp gaps. Both scale with `fit`. */
-private val KEYPAD_WIDTH = 96.dp * 3 + 32.dp * 2
-private val KEYPAD_HEIGHT = 96.dp * 4 + 20.dp * 3
+/** Three 96dp keys a row with two 32dp gaps; four rows with three 20dp gaps. Keys and gaps scale separately. */
+private val KEY = 96.dp
+private val KEY_COLUMN_GAPS = 32.dp * 2
+private val KEY_ROW_GAPS = 20.dp * 3
 
 @Composable
-private fun Keypad(fit: Float, press: (String) -> Unit) {
-    val keySize = 96.dp * fit
+private fun Keypad(fit: Float, gapFit: Float, press: (String) -> Unit) {
+    val keySize = KEY * fit
     val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("", "0", "⌫"))
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp * fit)) {
+    Column(verticalArrangement = Arrangement.spacedBy(20.dp * gapFit)) {
         rows.forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp * fit)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp * gapFit)) {
                 row.forEach { key ->
                     when (key) {
                         "" -> Spacer(Modifier.size(keySize))
